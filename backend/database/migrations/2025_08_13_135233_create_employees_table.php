@@ -1,0 +1,39 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create('employees', function (Blueprint $table) {
+            $table->id();
+            $table->string("first_name", 20);
+            $table->string("last_name", 40);
+            $table->date("date_of_birth");
+            $table->enum("sex", ["M", "F"]);
+            $table->decimal("hours_per_week", 5, 2);
+            $table->string("passport_number", 20)->unique();
+            $table->date("passport_expiration_date");
+            $table->string("bsn", 20)->unique();
+            $table->foreignId("city_id")->constrained("cities");
+            $table->string("postcode", 15);
+            $table->string("street", 50);
+            $table->string("IBAN", 50)->unique();
+            $table->string("NAME", 50);
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('employees');
+    }
+};
