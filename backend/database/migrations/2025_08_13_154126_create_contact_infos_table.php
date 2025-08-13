@@ -13,7 +13,9 @@ return new class extends Migration
     {
         Schema::create('contact_infos', function (Blueprint $table) {
             $table->id();
-            $table->timestamps();
+            $table->foreignId("employee_id")->constrained("employees");
+            $table->enum("type", ["telephone", "messenger", "email"]);
+            $table->string("contact", 100);
         });
     }
 
