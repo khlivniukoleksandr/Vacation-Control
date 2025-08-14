@@ -25,6 +25,7 @@ class Employee extends Model
     protected $casts = [
         'date_of_birth' => 'date',
         'passport_expiration_date' => 'date',
+        'city_id' => 'integer',
     ];
 
     public function getFullNameAttribute(){
@@ -42,4 +43,12 @@ class Employee extends Model
     public function contactInfos() {
         return $this->hasMany(ContactInfo::class);
     }
+
+    public function documents() {
+        return $this->hasMany(Documents::class);
+    }
+
+
+    public $timestamps = false;
+
 }

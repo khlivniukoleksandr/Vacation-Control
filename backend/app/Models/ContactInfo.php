@@ -12,7 +12,14 @@ class ContactInfo extends Model
         'contact',
     ];
 
+    protected $casts = [
+        'employee_id' => 'integer',
+    ];
+
     public function employee(){
         return $this->belongsTo(Employee::class);
     }
+
+    public $timestamps = false;
+
 }

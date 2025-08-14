@@ -13,4 +13,6 @@ class Cities extends Model
     public function employees(){
         return $this->hasMany(Employee::class);
     }
+    public $timestamps = false;
+
 }
