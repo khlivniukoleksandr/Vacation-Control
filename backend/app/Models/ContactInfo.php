@@ -6,5 +6,13 @@ use Illuminate\Database\Eloquent\Model;
 
 class ContactInfo extends Model
 {
-    //
+    protected $fillable = [
+        'employee_id',
+        'type',
+        'contact',
+    ];
+
+    public function employee(){
+        return $this->belongsTo(Employee::class);
+    }
 }

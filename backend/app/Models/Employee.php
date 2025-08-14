@@ -34,8 +34,12 @@ class Employee extends Model
     public function getHoursPerWeekAttribute($value) {
         return number_format((float) $value, 2, '.', '');
     }
-
+// Зв'язки
     public function city(){
         return $this->belongsTo(Cities::class);
+    }
+
+    public function contactInfos() {
+        return $this->hasMany(ContactInfo::class);
     }
 }
