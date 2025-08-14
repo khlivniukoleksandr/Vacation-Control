@@ -24,8 +24,8 @@ return new class extends Migration
             $table->foreignId("city_id")->constrained("cities");
             $table->string("postcode", 15);
             $table->string("street", 50);
-            $table->string("IBAN", 50)->unique();
-            $table->string("NAME", 50);
+            $table->string("iban", 50)->unique();
+            $table->string("name", 50);
         });
     }
 

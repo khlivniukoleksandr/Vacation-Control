@@ -6,5 +6,36 @@ use Illuminate\Database\Eloquent\Model;
 
 class Employee extends Model
 {
-    //
+    protected $fillable = [
+        'first_name',
+        'last_name',
+        'date_of_birth',
+        'sex',
+        'hours_per_week',
+        'passport_number',
+        'passport_expiration_date',
+        'bsn',
+        'city_id',
+        'postcode',
+        'street',
+        'iban',
+        'name',
+    ];
+
+    protected $casts = [
+        'date_of_birth' => 'date',
+        'passport_expiration_date' => 'date',
+    ];
+
+    public function getFullNameAttribute(){
+        return "{$this->first_name} {$this->last_name}";
+    }
+
+    public function getHoursPerWeekAttribute($value) {
+        return number_format((float) $value, 2, '.', '');
+    }
+
+    public function city(){
+        return $this->belongsTo(Cities::class);
+    }
 }
