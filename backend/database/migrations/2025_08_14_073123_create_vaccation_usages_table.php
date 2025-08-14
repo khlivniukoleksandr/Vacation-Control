@@ -16,7 +16,7 @@ return new class extends Migration
             $table->foreignId("employee_id")->constrained("employees");
             $table->date("start_date");
             $table->date("end_date");
-            $table->boolean("confirmed");
+            $table->bool("confirmed");
             $table->integer("days_used");
             $table->text("comment");
         });
@@ -30,3 +30,5 @@ return new class extends Migration
         Schema::dropIfExists('vaccation_usages');
     }
 };
+
+
