@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('vaccation_usages', function (Blueprint $table) {
+        Schema::create('vacation_usages', function (Blueprint $table) {
             $table->id();
             $table->foreignId("employee_id")->constrained("employees");
             $table->date("start_date");
@@ -27,7 +27,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('vaccation_usages');
+        Schema::dropIfExists('vacation_usages');
     }
 };
 

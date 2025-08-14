@@ -52,6 +52,10 @@ class Employee extends Model
         return $this->hasMany(AccrualVacation::class);
     }
 
+    public function vacationUsages() {
+        return $this->hasMany(VacationUsage::class);
+    }
+
 
     public $timestamps = false;
 
