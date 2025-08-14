@@ -3,8 +3,10 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Models\Employee;
 
-class Documents extends Model
+
+class Document extends Model
 {
     
     protected $fillable = [

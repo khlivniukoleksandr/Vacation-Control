@@ -1,8 +1,9 @@
 <?php
 
 namespace App\Models;
-
 use Illuminate\Database\Eloquent\Model;
+use App\Models\{AccrualVacation, City, ContactInfo, Document, VacationUsage };
+
 
 class Employee extends Model
 {
@@ -37,7 +38,7 @@ class Employee extends Model
     }
 // Зв'язки
     public function city(){
-        return $this->belongsTo(Cities::class);
+        return $this->belongsTo(City::class);
     }
 
     public function contactInfos() {
@@ -45,7 +46,7 @@ class Employee extends Model
     }
 
     public function documents() {
-        return $this->hasMany(Documents::class);
+        return $this->hasMany(Document::class);
     }
 
     public function accrualVacations() {
