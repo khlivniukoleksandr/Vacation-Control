@@ -1,0 +1,12 @@
+.form-create {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 300px;
+    justify-content: center;
+}
+
+.form-create-label {
+    display: flex;
+    flex-direction: column;
+}

@@ -1,7 +1,7 @@
 <?php
 
 namespace App\Http\Controllers;
-use APP\Models\Employee;
+use App\Models\Employee;
 use Illuminate\Http\Request;
 
 class EmployeeController extends Controller
@@ -11,7 +11,8 @@ class EmployeeController extends Controller
      */
     public function index()
     {
-        return "Hello!";
+        $employees = Employee::all();
+        return view("employees.index", compact("employees"));
     }
 
     /**
@@ -19,7 +20,7 @@ class EmployeeController extends Controller
      */
     public function create()
     {
-        //
+        return view("employees.create");
     }
 
     /**
@@ -27,7 +28,9 @@ class EmployeeController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        Employee::create($request->all());
+        return redirect()->route('employees.index');
+
     }
 
     /**
@@ -35,7 +38,9 @@ class EmployeeController extends Controller
      */
     public function show(string $id)
     {
-        //
+        return view('employees.detail', [
+            'employee' => Employee::findOrFail($id),
+        ]);
     }
 
     /**
