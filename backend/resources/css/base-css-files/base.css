@@ -1,0 +1,40 @@
+* {
+    font-family: "Sarabun", sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    font-weight: 400;
+    box-sizing: border-box;
+    color: #000;
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    border: 0;
+    padding: 0;
+
+    white-space: nowrap;
+    clip-path: inset(100%);
+    clip: rect(0 0 0 0);
+    overflow: hidden;
+}
+
+.button {
+    border: 1px solid #d7d7d7;
+    border-radius: 8px;
+    padding: 15px 45px;
+    width: 100px;
+    height: 48px;
+    transition: 0.3s ease;
+}
+main {
+    background-color: #dbdbdb;
+}
+
+ul,
+ol,
+li {
+    list-style: none;
+}

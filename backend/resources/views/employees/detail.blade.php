@@ -6,6 +6,13 @@
     <a href="{{route('employees.edit', $employee->id)}}">Edit info</a>
 </h2>
 <a href="{{route('employees.index')}}">Back to list</a>
+<button onclick="document.getElementById('delete-form').submit()">Delete</button>
+
+<form id="delete-form" action="{{ route('employees.destroy', $employee) }}" method="POST">
+    @csrf
+    @method('DELETE')
+</form>
+
 <ul>
     <li>First name: {{$employee->first_name}}</li>
     <li>Last name: {{$employee->last_name}}</li>

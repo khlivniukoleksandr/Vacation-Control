@@ -16,6 +16,7 @@ return new class extends Migration
             $table->string("first_name", 20);
             $table->string("last_name", 40);
             $table->date("date_of_birth");
+            $table->string("place_of_birth");
             $table->enum("sex", ["M", "F"]);
             $table->decimal("hours_per_week", 5, 2);
             $table->string("passport_number", 20)->unique();
