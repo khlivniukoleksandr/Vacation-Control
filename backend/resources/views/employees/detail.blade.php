@@ -1,7 +1,10 @@
 @extends('layouts.app')
 
 @section('content')
-<h2>{{$employee->full_name}}'s Detail</h2>
+<h2>{{$employee->full_name}}'s Detail
+
+    <a href="{{route('employees.edit', $employee->id)}}">Edit info</a>
+</h2>
 <a href="{{route('employees.index')}}">Back to list</a>
 <ul>
     <li>First name: {{$employee->first_name}}</li>

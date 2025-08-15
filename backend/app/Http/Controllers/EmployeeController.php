@@ -48,14 +48,18 @@ class EmployeeController extends Controller
      */
     public function edit(string $id)
     {
-        //
+        return view('employees.edit', [
+            'employee' => Employee::findOrFail($id),
+        ]);
     }
     /**
      * Update the specified resource in storage.
      */
     public function update(Request $request, string $id)
     {
-        //
+        $employee = Employee::findOrFail($id);
+        $employee->update($request->all());
+        return redirect()->route('employees.show', $employee);
     }
 
     /**
