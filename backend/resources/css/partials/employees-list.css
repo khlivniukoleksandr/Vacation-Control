@@ -1,0 +1,4 @@
+.employees-list-card {
+    display: flex;
+    gap: 40px;
+}

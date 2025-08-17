@@ -3,9 +3,9 @@
 <a href="{{route('home')}}">Back to home page</a>
         <h1>List of Employees <a href="{{route('employees.create')}}">+</a></h1>
         @if ($employees->isNotEmpty())
-            <ul>
+            <ul class="employees-list">
             @foreach ($employees as $employee)
-            <li>
+            <li class="employees-list-card">
             <p>{{ $employee->id }}</p>
             <a href="{{route('employees.show', $employee->id)}}">
             <p>{{ $employee->full_name }}</p>
