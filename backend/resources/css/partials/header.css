@@ -1,0 +1,27 @@
+.header-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+    justify-content: space-between;
+}
+
+.header-wrapper {
+    padding-left: 25px;
+    padding-right: 55px;
+}
+
+.header-login-text {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.header-login-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+}
+
+.header-user-name {
+    margin-right: 50px;
+}

@@ -14,6 +14,11 @@
             value="{{ old('date_of_birth', optional($employee->date_of_birth)->format('Y-m-d')) }}">
         </label>
 
+        <label class="form-create-label">Place of birth
+            <input type="text" name="place_of_birth"
+            value="{{ old('place_of_birth', $employee->place_of_birth) }}"
+            >
+
         <label class="form-create-label">Sex
         <select name="sex">
             <option value="M">M</option>
