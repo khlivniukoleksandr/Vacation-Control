@@ -29,6 +29,36 @@
     <li>NAME: {{$employee->name}}</li>
 </ul>
 
+{{-- Contacts --}}
+
+<h3>Contacts</h3>
+<button type="button" onclick="toggleContactForm()">+ Add contact</button>
+
+<div id="contact-form" style="display: none; margin-top: 1rem;">
+    <form action="{{ route('employees.contact_infos.store', $employee) }}" method="POST">
+        @csrf
+
+        <label for="type">Тип контакту:</label>
+        <select name="type" required>
+            <option value="telephone">Tel</option>
+            <option value="messenger">Messenger</option>
+            <option value="email">Email</option>
+        </select>
+
+        <label for="contact">Контакт:</label>
+        <input type="text" name="contact" maxlength="100" required>
+
+        <button type="submit">💾 Add</button>
+    </form>
+</div>
+<ul>
+    @foreach ($employee->contactInfos as $info)
+        <li>{{ ucfirst($info->type) }}: {{ $info->contact }}</li>
+    @endforeach
+</ul>
+
+{{-- Documents --}}
+
 <h3>Documents</h3>
 <a href={{route('employees.documents.create', $employee->id)}}>+ Add</a>
 <h3>General Documents</h3>
@@ -76,4 +106,10 @@
     @endforelse
 </ul>
 
+<script>
+    function toggleContactForm() {
+        const form = document.getElementById('contact-form');
+        form.style.display = form.style.display === 'none' ? 'block' : 'none';
+    }
+</script>
 @endsection
