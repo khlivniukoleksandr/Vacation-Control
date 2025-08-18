@@ -40,9 +40,14 @@ class EmployeeController extends Controller
      */
     public function show(string $id)
     {
-        return view('employees.detail', [
-            'employee' => Employee::findOrFail($id),
-        ]);
+        $employee = Employee::with('documents')->findOrFail($id);
+        $generalDocuments = $employee->documents->where('category', 'general');
+        $monthlyDocuments = $employee->documents->where('category', 'monthly');
+
+        return view('employees.detail', compact('employee',
+        'generalDocuments',
+                   'monthlyDocuments'));
+
     }
 
     /**

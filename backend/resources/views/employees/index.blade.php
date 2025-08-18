@@ -1,7 +1,8 @@
 @extends('layouts.app')
 @section('content')
 <a href="{{route('home')}}">Back to home page</a>
-        <h1>List of Employees <a href="{{route('employees.create')}}">+</a></h1>
+        <h1>List of Employees</h1>
+        <a href="{{route('employees.create')}}">+ Add</a>
         @if ($employees->isNotEmpty())
             <ul class="employees-list">
             @foreach ($employees as $employee)

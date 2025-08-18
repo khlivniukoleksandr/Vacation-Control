@@ -1,6 +1,8 @@
 <header>
     <div class="header-wrapper">
-    <img src="/img/logo.png" height="60" width="116"/>
+    <a href="{{route('home')}}">
+        <img src="/img/logo.png" height="60" width="116"/>
+    </a>
     {{-- @auth --}}
        <div class="header-login-wrapper">
    <svg width="30" height="30" style="margin-right: 15px;">
