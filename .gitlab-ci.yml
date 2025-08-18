@@ -14,11 +14,8 @@ deploy-develop:
     - cd backend
     - mv $docker_compose_override_yml docker-compose.override.yml 
     - cp $env_develop .env
-    - cat $env_develop
-    - cat .env
-    - ls -lha ./
     - docker compose -p borscht-holidayhub config 
-    - docker compose -p borscht-holidayhub build --no-cache
+    - docker compose -p borscht-holidayhub build
     - docker compose -p borscht-holidayhub up --force-recreate -d
     - docker compose -p borscht-holidayhub exec app composer install
     - docker compose -p borscht-holidayhub exec app php artisan storage:link
