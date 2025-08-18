@@ -1,0 +1,30 @@
+stages:
+  - deploy
+
+deploy-develop:
+  tags:
+    - dc3-docker
+  image: docker:latest
+  stage: deploy
+  services:
+    - name: docker:dind
+      alias: docker
+
+  script:
+    - cd backend
+    - mv $docker_compose_override_yml docker-compose.override.yml 
+    - docker compose -p borscht-holidayhub config
+    - docker compose -p borscht-holidayhub up --build --force-recreate -d
+    - docker compose -p borscht-holidayhub exec app composer install
+    - docker compose -p borscht-holidayhub exec app php artisan storage:link
+    - docker compose -p borscht-holidayhub exec app php artisan migrate --force
+    - docker compose -p borscht-holidayhub exec app php artisan config:clear
+    - docker compose -p borscht-holidayhub exec app php artisan cache:clear
+    - docker compose -p borscht-holidayhub exec app npm install
+    - docker compose -p borscht-holidayhub exec app npm run build
+  only:
+    - develop
+  environment:
+    name: Borscht Holidayhub dev site
+    url: https://borscht-holidayhub.dc3.lemon-solutions.net/
+
