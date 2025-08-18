@@ -53,9 +53,20 @@
 </div>
 <ul>
     @foreach ($employee->contactInfos as $info)
-        <li>{{ ucfirst($info->type) }}: {{ $info->contact }}</li>
+        <li>
+            {{ ucfirst($info->type) }}: {{ $info->contact }}
+
+            <form action="{{ route('employees.contact_infos.destroy',
+             ['employee' => $employee->id, 'contact_info' => $info->id]) }}"
+                  method="POST">
+                @csrf
+                @method('DELETE')
+                <button type="submit">Delete</button>
+            </form>
+        </li>
     @endforeach
 </ul>
+
 
 {{-- Documents --}}
 

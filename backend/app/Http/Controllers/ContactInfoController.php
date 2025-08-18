@@ -14,5 +14,15 @@ class ContactInfoController extends Controller
 
     return redirect()->route('employees.show', $employee);
 }
+    public function destroy(string $employeeId, string $ContactInfoId)
+{
+    $employee = Employee::findOrFail($employeeId);
 
+    $contact = $employee->ContactInfos()->findOrFail($ContactInfoId);
+
+    $contact->delete();
+
+    return redirect()->route('employees.show', $employee);
+
+}
 }
