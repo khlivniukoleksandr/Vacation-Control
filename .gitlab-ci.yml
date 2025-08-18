@@ -13,6 +13,7 @@ deploy-develop:
   script:
     - cd backend
     - mv $docker_compose_override_yml docker-compose.override.yml 
+    - mv $env .env
     - docker compose -p borscht-holidayhub config 
     - docker compose -p borscht-holidayhub up --build --force-recreate -d
     - docker compose -p borscht-holidayhub exec app composer install
