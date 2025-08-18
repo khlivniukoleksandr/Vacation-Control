@@ -1,11 +1,12 @@
 @extends('layouts.app')
 
 @section('content')
-<h2>{{$employee->full_name}}'s Detail
+<div class="container">
+<a href="{{route('employees.index')}}"><- Back to list</a>
+<h2>{{$employee->full_name}}'s card
 
     <a href="{{route('employees.edit', $employee->id)}}">Edit info</a>
 </h2>
-<a href="{{route('employees.index')}}">Back to list</a>
 
 <form id="delete-form" action="{{ route('employees.destroy', $employee) }}" method="POST">
     @csrf
@@ -123,4 +124,5 @@
         form.style.display = form.style.display === 'none' ? 'block' : 'none';
     }
 </script>
+</div>
 @endsection
