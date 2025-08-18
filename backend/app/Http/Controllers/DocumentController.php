@@ -19,6 +19,11 @@ class DocumentController extends Controller
             'category' => $request->category,
             'added_at' => now(),
         ]);
-        return redirect()->route('employees.documents.index', $employee)->with('success','Document added succesful!');
+        return redirect()->route('employees.show', $employee)->with('success','Document added succesful!');
     }
+    public function create(Employee $employee)
+    {
+        return view('documents.create', compact('employee'));
+    }
+
 }

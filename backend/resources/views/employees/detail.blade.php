@@ -27,6 +27,35 @@
     <li>City: {{$employee->city->name}}</li>
     <li>IBAN: {{$employee->iban}}</li>
     <li>NAME: {{$employee->name}}</li>
-
 </ul>
+
+<h3>Documents</h3>
+<a href={{route('employees.documents.create', $employee->id)}}>+ Add</a>
+<h3>General Documents</h3>
+<ul>
+    @forelse ($generalDocuments as $doc)
+        <li>
+            <a href="{{ asset('storage/' . $doc->file_path) }}" target="_blank">
+                {{ $doc->file_name }}
+            </a>
+        </li>
+        <li>{{$doc->added_at->format('d.m.Y H:i')}}</li>
+    @empty
+        <li>No general documents.</li>
+    @endforelse
+</ul>
+
+<h3>Monthly Documents</h3>
+<ul>
+    @forelse ($monthlyDocuments as $doc)
+        <li>
+            <a href="{{ asset('storage/' . $doc->file_path) }}" target="_blank">
+                {{ $doc->file_name }}
+            </a>
+        </li>
+    @empty
+        <li>No monthly documents.</li>
+    @endforelse
+</ul>
+
 @endsection
