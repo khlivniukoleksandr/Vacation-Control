@@ -6,11 +6,11 @@
     <a href="{{route('employees.edit', $employee->id)}}">Edit info</a>
 </h2>
 <a href="{{route('employees.index')}}">Back to list</a>
-<button onclick="document.getElementById('delete-form').submit()">Delete</button>
 
 <form id="delete-form" action="{{ route('employees.destroy', $employee) }}" method="POST">
     @csrf
     @method('DELETE')
+    <button type="submit" onclick="return confirm('Are you sure you want to delete the employee?')">Delete</button>
 </form>
 
 <ul>
@@ -34,12 +34,20 @@
 <h3>General Documents</h3>
 <ul>
     @forelse ($generalDocuments as $doc)
-        <li>
+        <li style="display: flex;gap: 10px;align-items: center;">
             <a href="{{ asset('storage/' . $doc->file_path) }}" target="_blank">
                 {{ $doc->file_name }}
             </a>
+        <p>{{$doc->added_at}}</p>
+<form id="delete-form-{{ $doc->id }}"
+      action="{{ route('employees.documents.destroy', ['employee' => $employee->id, 'document' => $doc->id]) }}"
+      method="POST">
+    @csrf
+    @method('DELETE')
+    <button type="submit"
+    onclick="return confirm('Are you sure you want to delete the document?')">Delete</button>
+</form>
         </li>
-        <li>{{$doc->added_at->format('d.m.Y H:i')}}</li>
     @empty
         <li>No general documents.</li>
     @endforelse
@@ -48,10 +56,20 @@
 <h3>Monthly Documents</h3>
 <ul>
     @forelse ($monthlyDocuments as $doc)
-        <li>
+        <li style="display: flex;gap: 10px;align-items: center;">
             <a href="{{ asset('storage/' . $doc->file_path) }}" target="_blank">
                 {{ $doc->file_name }}
             </a>
+
+        <p>{{$doc->added_at}}</p>
+<form id="delete-form-{{ $doc->id }}"
+      action="{{ route('employees.documents.destroy', ['employee' => $employee->id, 'document' => $doc->id]) }}"
+      method="POST">
+    @csrf
+    @method('DELETE')
+    <button type="submit"
+    onclick="return confirm('Are you sure you want to delete the document?')">Delete</button>
+</form>
         </li>
     @empty
         <li>No monthly documents.</li>

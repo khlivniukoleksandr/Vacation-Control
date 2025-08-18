@@ -19,11 +19,20 @@ class DocumentController extends Controller
             'category' => $request->category,
             'added_at' => now(),
         ]);
-        return redirect()->route('employees.show', $employee)->with('success','Document added succesful!');
+        return redirect()->route('employees.show', $employee);
     }
     public function create(Employee $employee)
     {
         return view('documents.create', compact('employee'));
     }
+
+    public function destroy(string $employeeId, string $documentId)
+{
+    $employee = Employee::findOrFail($employeeId);
+    $document = $employee->documents()->findOrFail($documentId);
+    $document->delete();
+
+    return redirect()->route('employees.show', $employee->id);
+}
 
 }
