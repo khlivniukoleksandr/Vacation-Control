@@ -16,6 +16,7 @@ deploy-develop:
     - cp $env_develop .env
     - cat $env_develop
     - cat .env
+    - ls -lha ./
     - docker compose -p borscht-holidayhub config 
     - docker compose -p borscht-holidayhub build --no-cache
     - docker compose -p borscht-holidayhub up --force-recreate -d
