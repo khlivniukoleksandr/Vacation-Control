@@ -7,6 +7,6 @@ RUN rm /etc/nginx/conf.d/default.conf
 WORKDIR /var/www
 
 # Copy your config into container
-COPY ./nginx/default.conf /etc/nginx/conf.d/default.conf
+COPY ./docker/nginx/default.conf /etc/nginx/conf.d/default.conf
 
-COPY ../../ .
+COPY ../ .
