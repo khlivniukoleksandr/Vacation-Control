@@ -16,7 +16,7 @@ deploy-develop:
     - docker compose -p borscht-holidayhub config
     - ls -lha && echo $PWD && echo "test" && pwd # Debugging output
     - docker -v #Debugging output
-    - docker run --rm -v borscht-holidayhub_laravel-app:/var/www -v ./:/app busybox sh -c "df -h && ls -lha /app && cp -r /app/* /var/www/"  
+    - docker run --rm -v borscht-holidayhub_laravel-app:/var/www -v /builds/project/borscht-holidayhub/backend:/app busybox sh -c "df -h && ls -lha /app && cp -r /app/* /var/www/"  
     # - docker run --rm -v borscht-holidayhub_laravel-app:/var/www -v ./:/app busybox sh -c "cp -r /app/* /var/www/"  
     - docker compose -p borscht-holidayhub up --build --force-recreate -d
     - docker compose -p borscht-holidayhub exec app composer install
