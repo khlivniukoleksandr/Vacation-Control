@@ -13,7 +13,9 @@ deploy-develop:
   script:
     - cd backend
     - mv $docker_compose_override_yml docker-compose.override.yml 
-    - mv $env_develop .env
+    - cp $env_develop .env
+    - cat $env_develop
+    - cat .env
     - docker compose -p borscht-holidayhub config 
     - docker compose -p borscht-holidayhub build --no-cache
     - docker compose -p borscht-holidayhub up --force-recreate -d
