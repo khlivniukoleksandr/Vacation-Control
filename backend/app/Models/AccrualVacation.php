@@ -20,6 +20,9 @@ class AccrualVacation extends Model
         'vacation_days' => 'integer',
         'added_at' => 'date',
     ];
+    protected $attributes = [
+        'vacation_days' => 0,
+    ];
 
     public function employee(){
         return $this->belongsTo(Employee::class);
