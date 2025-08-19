@@ -13,8 +13,10 @@ deploy-develop:
   script:
     - cd backend
     - mv $docker_compose_override_yml docker-compose.override.yml 
-    - docker compose -p borscht-holidayhub config
-    - docker compose -p borscht-holidayhub up --build --force-recreate -d
+    - cp $env_develop .env
+    - docker compose -p borscht-holidayhub config 
+    - docker compose -p borscht-holidayhub build
+    - docker compose -p borscht-holidayhub up --force-recreate -d
     - docker compose -p borscht-holidayhub exec app composer install
     - docker compose -p borscht-holidayhub exec app php artisan storage:link
     - docker compose -p borscht-holidayhub exec app php artisan migrate --force
@@ -22,6 +24,8 @@ deploy-develop:
     - docker compose -p borscht-holidayhub exec app php artisan cache:clear
     - docker compose -p borscht-holidayhub exec app npm install
     - docker compose -p borscht-holidayhub exec app npm run build
+    - docker compose -p borscht-holidayhub cp app:/var/www/public/ /tmp/tmp-public
+    - tar -C /tmp/tmp-public -cf - . | docker compose -p borscht-holidayhub exec -T nginx tar -C /var/www/public -xf -
   only:
     - develop
   environment:
