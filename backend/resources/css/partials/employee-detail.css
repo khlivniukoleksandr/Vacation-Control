@@ -1,0 +1,39 @@
+.button-edit {
+    font-weight: 700;
+    font-size: 16px;
+    color: #fff;
+}
+.button-edit:hover,
+.button-contacts:hover {
+    background: #aea9f0;
+}
+
+.btn-delete {
+    font-weight: 700;
+    font-size: 16px;
+    color: #fff;
+}
+.btn-delete:hover {
+    background: #ef7979;
+}
+.employee-detail-buttons {
+    display: flex;
+    align-items: center;
+    gap: 40px;
+}
+
+.button-contacts {
+    width: 140px;
+    color: #fff;
+}
+
+.contacts-list-item {
+    display: flex;
+    gap: 15px;
+}
+.svg-delete {
+    transition: 0.3s ease;
+}
+.svg-delete:hover {
+    fill: #f01d1d;
+}
