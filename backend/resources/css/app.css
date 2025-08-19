@@ -1,7 +1,10 @@
-@import "./base-css-files/base.css";
 @import "./styles.css";
-@import "./base-css-files/containers.css";
-
 @import "./partials/header.css";
-@import "./partials/employees-list.css";
+@import "./base-css-files/base.css";
+@import "./base-css-files/containers.css";
 @import "./partials/employee-detail.css";
+@import "./partials/employees-list.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
