@@ -2,16 +2,17 @@
 
 @section('content')
 <div class="container">
-<a href="{{route('employees.index')}}" class="link"><- Back to list</a>
-<div class="employee-detail-buttons">
-<h2>{{$employee->full_name}}'s card</h2>
-<a href="{{route('employees.edit', $employee->id)}}" class="button button-edit">Edit info</a>
+<a href="{{route('employees.index')}}"><- Back to list</a>
+<h2>{{$employee->full_name}}'s card
+
+    <a href="{{route('employees.edit', $employee->id)}}">Edit info</a>
+</h2>
+
 <form id="delete-form" action="{{ route('employees.destroy', $employee) }}" method="POST">
     @csrf
     @method('DELETE')
-    <button type="submit" onclick="return confirm('Are you sure you want to delete the employee?')" class="btn-delete">Delete</button>
+    <button type="submit" onclick="return confirm('Are you sure you want to delete the employee?')">Delete</button>
 </form>
-</div>
 
 <ul>
     <li>First name: {{$employee->first_name}}</li>
@@ -32,7 +33,7 @@
 {{-- Contacts --}}
 
 <h3>Contacts</h3>
-<button type="button" onclick="toggleContactForm()" class="button button-contacts">+ Add contact</button>
+<button type="button" onclick="toggleContactForm()">+ Add contact</button>
 
 <div id="contact-form" style="display: none; margin-top: 1rem;">
     <form action="{{ route('employees.contact_infos.store', $employee) }}" method="POST">
@@ -48,12 +49,12 @@
         <label for="contact">Контакт:</label>
         <input type="text" name="contact" maxlength="100" required>
 
-        <button type="submit">Add</button>
+        <button type="submit">💾 Add</button>
     </form>
 </div>
-<ul class="contacts-list">
+<ul>
     @foreach ($employee->contactInfos as $info)
-        <li class="contacts-list-item">
+        <li>
             {{ ucfirst($info->type) }}: {{ $info->contact }}
 
             <form action="{{ route('employees.contact_infos.destroy',
@@ -61,12 +62,7 @@
                   method="POST">
                 @csrf
                 @method('DELETE')
-                <button type="submit">
-                    <svg width="20" height="20" onclick="return confirm('Are you sure you want to delete the contact?')"
-                    class="svg-delete">
-                        <use href="/img/icons.svg#icon-bin"></use>
-                    </svg>
-                </button>
+                <button type="submit">Delete</button>
             </form>
         </li>
     @endforeach
@@ -76,7 +72,7 @@
 {{-- Documents --}}
 
 <h3>Documents</h3>
-<a href={{route('employees.documents.create', $employee->id)}} class="button button-edit">+ Add</a>
+<a href={{route('employees.documents.create', $employee->id)}}>+ Add</a>
 <h3>General Documents</h3>
 <ul>
     @forelse ($generalDocuments as $doc)
@@ -91,11 +87,7 @@
     @csrf
     @method('DELETE')
     <button type="submit"
-    onclick="return confirm('Are you sure you want to delete the document?')">
-            <svg width="20" height="20" class="svg-delete">
-            <use href="/img/icons.svg#icon-bin"></use>
-            </svg>
-    </button>
+    onclick="return confirm('Are you sure you want to delete the document?')">Delete</button>
 </form>
         </li>
     @empty
@@ -118,12 +110,7 @@
     @csrf
     @method('DELETE')
     <button type="submit"
-    onclick="return confirm('Are you sure you want to delete the document?')">
-            <svg width="20" height="20" class="svg-delete">
-            <use href="/img/icons.svg#icon-bin"></use>
-            </svg>
-
-</button>
+    onclick="return confirm('Are you sure you want to delete the document?')">Delete</button>
 </form>
         </li>
     @empty
