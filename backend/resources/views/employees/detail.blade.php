@@ -103,7 +103,7 @@
     @endforelse
 </ul>
 
-<h3>Monthly Documents</h3>
+<h3 class="doucments">Monthly Documents</h3>
 <ul>
     @forelse ($monthlyDocuments as $doc)
         <li style="display: flex;gap: 10px;align-items: center;">
