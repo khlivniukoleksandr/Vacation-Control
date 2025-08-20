@@ -12,6 +12,7 @@
             </a>
             <p>{{ $employee->date_of_birth}}</p>
             <p>{{ $employee->passport_expiration_date}}</p>
+            <p>{{ $employee->vacation_days }}/24 days</p>
 
            </li>
             @endforeach

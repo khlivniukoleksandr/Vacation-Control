@@ -34,9 +34,18 @@ class Employee extends Model
         return "{$this->first_name} {$this->last_name}";
     }
 
+    public function getVacationDaysAttribute(){
+        $accrued = $this->accrualVacations->sum('vacation_days');
+        $used = $this->vacationUsages->sum('days_used');
+        return $accrued - $used;
+    }
+
+
     public function getHoursPerWeekAttribute($value) {
         return number_format((float) $value, 2, '.', '');
     }
+
+    
 // Зв'язки
     public function city(){
         return $this->belongsTo(City::class);
@@ -57,7 +66,6 @@ class Employee extends Model
     public function vacationUsages() {
         return $this->hasMany(VacationUsage::class);
     }
-
 
     public $timestamps = false;
 
