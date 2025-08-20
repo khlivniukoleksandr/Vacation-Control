@@ -122,14 +122,45 @@
             <svg width="20" height="20" class="svg-delete">
             <use href="/img/icons.svg#icon-bin"></use>
             </svg>
-
 </button>
+
 </form>
         </li>
     @empty
         <li>No monthly documents.</li>
     @endforelse
 </ul>
+
+<h3>Vacations</h3>
+<a href="{{ route('vacations.accrual.create', $employee) }}" class="button">Add days</a>
+
+<p>Total: {{ optional($employee->accrualVacations)->sum('vacation_days') ?? 0 }} days</p>
+<button onclick="toggleVacationUsageForm()" class="button">
+    Add vacation
+</button>
+
+<div id="vacation-usage-form" style="display: none;">
+    <form method="POST" action="{{ route('vacations.usage.store', $employee) }}">
+        @csrf
+        @include('employees.vacations-usage')
+    </form>
+</div>
+@foreach($employee->vacationUsages as $usage)
+<div style="display: flex;gap: 10px;">
+        <p>{{ $usage->start_date->format('d.m.Y') }} – {{ $usage->end_date->format('d.m.Y') }}</p>
+        <p>Days: {{ $usage->days_used }}</p>
+        <p>Confirmed: {{ $usage->confirmed ? 'Yes' : 'No' }}</p>
+        <p>Comment: {{ $usage->comment }}</p>
+</div>
+@endforeach
+
+
+<script>
+    function toggleVacationUsageForm() {
+        const form = document.getElementById('vacation-usage-form');
+        form.style.display = form.style.display === 'none' ? 'block' : 'none';
+    }
+</script>
 
 <script>
     function toggleContactForm() {
