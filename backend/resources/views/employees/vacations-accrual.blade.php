@@ -4,8 +4,9 @@
             <form method="POST" action="{{ route('vacations.accrual.store', $employee) }}">
                 @csrf
                 <div class="mb-3">
-                    <label for="vacation_days" class="form-label">Total number of days</label>
-                    <input type="number" name="vacation_days" class="form-control" required>
+                    <label for="vacation_hours" class="form-label">Total number of hours</label>
+                    <input type="number" step="0.000000000000001"
+                     name="vacation_hours" class="form-control" required>
                 </div>
                 <div class="mb-3">
                     <label for="added_at" class="form-label" required>Date of accrual</label>

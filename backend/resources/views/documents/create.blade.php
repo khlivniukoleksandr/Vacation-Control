@@ -8,11 +8,18 @@
 <form method="POST" action="{{ route('employees.documents.store', $employee->id) }}" enctype="multipart/form-data">
 @csrf
 <label>File Name
-    <input type="text" name="file_name" id="file_name" required>
+    <input type="text" name="file_name" id="file_name">
+    @error('file_name')
+    <div>{{ $message }}</div>
+    @enderror
+
 </label>
 
 <label>Choose File
     <input type="file" name="document" required>
+    @error('document')
+    <div>{{ $message }}</div>
+    @enderror
 </label>
 
 <label>Category

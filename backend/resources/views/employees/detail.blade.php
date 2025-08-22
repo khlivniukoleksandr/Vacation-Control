@@ -19,6 +19,7 @@
     <li>Date of birth: {{$employee->date_of_birth}}</li>
     <li>Place of birth: {{$employee->place_of_birth}}</li>
     <li>Sex: {{$employee->sex}}</li>
+    <li>Hour per week {{$employee->hours_per_week}}</li>
     <li>Passport number: {{$employee->passport_number}}</li>
     <li>Passport end date: {{$employee->passport_expiration_date}}</li>
     <li>BSN: {{$employee->bsn}}</li>
@@ -132,9 +133,9 @@
 </ul>
 
 <h3>Vacations</h3>
-<a href="{{ route('vacations.accrual.create', $employee) }}" class="button">Add days</a>
+<a href="{{ route('vacations.accrual.create', $employee) }}" class="button">Add hours</a>
 
-<p>Total: {{ optional($employee->accrualVacations)->sum('vacation_days') ?? 0 }} days</p>
+<p>Total: {{ $employee->vacation_days }} days ({{ $employee->vacation_hours }} hours)</p>
 <button onclick="toggleVacationUsageForm()" class="button">
     Add vacation
 </button>
@@ -148,7 +149,7 @@
 @foreach($employee->vacationUsages as $usage)
 <div style="display: flex;gap: 10px;">
         <p>{{ $usage->start_date->format('d.m.Y') }} – {{ $usage->end_date->format('d.m.Y') }}</p>
-        <p>Days: {{ $usage->days_used }}</p>
+        <p>Hours: {{ $usage->hours_used }}</p>
         <p>Confirmed: {{ $usage->confirmed ? 'Yes' : 'No' }}</p>
         <p>Comment: {{ $usage->comment }}</p>
 </div>
