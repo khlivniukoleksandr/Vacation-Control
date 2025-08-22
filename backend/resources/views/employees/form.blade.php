@@ -27,7 +27,7 @@
         </label>
 
         <label class="form-create-label">Hours per week
-            <input type="text" name="hours_per_week"
+            <input type="number" name="hours_per_week"
             value="{{ old('hours_per_week', $employee->hours_per_week) }}"
             >
         </label>

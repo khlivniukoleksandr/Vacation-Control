@@ -11,18 +11,23 @@ class EmployeeController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
-    {
-        $employees = Employee::all();
+    public function index(Request $request){
+        $employees = Employee::query()
+        ->when($request->filled('search'), fn($q) => $q->fullName($request->search))
+        ->paginate(20);
+
         return view("employees.index", compact("employees"));
     }
+
+    
 
     /**
      * Show the form for creating a new resource.
      */
     public function create()
     {
-        return view("employees.create");
+        $employee = new Employee();
+        return view('employees.create', compact('employee'));
     }
 
     /**

@@ -22,8 +22,13 @@ class AccrualVacationRequest extends FormRequest
     public function rules(): array
     {
         return [
-            // Accrual vacation
-            'vacation_days' => 'required|integer|min:0',
+            'vacation_hours' => [
+                'required',
+                'numeric',
+                'min:0',
+                'regex:/^\d+(\.\d{1,15})?$/'
+            ],
+
             'added_at' => 'nullable|date',
             'comment' => 'string|nullable',
         ];

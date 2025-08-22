@@ -26,7 +26,7 @@ class VacationController extends Controller
     public function storeAccrual(AccrualVacationRequest $request, Employee $employee){
         AccrualVacation::create([
             'employee_id' => $employee->id,
-            'vacation_days' => $request->vacation_days,
+            'vacation_hours' => $request->vacation_hours,
             'added_at' => $request->added_at ?? now(),
             'comment' => $request->comment,
         ]);
@@ -40,13 +40,14 @@ class VacationController extends Controller
         $start = Carbon::parse($request->start_date);
         $end = Carbon::parse($request->end_date);
         $daysUsed = $start->diffInDays($end) + 1;
+        $hoursUsed = $daysUsed * 24;
 
         VacationUsage::create([
             'employee_id' => $employee->id,
             'start_date' => $start,
             'end_date' => $end,
             'confirmed' => $request->boolean('confirmed'),
-            'days_used' => $daysUsed,
+            'hours_used' => $hoursUsed,
             'comment' => $request->comment,
         ]);
         return redirect()

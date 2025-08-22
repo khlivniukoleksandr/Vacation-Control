@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('accrual_vacations', function (Blueprint $table) {
             $table->id();
             $table->foreignId("employee_id")->constrained("employees");
-            $table->integer("vacation_days");
+            $table->decimal('vacation_hours', 20, 15);
             $table->date("added_at");
             $table->text("comment");
         });
