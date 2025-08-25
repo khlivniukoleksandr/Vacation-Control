@@ -10,18 +10,18 @@ class AccrualVacation extends Model
 {
     protected $fillable = [
         'employee_id',
-        'vacation_days',
+        'vacation_hours',
         'added_at',
         'comment',
     ];
 
     protected $casts = [
         'employee_id' => 'integer',
-        'vacation_days' => 'integer',
-        'added_at' => 'date',
+        'vacation_hours' => 'string',
+        'added_at' => 'datetime',
     ];
     protected $attributes = [
-        'vacation_days' => 0,
+        'vacation_hours' => 0,
     ];
 
     public function employee(){

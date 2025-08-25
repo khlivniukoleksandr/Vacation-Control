@@ -11,18 +11,23 @@ class EmployeeController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
-    {
-        $employees = Employee::all();
+    public function index(Request $request){
+        $employees = Employee::query()
+        ->when($request->filled('search'), fn($q) => $q->fullName($request->search))
+        ->paginate(6);
+
         return view("employees.index", compact("employees"));
     }
+
+    
 
     /**
      * Show the form for creating a new resource.
      */
     public function create()
     {
-        return view("employees.create");
+        $employee = new Employee();
+        return view('employees.create', compact('employee'));
     }
 
     /**
@@ -62,12 +67,16 @@ class EmployeeController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(EmployeeRequest $request, string $id)
-    {
+    public function update(EmployeeRequest $request, string $id){
         $employee = Employee::findOrFail($id);
-        $employee->update($request->validated());
+
+        $validated = $request->validated();
+
+        $employee->update($validated);
+
         return redirect()->route('employees.show', $employee);
     }
+
 
     /**
      * Remove the specified resource from storage.

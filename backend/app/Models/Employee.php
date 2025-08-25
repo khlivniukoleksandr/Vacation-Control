@@ -13,6 +13,9 @@ class Employee extends Model
         'date_of_birth',
         'place_of_birth',
         'sex',
+        'hiring_date',
+        'contract_end_date',
+        'is_permanent',
         'hours_per_week',
         'passport_number',
         'passport_expiration_date',
@@ -26,17 +29,90 @@ class Employee extends Model
 
     protected $casts = [
         'date_of_birth' => 'date',
+        'hiring_date' => 'date',
+        'contract_end_date' => 'date',
+        'is_permanent' => 'boolean',
         'passport_expiration_date' => 'date',
         'city_id' => 'integer',
+        'hours_per_week' => 'integer',
     ];
+
 
     public function getFullNameAttribute(){
         return "{$this->first_name} {$this->last_name}";
     }
 
-    public function getHoursPerWeekAttribute($value) {
-        return number_format((float) $value, 2, '.', '');
+    public function isPermanentContract(){
+        return $this->is_permanent ? "Permanent" : optional($this->contract_end_date)->format('Y-m-d');
     }
+
+    public function getVacationHoursAttribute()
+    {
+    $accrued = (string) $this->accrualVacations->sum('vacation_hours');
+    $used = (string) $this->vacationUsages->sum('hours_used');
+
+    $diff = bcsub($accrued, $used, 2);
+    return bccomp($diff, '0', 2) >= 0 ? $diff : '0.00';
+    }
+
+    public function getVacationDaysAttribute(){
+    return bcdiv($this->getVacationHoursAttribute(), '24', 2);
+    }
+
+
+// Максимальна к-ль днів відпустки працівника
+    public function getTotalVacationDaysAttribute()
+    {
+        $baseHours = '38';
+        $baseVacationDays = '25';
+        $hours = (string) $this->hours_per_week;
+
+        if (bccomp($hours, $baseHours) >= 0) {
+            return $baseVacationDays;
+        }
+        $result = bcdiv($hours, $baseHours,15);
+        return bcmul($result, $baseVacationDays,15);
+    }
+    // Максимальна к-ль годин відпустки працівника 
+    public function getTotalVacationHoursAttribute()
+    {
+        return bcmul($this->getTotalVacationDaysAttribute(), '24', 15);
+    }
+// Нарахування кожного дня в годинах
+    public function getHourCalculateVacation(){
+        return bcdiv($this->getTotalVacationHoursAttribute(),  '365', 15);
+    }
+
+    public function accrualDailyVacation() {
+
+    $hoursToAdd = $this->getHourCalculateVacation(); 
+    $this->accrualVacations()->create([
+        'vacation_hours' => $hoursToAdd,
+        'added_at' => now(),
+        'comment' => 'Calculation of vacation hours for ' . now()->translatedFormat('d MMMM Y'),
+    ]);
+    }
+
+    // Скидання відпусток в новорічну ніч
+    public function resettingVacation() {
+
+    $this->accrualVacations()->update([
+        'vacation_hours' => 0,
+        'added_at' => now(),
+        'comment' => 'Write-off of unused vacation days for the previous year' . now()->translatedFormat('d MMMM Y'),
+    ]);
+    }
+
+    // Filtering 
+
+    public function scopeFullName($query, $value){
+    return $query
+        ->where('first_name', 'like', "%{$value}%")
+        ->orWhere('last_name', 'like', "%{$value}%");
+
+    }
+
+
 // Зв'язки
     public function city(){
         return $this->belongsTo(City::class);
@@ -57,7 +133,6 @@ class Employee extends Model
     public function vacationUsages() {
         return $this->hasMany(VacationUsage::class);
     }
-
 
     public $timestamps = false;
 
