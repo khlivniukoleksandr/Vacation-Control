@@ -13,6 +13,6 @@ Artisan::command('inspire', function () {
 
 
 
-Schedule::job(new AccrualDailyVacationJob)->dailyAt('04:00');
+Schedule::job(new AccrualDailyVacationJob)->everyMinute();  //dailyAt('04:00');
 
 Schedule::job(new ResetVacationJob)->yearlyOn(1, 1, '05:00');
