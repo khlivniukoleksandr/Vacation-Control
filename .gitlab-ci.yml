@@ -19,6 +19,8 @@ deploy-develop:
     - docker compose -p borscht-holidayhub up --force-recreate -d
     - docker compose -p borscht-holidayhub exec app composer install
     - docker compose -p borscht-holidayhub exec app php artisan storage:link
+    - docker compose -p borscht-holidayhub exec cron composer install
+    - docker compose -p borscht-holidayhub exec cron php artisan storage:link
     - docker compose -p borscht-holidayhub exec app php artisan migrate --force
     - docker compose -p borscht-holidayhub exec app php artisan config:clear
     - docker compose -p borscht-holidayhub exec app php artisan cache:clear
