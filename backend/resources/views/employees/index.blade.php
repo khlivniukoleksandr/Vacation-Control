@@ -24,5 +24,9 @@
             <h2>No employees</h2>
         @endif
 
+        {{ $employees->links() }}
+
+
+
 </body>
 @endsection

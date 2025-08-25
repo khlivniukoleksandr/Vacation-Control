@@ -1,45 +1,148 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="container">
+
 <a href="{{route('employees.index')}}" class="link"><- Back to list</a>
-<div class="employee-detail-buttons">
 <h2>{{$employee->full_name}}'s card</h2>
-<a href="{{route('employees.edit', $employee->id)}}" class="button button-edit">Edit info</a>
-<form id="delete-form" action="{{ route('employees.destroy', $employee) }}" method="POST">
-    @csrf
-    @method('DELETE')
-    <button type="submit" onclick="return confirm('Are you sure you want to delete the employee?')" class="btn-delete">Delete</button>
-</form>
-</div>
+<div x-data="{ editing: false }">
+    <button @click = "editing = !editing" class="button button-edit">
+        <span x-show="!editing">Edit info</span>
+        <span x-show="editing">Cancel</span>
+    </button>
+    <form x-show="editing" id="delete-form" action="{{ route('employees.destroy', $employee) }}" method="POST">
+        @csrf
+        @method('DELETE')
+        <button type="submit" onclick="return confirm('Are you sure you want to delete the employee?')" class="btn-delete">Delete</button>
+    </form>
+    
+    <form method="POST" action="{{ route('employees.update', $employee) }}" 
+        x-data="cityHandler('{{ csrf_token() }}', '{{ old('city_name', optional($employee->city)->name) }}', '{{ old('city_id', $employee->city_id ?? '') }}')"
+        @submit.prevent="handleSubmit">
+        @csrf
+        @method('PUT')
 
-<ul>
-    <li>First name: {{$employee->first_name}}</li>
-    <li>Last name: {{$employee->last_name}}</li>
-    <li>Date of birth: {{$employee->date_of_birth}}</li>
-    <li>Place of birth: {{$employee->place_of_birth}}</li>
-    <li>Sex: {{$employee->sex}}</li>
-    <li>Hour per week {{$employee->hours_per_week}}</li>
-    <li>Passport number: {{$employee->passport_number}}</li>
-    <li>Passport end date: {{$employee->passport_expiration_date}}</li>
-    <li>BSN: {{$employee->bsn}}</li>
-    <li>Street, №: {{$employee->street}}</li>
-    <li>Postcode: {{$employee->postcode}}</li>
-    <li>City: {{$employee->city->name}}</li>
-    <li>IBAN: {{$employee->iban}}</li>
-    <li>NAME: {{$employee->name}}</li>
-</ul>
+        <ul>
+            <li>
+                First name:
+                <span x-show="!editing">{{ $employee->first_name }}</span>
+                <input x-show="editing" type="text" name="first_name" value="{{ $employee->first_name }}">
+            </li>
 
-{{-- Contacts --}}
+            <li>
+                Last name:
+                <span x-show="!editing">{{ $employee->last_name }}</span>
+                <input x-show="editing" type="text" name="last_name" value="{{ $employee->last_name }}">
+            </li>
+
+            <li>
+                Date of birth:
+                <span x-show="!editing">{{$employee->date_of_birth}}</span>
+                <input x-show="editing" type="date" name="date_of_birth" value="{{ \Carbon\Carbon::parse($employee->date_of_birth)->format('Y-m-d') }}">
+            </li>
+
+            <li>
+                Place of birth:
+                <span x-show="!editing">{{$employee->place_of_birth}}</span>
+                <input x-show="editing" type="text" name="place_of_birth" value="{{$employee->place_of_birth}}">
+            </li>
+
+            <li>
+                Gender:
+                <span x-show="!editing">{{$employee->sex}}</span>
+                <select x-show="editing" name="sex">
+                    <option value="M">M</option>
+                    <option value="F">F</option>
+                </select>
+            </li>
+
+            <li>
+                Hiring date:
+                <span x-show="!editing">{{$employee->hiring_date}}</span>
+                <input x-show="editing" type="date" name="hiring_date" value="{{ \Carbon\Carbon::parse($employee->hiring_date)->format('Y-m-d') }}">
+            </li>
+
+            <li>
+                Contract end date:
+                <span x-show="!editing">{{$employee->isPermanentContract()}}</span>
+                <label x-show="editing">Is permanent
+                <input x-show="editing" type="checkbox" name="is_permanent" value="1" {{ old('is_permanent') ? 'checked' : '' }}>
+                </label>
+                <input x-show="editing" type="date" name="contract_end_date" value="{{ \Carbon\Carbon::parse($employee->contract_end_date)->format('Y-m-d') }}">
+            </li>
+
+            <li>
+                Hours per week:
+                <span x-show="!editing">{{$employee->hours_per_week}}</span>
+                <input x-show="editing" type="number" name="hours_per_week" value="{{$employee->hours_per_week}}">
+            </li>
+
+            <li>
+                Passport number:
+                <span x-show="!editing">{{$employee->passport_number}}</span>
+                <input x-show="editing" type="text" name="passport_number" value="{{$employee->passport_number}}">
+            </li>
+
+            <li>
+                Passport end date:
+                <span x-show="!editing">{{$employee->passport_expiration_date}}</span>
+                <input x-show="editing" type="date" name="passport_expiration_date" value="{{ \Carbon\Carbon::parse($employee->passport_expiration_date)->format('Y-m-d') }}">
+            </li>
+
+            <li>
+                BSN:
+                <span x-show="!editing">{{$employee->bsn}}</span>
+                <input x-show="editing" type="text" name="bsn" value="{{$employee->bsn}}">
+            </li>
+
+            <li>
+                Street, №:
+                <span x-show="!editing">{{$employee->street}}</span>
+                <input x-show="editing" type="text" name="street" value="{{$employee->street}}">
+            </li>
+
+            <li>
+                Postcode:
+                <span x-show="!editing">{{$employee->postcode}}</span>
+                <input x-show="editing" type="text" name="postcode" value="{{$employee->postcode}}">
+            </li>
+
+            <li>City:
+                <span x-show="!editing">{{ $employee->city->name }}</span>
+                <div x-show="editing">
+                <label for="city-input">City</label>
+                <input type="text" id="city-input" name="city_name" autocomplete="off"
+                value="{{ old('city_name', optional($employee->city)->name) }}">
+                <input type="hidden" id="city-id" name="city_id" value="{{ old('city_id', $employee->city_id ?? '') }}">
+                </div>
+                <div id="city-suggestions-container"></div>
+            </li>
+
+            <li>
+                IBAN:
+                <span x-show="!editing">{{$employee->iban}}</span>
+                <input x-show="editing" type="text" name="iban" value="{{$employee->iban}}">
+            </li>
+
+            <li>
+                Bank account name:
+                <span x-show="!editing">{{$employee->name}}</span>
+                <input x-show="editing" type="text" name="name" value="{{$employee->name}}">
+            </li>
+        </ul>
+
+        <button x-show="editing" type="submit" class="btn-save">Save</button>
+        </form>
+
+
 
 <h3>Contacts</h3>
-<button type="button" onclick="toggleContactForm()" class="button button-contacts">+ Add contact</button>
+<button x-show="editing" type="button" onclick="toggleContactForm()" class="button button-contacts">+ Add contact</button>
 
 <div id="contact-form" style="display: none; margin-top: 1rem;">
     <form action="{{ route('employees.contact_infos.store', $employee) }}" method="POST">
         @csrf
 
-        <label for="type">Тип контакту:</label>
+        <label for="type">Type:</label>
         <select name="type" required>
             <option value="telephone">Tel</option>
             <option value="messenger">Messenger</option>
@@ -63,7 +166,7 @@
                 @csrf
                 @method('DELETE')
                 <button type="submit">
-                    <svg width="20" height="20" onclick="return confirm('Are you sure you want to delete the contact?')"
+                    <svg x-show="editing" width="20" height="20" onclick="return confirm('Are you sure you want to delete the contact?')"
                     class="svg-delete">
                         <use href="/img/icons.svg#icon-bin"></use>
                     </svg>
@@ -93,7 +196,7 @@
     @method('DELETE')
     <button type="submit"
     onclick="return confirm('Are you sure you want to delete the document?')">
-            <svg width="20" height="20" class="svg-delete">
+            <svg x-show="editing" width="20" height="20" class="svg-delete">
             <use href="/img/icons.svg#icon-bin"></use>
             </svg>
     </button>
@@ -120,7 +223,7 @@
     @method('DELETE')
     <button type="submit"
     onclick="return confirm('Are you sure you want to delete the document?')">
-            <svg width="20" height="20" class="svg-delete">
+            <svg x-show="editing" width="20" height="20" class="svg-delete">
             <use href="/img/icons.svg#icon-bin"></use>
             </svg>
 </button>
@@ -133,10 +236,10 @@
 </ul>
 
 <h3>Vacations</h3>
-<a href="{{ route('vacations.accrual.create', $employee) }}" class="button">Add hours</a>
+<a href="{{ route('vacations.accrual.create', $employee) }}" class="button" style="background-color: #000;">Add hours</a>
 
 <p>Total: {{ $employee->vacation_days }} days ({{ $employee->vacation_hours }} hours)</p>
-<button onclick="toggleVacationUsageForm()" class="button">
+<button onclick="toggleVacationUsageForm()" class="button" style="background-color: #000;">
     Add vacation
 </button>
 
@@ -168,6 +271,76 @@
         const form = document.getElementById('contact-form');
         form.style.display = form.style.display === 'none' ? 'block' : 'none';
     }
+</script>
+
+
+
+
+
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const input = document.getElementById('city-input');
+    const hiddenId = document.getElementById('city-id');
+    const suggestionsContainer = document.getElementById('city-suggestions-container');
+
+    const fetchCities = (query) => {
+        if (query.length < 2) {
+            suggestionsContainer.innerHTML = '';
+            return;
+        }
+
+        fetch(`/cities/search?query=${encodeURIComponent(query)}`)
+            .then(response => response.json())
+            .then(cities => {
+                let html = '<ul>';
+                cities.forEach(city => {
+                    html += `<li data-id="${city.id}">${city.name}</li>`;
+                });
+                html += '</ul>';
+
+                suggestionsContainer.innerHTML = html;
+
+                suggestionsContainer.querySelectorAll('li').forEach(li => {
+                    li.addEventListener('mousedown', (e) => { 
+                        e.preventDefault(); 
+                        input.value = li.textContent;
+                        hiddenId.value = li.dataset.id;
+                        suggestionsContainer.innerHTML = '';
+                    });
+                });
+            });
+    };
+
+
+    input.addEventListener('input', () => {
+        const query = input.value.trim();
+        hiddenId.value = '';
+        fetchCities(query);
+    });
+
+
+    input.addEventListener('blur', () => {
+        const query = input.value.trim();
+
+        if (query.length > 0 && hiddenId.value === '') {
+
+            const formData = new FormData();
+            formData.append('name', query);
+            formData.append('_token', '{{ csrf_token() }}');
+
+            fetch('/cities/store', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(city => {
+
+                hiddenId.value = city.id;
+            });
+        }
+    });
+});
 </script>
 </div>
 @endsection

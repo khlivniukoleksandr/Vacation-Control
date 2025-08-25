@@ -13,6 +13,9 @@ class Employee extends Model
         'date_of_birth',
         'place_of_birth',
         'sex',
+        'hiring_date',
+        'contract_end_date',
+        'is_permanent',
         'hours_per_week',
         'passport_number',
         'passport_expiration_date',
@@ -26,13 +29,21 @@ class Employee extends Model
 
     protected $casts = [
         'date_of_birth' => 'date',
+        'hiring_date' => 'date',
+        'contract_end_date' => 'date',
+        'is_permanent' => 'boolean',
         'passport_expiration_date' => 'date',
         'city_id' => 'integer',
         'hours_per_week' => 'integer',
     ];
 
+
     public function getFullNameAttribute(){
         return "{$this->first_name} {$this->last_name}";
+    }
+
+    public function isPermanentContract(){
+        return $this->is_permanent ? "Permanent" : optional($this->contract_end_date)->format('Y-m-d');
     }
 
     public function getVacationHoursAttribute()
@@ -82,6 +93,16 @@ class Employee extends Model
     ]);
     }
 
+    // Скидання відпусток в новорічну ніч
+    public function resettingVacation() {
+
+    $this->accrualVacations()->update([
+        'vacation_hours' => 0,
+        'added_at' => now(),
+        'comment' => 'Write-off of unused vacation days for the previous year' . now()->translatedFormat('d MMMM Y'),
+    ]);
+    }
+
     // Filtering 
 
     public function scopeFullName($query, $value){
@@ -90,8 +111,6 @@ class Employee extends Model
         ->orWhere('last_name', 'like', "%{$value}%");
 
     }
-
-
 
 
 // Зв'язки

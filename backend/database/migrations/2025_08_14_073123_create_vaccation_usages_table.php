@@ -18,7 +18,7 @@ return new class extends Migration
             $table->date("end_date");
             $table->boolean("confirmed");
             $table->integer("hours_used");
-            $table->text("comment");
+            $table->text("comment")->nullable();
         });
     }
 
