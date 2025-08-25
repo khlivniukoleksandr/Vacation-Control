@@ -18,6 +18,9 @@ return new class extends Migration
             $table->date("date_of_birth");
             $table->string("place_of_birth");
             $table->enum("sex", ["M", "F"]);
+            $table->date('hiring_date');
+            $table->date('contract_end_date')->nullable();
+            $table->boolean('is_permanent')->default(false);
             $table->integer('hours_per_week');
             $table->string("passport_number", 20)->unique();
             $table->date("passport_expiration_date");

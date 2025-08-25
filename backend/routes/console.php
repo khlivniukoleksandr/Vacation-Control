@@ -3,6 +3,7 @@
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use App\Jobs\AccrualDailyVacationJob;
+use App\Jobs\ResetVacationJob;
 use Illuminate\Support\Facades\Schedule;
 
 
@@ -12,6 +13,6 @@ Artisan::command('inspire', function () {
 
 
 
-Schedule::job(new AccrualDailyVacationJob)->everyMinute(); 
+Schedule::job(new AccrualDailyVacationJob)->dailyAt('04:00');
 
-// dailyAt('04:00');
+Schedule::job(new ResetVacationJob)->yearlyOn(1, 1, '05:00');

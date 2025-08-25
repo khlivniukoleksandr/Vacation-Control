@@ -3,12 +3,12 @@
 namespace App\Jobs;
 
 use App\Models\Employee;
-use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Foundation\Queue\Queueable;
+//use Illuminate\Contracts\Queue\ShouldQueue;
+//use Illuminate\Foundation\Queue\Queueable;
 
-class AccrualDailyVacationJob implements ShouldQueue
+class AccrualDailyVacationJob //implements ShouldQueue
 {
-    use Queueable;
+    //use Queueable;
 
     /**
      * Create a new job instance.
