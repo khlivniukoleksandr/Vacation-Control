@@ -3,9 +3,24 @@ services:
     build:
       context: .
       dockerfile: ./docker/Dockerfile.app
+    image: borscht-holidayhub-app
     restart: unless-stopped
     working_dir: /var/www
     depends_on:
+      - mysql
+    volumes:
+      - .:/var/www
+      - ./docker/php/local.ini:/usr/local/etc/php/conf.d/local.ini
+    networks:
+      - borscht-holidayhub
+
+  cron:
+    image: borscht-holidayhub-app
+    restart: unless-stopped
+    working_dir: /var/www
+    command: sh -c "while true; do php artisan schedule:run >> /dev/null 2>&1; sleep 60; done"
+    depends_on:
+      - app
       - mysql
     volumes:
       - .:/var/www
