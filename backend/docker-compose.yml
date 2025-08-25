@@ -1,62 +1,47 @@
 services:
-  app:
-    build:
-      context: .
-      dockerfile: ./docker/Dockerfile.app
-    image: borscht-holidayhub-app
-    restart: unless-stopped
-    working_dir: /var/www
-    depends_on:
-      - mysql
-    volumes:
-      - .:/var/www
-      - ./docker/php/local.ini:/usr/local/etc/php/conf.d/local.ini
-    networks:
-      - borscht-holidayhub
+    app:
+        build:
+            context: .
+            dockerfile: ./docker/Dockerfile.app
+        restart: unless-stopped
+        working_dir: /var/www
+        depends_on:
+            - mysql
+        volumes:
+            - .:/var/www
+            - ./docker/php/local.ini:/usr/local/etc/php/conf.d/local.ini
+        networks:
+            - borscht-holidayhub
 
-  cron:
-    image: borscht-holidayhub-app
-    restart: unless-stopped
-    working_dir: /var/www
-    command: sh -c "while true; do php artisan schedule:run >> /dev/null 2>&1; sleep 60; done"
-    depends_on:
-      - app
-      - mysql
-    volumes:
-      - .:/var/www
-      - ./docker/php/local.ini:/usr/local/etc/php/conf.d/local.ini
-    networks:
-      - borscht-holidayhub
+    nginx:
+        build:
+            context: ./docker
+            dockerfile: Dockerfile.nginx
+        restart: unless-stopped
+        depends_on:
+            - app
+        ports:
+            - "8000:80"
+        volumes:
+            - .:/var/www
+        networks:
+            - borscht-holidayhub
 
-  nginx:
-    build:
-      context: .
-      dockerfile: ./docker/Dockerfile.nginx
-    restart: unless-stopped
-    depends_on:
-      - app
-    ports:
-      - "8000:80"
-    volumes:
-      - .:/var/www
-    networks:
-      - borscht-holidayhub
-
-  mysql:
-    image: mysql:8.0
-    restart: unless-stopped
-    environment:
-      MYSQL_ROOT_PASSWORD: HXHHvhghUZ4bFWhfnWgGtd6U
-      MYSQL_DATABASE: db_borscht_holidayhub
-      MYSQL_USER: borscht-holidayhub
-      MYSQL_PASSWORD: PXpk2ups6PdDsTvjUBZhyShy
-    volumes:
-      - dbdata:/var/lib/mysql
-    networks:
-      - borscht-holidayhub
+    mysql:
+        image: mysql:8.0
+        restart: unless-stopped
+        environment:
+            MYSQL_ROOT_PASSWORD: HXHHvhghUZ4bFWhfnWgGtd6U
+            MYSQL_DATABASE: db_borscht_holidayhub
+            MYSQL_USER: borscht-holidayhub
+            MYSQL_PASSWORD: PXpk2ups6PdDsTvjUBZhyShy
+        volumes:
+            - dbdata:/var/lib/mysql
+        networks:
+            - borscht-holidayhub
 
 networks:
-  borscht-holidayhub:
+    borscht-holidayhub:
 
 volumes:
-  dbdata:
+    dbdata:

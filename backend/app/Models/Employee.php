@@ -93,10 +93,15 @@ class Employee extends Model
     ]);
     }
 
+    public function usedVacationDays(){
+        $usedHours = $this->vacationUsages->sum('hours_used');
+        return bcdiv($usedHours, '24', 0);
+    } 
+
     // Скидання відпусток в новорічну ніч
     public function resettingVacation() {
 
-    $this->accrualVacations()->update([
+    $this->accrualVacations()->create([
         'vacation_hours' => 0,
         'added_at' => now(),
         'comment' => 'Write-off of unused vacation days for the previous year' . now()->translatedFormat('d MMMM Y'),
