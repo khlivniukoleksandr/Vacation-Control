@@ -26,8 +26,21 @@
         </select>
         </label>
 
+        <label class="form-create-label">Hiring Date
+            <input type="date" name="hiring_date" value="{{ old('hiring_date', optional($employee->hiring_date)->format('Y-m-d')) }}">
+        </label>
+
+        <label>
+        <input type="checkbox" name="is_permanent" value="1" {{ old('is_permanent') ? 'checked' : '' }}>
+        Is permanent
+        </label>
+
+         <label class="form-create-label">Contract end date
+            <input type="date" name="contract_end_date" value="{{ old('contract_end_date', optional($employee->contract_end_date)->format('Y-m-d')) }}">
+        </label>
+        
         <label class="form-create-label">Hours per week
-            <input type="text" name="hours_per_week"
+            <input type="number" name="hours_per_week"
             value="{{ old('hours_per_week', $employee->hours_per_week) }}"
             >
         </label>

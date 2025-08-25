@@ -13,7 +13,7 @@ class VacationUsage extends Model
         'start_date',
         'end_date',
         'confirmed',
-        'days_used',
+        'hours_used',
         'comment',
     ];
 
@@ -22,7 +22,7 @@ class VacationUsage extends Model
         'start_date' => 'date',
         'end_date' => 'date',
         'confirmed' => 'boolean',
-        'days_used' => 'integer',
+        'hours_used' => 'integer',
     ];
 
     public function employee(){
