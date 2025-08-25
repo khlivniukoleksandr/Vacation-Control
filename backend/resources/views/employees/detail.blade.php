@@ -65,7 +65,9 @@
                 Contract end date:
                 <span x-show="!editing">{{$employee->isPermanentContract()}}</span>
                 <label x-show="editing">Is permanent
-                <input x-show="editing" type="checkbox" name="is_permanent" value="1" {{ old('is_permanent') ? 'checked' : '' }}>
+                <input type="hidden" name="is_permanent" value="0">
+                <input type="checkbox" name="is_permanent" value="1"
+                {{ old('is_permanent', $employee->is_permanent) ? 'checked' : '' }}>
                 </label>
                 <input x-show="editing" type="date" name="contract_end_date" value="{{ \Carbon\Carbon::parse($employee->contract_end_date)->format('Y-m-d') }}">
             </li>

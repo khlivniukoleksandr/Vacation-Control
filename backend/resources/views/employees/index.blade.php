@@ -14,9 +14,9 @@
             <a href="{{route('employees.show', $employee->id)}}">
             <p class="link">{{ $employee->full_name }}</p>
             </a>
-            <p>{{ $employee->date_of_birth}}</p>
-            <p>{{ $employee->passport_expiration_date}}</p>
-            <p>{{ number_format($employee->vacation_days ?? 0, 2) }} / {{ number_format($employee->total_vacation_days, 2) }} days</p>
+            <p>{{ $employee->hiring_date->format('Y-m-d') }}</p>
+            <p>{{ $employee->isPermanentContract()}}</p>
+            <p>{{ $employee->usedVacationDays() }} / {{ floor($employee->vacation_days) }} days</p>
            </li>
             @endforeach
         </ul>
