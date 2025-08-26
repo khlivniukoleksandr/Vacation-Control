@@ -1,11 +1,97 @@
+.detail-title {
+    font-weight: 600;
+    font-size: 20px;
+}
+.employee-detail-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.main-content-page {
+    flex: 1;
+    padding: 50px 50px 0 70px;
+}
+
+.employee-detail-list-item-title {
+    font-weight: 600;
+    display: inline-block;
+    width: 130px;
+}
+.employee-detail-list-item-title-passport {
+    font-weight: 600;
+    display: inline-block;
+}
+
+.main-content-detail-info {
+    display: flex;
+}
+
+.contacts {
+    width: 450px;
+    margin-left: 20px;
+}
+
+.documents {
+    display: flex;
+    gap: 20px;
+}
+
+.documents-list {
+    width: 240px;
+    background-color: #fff;
+    max-height: 200px;
+    border-radius: 10px;
+}
+
+.documents-list-item {
+    display: flex;
+    gap: 10px;
+    padding-left: 10px;
+    margin-top: 10px;
+    border-bottom: 1px solid rgba(138, 127, 216, 0.5);
+}
+
+.vacations {
+    margin-top: 40px;
+}
+.vacation-usages {
+    margin-top: 15px;
+    margin-bottom: 20px;
+}
+.vacation-list-item {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    gap: 10px;
+}
+
+.vacation-title {
+    white-space: nowrap;
+}
+
+.dots {
+    flex-grow: 1;
+    border-bottom: 1px dotted #000000;
+    height: 1px;
+    margin-left: 10px;
+}
+
+/* __________________________________________ */
 .button-edit {
+    background-color: #3369cd;
+    transition: 0.3s ease;
+}
+.button-edit-text {
     font-weight: 700;
-    font-size: 16px;
     color: #fff;
 }
-.button-edit:hover,
-.button-contacts:hover {
-    background: #aea9f0;
+.button-success {
+    background-color: #42e75e;
+}
+.main-content-detail-buttons {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
 }
 
 .btn-delete {

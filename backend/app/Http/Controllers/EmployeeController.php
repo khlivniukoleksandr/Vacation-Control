@@ -35,7 +35,12 @@ class EmployeeController extends Controller
      */
     public function store(EmployeeRequest $request)
     {
-        Employee::create($request->validated());
+        $employee = Employee::create($request->validated());
+
+        foreach ($request->input('contact_info', []) as $contact){
+            $employee->contactInfos()->create($contact);
+        }
+
         return redirect()->route('employees.index');
 
     }

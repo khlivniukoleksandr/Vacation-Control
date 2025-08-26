@@ -1,4 +1,97 @@
+.all-content {
+    display: flex;
+    height: 100vh;
+    overflow-y: auto;
+}
+
+/* Sidebar */
+
+.sidebar {
+    background-color: #344d72;
+    width: 90px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+    position: sticky;
+    height: 100vh;
+    top: 0;
+}
+.sidebar-svg {
+    fill: #fff;
+    margin-top: 55px;
+    transition: fill 250ms ease;
+    cursor: pointer;
+}
+
+.sidebar-svg:hover {
+    fill: #b3b3d0;
+}
+/*  */
+
+.main-content {
+    padding: 50px 50px 0 70px;
+    flex: 1;
+}
+
+/* Buttons */
+.button-filter {
+    font-weight: 500;
+    font-size: 16px;
+    color: #000;
+}
+.main-content-buttons {
+    display: flex;
+    gap: 21px;
+}
+.button-add {
+    margin-left: auto;
+    background-color: #3369cd;
+    font-weight: 700;
+}
+.button-add:hover {
+    background-color: #1c3c77;
+}
+.input-search {
+    border: 1px solid #d7d7d7 !important;
+    border-radius: 8px !important;
+}
+/*  */
+
+/* Employees-list */
+.employees-list-section {
+    margin-top: 65px;
+}
+.employees-list {
+    box-shadow: -1px 1px 3px 2px rgba(0, 0, 0, 0.15);
+}
 .employees-list-card {
     display: flex;
-    gap: 40px;
+    height: 60px;
+    justify-content: space-between;
+    align-items: center;
+    background-color: rgba(234, 234, 234, 0.575);
+}
+.employees-list-card:nth-child(odd) {
+    background-color: #fff;
+}
+
+.column-title {
+    font-weight: 600;
+}
+.column-name {
+    width: 250px;
+    padding-left: 40px;
+}
+
+.column-date {
+    width: 150px;
+}
+
+.column-contract {
+    width: 150px;
+}
+
+.column-vacation {
+    width: 160px;
 }

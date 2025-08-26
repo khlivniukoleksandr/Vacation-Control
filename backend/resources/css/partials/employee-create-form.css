@@ -1,0 +1,5 @@
+.create-form-wrapper {
+    display: flex;
+    gap: 50px;
+    margin-top: 20px;
+}
