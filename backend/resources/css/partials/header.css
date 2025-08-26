@@ -1,16 +1,22 @@
-.header-wrapper {
+.header-wrapper,
+.header-auth-items {
     display: flex;
     align-items: center;
-    gap: 30px;
-    justify-content: space-between;
+}
+
+.header-wrapper {
     box-shadow: 0 4px 6px 0 rgba(0, 0, 0, 0.15);
+    background-color: #fff;
 }
 
 .header-wrapper {
     padding-left: 25px;
     padding-right: 55px;
 }
-
+.header-auth-items {
+    margin-left: auto;
+    gap: 50px;
+}
 .header-login-text {
     display: flex;
     align-items: center;
@@ -25,4 +31,17 @@
 
 .header-user-name {
     margin-right: 50px;
+}
+
+.button-logout {
+    color: #3369cd;
+    text-decoration: underline;
+}
+.svg-logout {
+    fill: #828282;
+    transition: fill 250ms ease;
+}
+.svg-logout:hover,
+.button-logout:hover .svg-logout {
+    fill: #3369cd;
 }

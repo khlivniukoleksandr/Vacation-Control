@@ -42,6 +42,9 @@ public function rules(): array
         'street' => 'string|max:50',
         'iban' => 'string|max:50|unique:employees,iban,' . $employeeId,
         'name' => 'string|max:50',
+        'contact_info' => 'nullable|array',
+        'contact_info.*.type' => 'required_with:contact_info.*.contact|in:telephone,messenger,email',
+        'contact_info.*.contact' => 'required_with:contact_info.*.type|string|max:100',
     ];
 }
 }

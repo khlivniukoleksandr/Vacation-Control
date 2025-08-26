@@ -1,53 +1,54 @@
-@extends('layouts.app')
+@extends('app')
 
 @section('content')
+<div class="all-content">
 
-<a href="{{route('employees.index')}}" class="link"><- Back to list</a>
-<h2>{{$employee->full_name}}'s card</h2>
-<div x-data="{ editing: false }">
+    <div class=sidebar>
+        @include('includes.sidebar')
+    </div>
+
+<div x-data="{ editing: false }" class="main-content-page">
+    {{-- <a href="{{route('employees.index')}}" class="link"><- Back to list</a> --}}
+    <div class="main-content-detail-buttons">
+    <h2 class="detail-title">{{$employee->full_name}}'s card</h2>
+
     <button @click = "editing = !editing" class="button button-edit">
-        <span x-show="!editing">Edit info</span>
-        <span x-show="editing">Cancel</span>
+        <span x-show="!editing" class="button-edit-text">Edit</span>
+        <span x-show="editing" class="button-edit-text">Cancel</span>
     </button>
-    <form x-show="editing" id="delete-form" action="{{ route('employees.destroy', $employee) }}" method="POST">
-        @csrf
-        @method('DELETE')
-        <button type="submit" onclick="return confirm('Are you sure you want to delete the employee?')" class="btn-delete">Delete</button>
-    </form>
-    
-    <form method="POST" action="{{ route('employees.update', $employee) }}" 
-        x-data="cityHandler('{{ csrf_token() }}', '{{ old('city_name', optional($employee->city)->name) }}', '{{ old('city_id', $employee->city_id ?? '') }}')"
-        @submit.prevent="handleSubmit">
+    </div>
+    <div class="main-content-detail-info">
+    <form method="POST" action="{{ route('employees.update', $employee) }}">
         @csrf
         @method('PUT')
 
-        <ul>
-            <li>
-                First name:
+        <ul class="employee-detail-list">
+            <li class="employee-detail-list-item">
+                <span class="employee-detail-list-item-title">First name:</span>
                 <span x-show="!editing">{{ $employee->first_name }}</span>
                 <input x-show="editing" type="text" name="first_name" value="{{ $employee->first_name }}">
             </li>
 
-            <li>
-                Last name:
+            <li class="employee-detail-list-item">
+                <span class="employee-detail-list-item-title">Last name:</span>
                 <span x-show="!editing">{{ $employee->last_name }}</span>
                 <input x-show="editing" type="text" name="last_name" value="{{ $employee->last_name }}">
             </li>
 
-            <li>
-                Date of birth:
+            <li class="employee-detail-list-item">
+                <span class="employee-detail-list-item-title">Date of birth:</span>
                 <span x-show="!editing">{{$employee->date_of_birth}}</span>
                 <input x-show="editing" type="date" name="date_of_birth" value="{{ \Carbon\Carbon::parse($employee->date_of_birth)->format('Y-m-d') }}">
             </li>
 
-            <li>
-                Place of birth:
+            <li class="employee-detail-list-item">
+                <span class="employee-detail-list-item-title">Place of birth:</span>
                 <span x-show="!editing">{{$employee->place_of_birth}}</span>
                 <input x-show="editing" type="text" name="place_of_birth" value="{{$employee->place_of_birth}}">
             </li>
 
-            <li>
-                Gender:
+            <li class="employee-detail-list-item">
+                <span class="employee-detail-list-item-title">Gender:</span>
                 <span x-show="!editing">{{$employee->sex}}</span>
                 <select x-show="editing" name="sex">
                     <option value="M">M</option>
@@ -55,16 +56,16 @@
                 </select>
             </li>
 
-            <li>
-                Hiring date:
+            <li class="employee-detail-list-item">
+                <span class="employee-detail-list-item-title">Hiring date:</span>
                 <span x-show="!editing">{{$employee->hiring_date}}</span>
                 <input x-show="editing" type="date" name="hiring_date" value="{{ \Carbon\Carbon::parse($employee->hiring_date)->format('Y-m-d') }}">
             </li>
 
-            <li>
-                Contract end date:
+            <li class="employee-detail-list-item">
+                <span class="employee-detail-list-item-title">Contract end date:</span>
                 <span x-show="!editing">{{$employee->isPermanentContract()}}</span>
-                <label x-show="editing">Is permanent
+                <label x-show="editing">is Permanent
                 <input type="hidden" name="is_permanent" value="0">
                 <input type="checkbox" name="is_permanent" value="1"
                 {{ old('is_permanent', $employee->is_permanent) ? 'checked' : '' }}>
@@ -72,89 +73,85 @@
                 <input x-show="editing" type="date" name="contract_end_date" value="{{ \Carbon\Carbon::parse($employee->contract_end_date)->format('Y-m-d') }}">
             </li>
 
-            <li>
-                Hours per week:
+            <li class="employee-detail-list-item">
+                <span class="employee-detail-list-item-title">Hours per week:</span>
                 <span x-show="!editing">{{$employee->hours_per_week}}</span>
                 <input x-show="editing" type="number" name="hours_per_week" value="{{$employee->hours_per_week}}">
             </li>
 
-            <li>
-                Passport number:
+            <li class="employee-detail-list-item">
+                <span class="employee-detail-list-item-title">Passport №:</span>
                 <span x-show="!editing">{{$employee->passport_number}}</span>
-                <input x-show="editing" type="text" name="passport_number" value="{{$employee->passport_number}}">
+                <input x-show="editing" type="text" name="passport_number" value="{{$employee->passport_number}}" style="max-width: 130px;">
+            </li>
+            <li class="employee-detail-list-item">
+                <span class="employee-detail-list-item-title">Expiration date:</span>
+                <span x-show="!editing">{{$employee->passport_expiration_date->format('Y-m-d')}}</span>
+                <input x-show="editing" type="date" name="passport_expiration_date" value="{{ optional($employee->passport_expiration_date)->format('Y-m-d') }}">
             </li>
 
-            <li>
-                Passport end date:
-                <span x-show="!editing">{{$employee->passport_expiration_date}}</span>
-                <input x-show="editing" type="date" name="passport_expiration_date" value="{{ \Carbon\Carbon::parse($employee->passport_expiration_date)->format('Y-m-d') }}">
-            </li>
-
-            <li>
-                BSN:
+            <li class="employee-detail-list-item">
+                <span class="employee-detail-list-item-title">BSN:</span>
                 <span x-show="!editing">{{$employee->bsn}}</span>
                 <input x-show="editing" type="text" name="bsn" value="{{$employee->bsn}}">
             </li>
 
-            <li>
-                Street, №:
+            <li class="employee-detail-list-item">
+                <span class="employee-detail-list-item-title">Address:</span>
                 <span x-show="!editing">{{$employee->street}}</span>
                 <input x-show="editing" type="text" name="street" value="{{$employee->street}}">
             </li>
 
-            <li>
-                Postcode:
+            <li class="employee-detail-list-item">
+                <span class="employee-detail-list-item-title">Postcode:</span>
                 <span x-show="!editing">{{$employee->postcode}}</span>
                 <input x-show="editing" type="text" name="postcode" value="{{$employee->postcode}}">
             </li>
 
-            <li>City:
+            <li class="employee-detail-list-item">
+                <span class="employee-detail-list-item-title">City:</span>
                 <span x-show="!editing">{{ $employee->city->name }}</span>
-                <div x-show="editing">
-                <label for="city-input">City</label>
-                <input type="text" id="city-input" name="city_name" autocomplete="off"
+
+                <input x-show="editing" type="text" name="city_name" autocomplete="off"
                 value="{{ old('city_name', optional($employee->city)->name) }}">
-                <input type="hidden" id="city-id" name="city_id" value="{{ old('city_id', $employee->city_id ?? '') }}">
-                </div>
+                <input x-show="editing" type="hidden" id="city-id" name="city_id" value="{{ old('city_id', $employee->city_id ?? '') }}">
+
                 <div id="city-suggestions-container"></div>
             </li>
 
-            <li>
-                IBAN:
+            <li class="employee-detail-list-item">
+                <span class="employee-detail-list-item-title">IBAN:</span>
                 <span x-show="!editing">{{$employee->iban}}</span>
                 <input x-show="editing" type="text" name="iban" value="{{$employee->iban}}">
             </li>
 
-            <li>
-                Bank account name:
+            <li class="employee-detail-list-item">
+                <span class="employee-detail-list-item-title">Account holder:</span>
                 <span x-show="!editing">{{$employee->name}}</span>
                 <input x-show="editing" type="text" name="name" value="{{$employee->name}}">
             </li>
         </ul>
-
-        <button x-show="editing" type="submit" class="btn-save">Save</button>
+            <button x-show="editing" type="submit" class="button button-success">Save</button>
         </form>
 
 
-
-<h3>Contacts</h3>
-<button x-show="editing" type="button" onclick="toggleContactForm()" class="button button-contacts">+ Add contact</button>
-
+<div class="contacts">
+<div class="contacts-button-wrapper" style="display: flex;align-items: center;gap: 10px;">
+<h3 style="font-weight: 600;">Contacts</h3>
+<button x-show="editing" type="button" onclick="toggleContactForm()" class="button button-edit">+ Add</button>
+</div>
 <div id="contact-form" style="display: none; margin-top: 1rem;">
     <form action="{{ route('employees.contact_infos.store', $employee) }}" method="POST">
         @csrf
-
-        <label for="type">Type:</label>
         <select name="type" required>
             <option value="telephone">Tel</option>
             <option value="messenger">Messenger</option>
             <option value="email">Email</option>
         </select>
 
-        <label for="contact">Контакт:</label>
-        <input type="text" name="contact" maxlength="100" required>
+        <input type="text" name="contact" maxlength="100" required placeholder="Contact">
 
-        <button type="submit">Add</button>
+        <button type="submit" class="button">Add</button>
     </form>
 </div>
 <ul class="contacts-list">
@@ -177,27 +174,35 @@
         </li>
     @endforeach
 </ul>
-
+</div>
 
 {{-- Documents --}}
+<div class="employee-section">
+<div class="documents">
 
-<h3>Documents</h3>
-<a href={{route('employees.documents.create', $employee->id)}} class="button button-edit">+ Add</a>
-<h3>General Documents</h3>
-<ul>
-    @forelse ($generalDocuments as $doc)
-        <li style="display: flex;gap: 10px;align-items: center;">
-            <a href="{{ asset('storage/' . $doc->file_path) }}" target="_blank">
+<ul class="documents-list">
+    <li class="documents-list-item-tittle underline-title">
+        <p class="" style="font-weight: 600;padding-left: 10px;display: flex;gap: 10px;">Documents
+            <a href={{route('employees.documents.create', $employee->id)}} x-show="editing">
+                <svg width="20" height="20" style="fill: #3369cd;">
+                    <use href="/img/icons.svg#icon-folder"></use>
+                </svg>
+            </a>
+        </p>
+    
+    </li>
+    @forelse ($generalDocuments->take(4) as $doc)
+        <li class="documents-list-item">
+            <a href="{{ asset('storage/' . $doc->file_path) }}" target="_blank" class="link">
                 {{ $doc->file_name }}
             </a>
-        <p>{{$doc->added_at}}</p>
-<form id="delete-form-{{ $doc->id }}"
-      action="{{ route('employees.documents.destroy', ['employee' => $employee->id, 'document' => $doc->id]) }}"
-      method="POST">
-    @csrf
-    @method('DELETE')
-    <button type="submit"
-    onclick="return confirm('Are you sure you want to delete the document?')">
+
+            <form id="delete-form-{{ $doc->id }}"
+            action="{{ route('employees.documents.destroy', ['employee' => $employee->id, 'document' => $doc->id]) }}"
+            method="POST">
+            @csrf
+            @method('DELETE')
+            <button type="submit" onclick="return confirm('Are you sure you want to delete the document?')">
             <svg x-show="editing" width="20" height="20" class="svg-delete">
             <use href="/img/icons.svg#icon-bin"></use>
             </svg>
@@ -209,15 +214,21 @@
     @endforelse
 </ul>
 
-<h3 class="doucments">Monthly Documents</h3>
-<ul>
-    @forelse ($monthlyDocuments as $doc)
-        <li style="display: flex;gap: 10px;align-items: center;">
-            <a href="{{ asset('storage/' . $doc->file_path) }}" target="_blank">
+<ul class="documents-list">
+    <li class="documents-list-item-tittle underline-title">
+        <p style="font-weight: 600;padding-left: 10px;display: flex;gap: 10px;">Monthly documents
+            <a href={{route('employees.documents.create', $employee->id)}} x-show="editing">
+                <svg width="20" height="20" style="fill: #3369cd;">
+                    <use href="/img/icons.svg#icon-folder"></use>
+                </svg>
+            </a>
+        </p>
+    </li>
+    @forelse ($monthlyDocuments->sortByDesc('added_at')->take(4) as $doc)
+        <li class="documents-list-item">
+            <a href="{{ asset('storage/' . $doc->file_path) }}" target="_blank" class="link">
                 {{ $doc->file_name }}
             </a>
-
-        <p>{{$doc->added_at}}</p>
 <form id="delete-form-{{ $doc->id }}"
       action="{{ route('employees.documents.destroy', ['employee' => $employee->id, 'document' => $doc->id]) }}"
       method="POST">
@@ -236,14 +247,10 @@
         <li>No monthly documents.</li>
     @endforelse
 </ul>
+</div>
 
-<h3>Vacations</h3>
-<a href="{{ route('vacations.accrual.create', $employee) }}" class="button" style="background-color: #000;">Add hours</a>
 
-<p>Total: {{ $employee->vacation_days }} days ({{ $employee->vacation_hours }} hours)</p>
-<button onclick="toggleVacationUsageForm()" class="button" style="background-color: #000;">
-    Add vacation
-</button>
+<div class="vacations">
 
 <div id="vacation-usage-form" style="display: none;">
     <form method="POST" action="{{ route('vacations.usage.store', $employee) }}">
@@ -251,16 +258,42 @@
         @include('employees.vacations-usage')
     </form>
 </div>
+
+<button onclick="toggleVacationUsageForm()" class="button" style="background-color: #000;">
+    Add vacation
+</button>
+
+<ul class="vacation-list">
+
+        <li class="vacation-list-item">
+        <span>VACATION DAYS LEFT:</span>
+        <span class="dots"></span>
+        <p>{{ $employee->vacation_days }} days ({{ $employee->vacation_hours }} hours)</p>
+    </li>
 @foreach($employee->vacationUsages as $usage)
-<div style="display: flex;gap: 10px;">
+
+    <li class="vacation-list-item vacation-usages">
         <p>{{ $usage->start_date->format('d.m.Y') }} – {{ $usage->end_date->format('d.m.Y') }}</p>
-        <p>Hours: {{ $usage->hours_used }}</p>
         <p>Confirmed: {{ $usage->confirmed ? 'Yes' : 'No' }}</p>
-        <p>Comment: {{ $usage->comment }}</p>
-</div>
+        <span class="dots"></span>
+        <p>{{ round($usage->hours_used / 24) }}</p>
+    </li>
+
 @endforeach
-
-
+    <li class="vacation-list-item">
+        <span class="vacation-title">VACATION DAYS USED</span>
+        <span class="dots"></span>
+        <p>{{$employee->usedVacationDays()}}</p>
+    </li>
+</ul>
+    <form x-show="editing" id="delete-form" action="{{ route('employees.destroy', $employee) }}" method="POST">
+        @csrf
+        @method('DELETE')
+        <button type="submit" onclick="return confirm('Are you sure you want to delete the employee?')" class="btn-delete">Delete</button>
+    </form>
+</div>
+</div>
+</div>
 <script>
     function toggleVacationUsageForm() {
         const form = document.getElementById('vacation-usage-form');
@@ -274,10 +307,6 @@
         form.style.display = form.style.display === 'none' ? 'block' : 'none';
     }
 </script>
-
-
-
-
 
 
 <script>
@@ -344,5 +373,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 });
 </script>
+</div>
 </div>
 @endsection

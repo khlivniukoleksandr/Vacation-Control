@@ -1,9 +1,9 @@
 @import "./styles.css";
 @import "./partials/header.css";
 @import "./base-css-files/base.css";
-@import "./base-css-files/containers.css";
 @import "./partials/employee-detail.css";
 @import "./partials/employees-list.css";
+@import "./partials/employee-create-form.css";
 
 @tailwind base;
 @tailwind components;
