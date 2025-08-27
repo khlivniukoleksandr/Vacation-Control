@@ -3,114 +3,127 @@
         <div class="create-form-wrapper">
             <div class="employee-create-first-column">
                 <label class="form-create-label">First Name
-                    <input type="text" name="first_name" required
+                    <input type="text" name="first_name" required class="rounded-lg"
                         value="{{ old('first_name', $employee->first_name) }}">
                 </label>
 
                 <label class="form-create-label"> Last Name
-                    <input type="text" name="last_name" required
+                    <input type="text" name="last_name" required class="rounded-lg"
                         value="{{ old('last_name', $employee->last_name) }}">
                 </label>
 
                 <label class="form-create-label">Birth Date
-                    <input type="date" name="date_of_birth" required
+                    <input type="date" name="date_of_birth" required class="rounded-lg"
                         value="{{ old('date_of_birth', optional($employee->date_of_birth)->format('Y-m-d')) }}">
                 </label>
 
                 <label class="form-create-label">Place of birth
-                    <input type="text" name="place_of_birth" required
+                    <input type="text" name="place_of_birth" required class="rounded-lg"
                         value="{{ old('place_of_birth', $employee->place_of_birth) }}">
                 </label>
 
                 <label class="form-create-label">Sex
-                    <select name="sex">
+                    <select name="sex" class="rounded-lg">
                         <option value="M">M</option>
                         <option value="F">F</option>
                     </select>
                 </label>
 
                 <label class="form-create-label">Hiring Date
-                    <input type="date" name="hiring_date"
+                    <input type="date" name="hiring_date" class="rounded-lg"
                         value="{{ old('hiring_date', optional($employee->hiring_date)->format('Y-m-d')) }}">
                 </label>
 
-                <label>
-                    <input type="checkbox" name="is_permanent" value="1"
-                        {{ old('is_permanent') ? 'checked' : '' }} class="input-permanent">
-                    Permanent contract
-                </label>
+                <div x-data="{ isPermanent: {{ old('is_permanent', $employee->is_permanent) ? 'true' : 'false' }} }" class="flex flex-col gap-4">
 
-                <label class="form-create-label">Contract end date
-                    <input type="date" name="contract_end_date" class="input-contract-end"
-                        value="{{ old('contract_end_date', optional($employee->contract_end_date)->format('Y-m-d')) }}">
-                </label>
+                    <label class="flex items-center gap-2">
+                        <input type="checkbox" name="is_permanent" value="1" x-model="isPermanent" class="rounded">
+                        <span>Permanent contract</span>
+                    </label>
+
+                    <label class="form-create-label">Contract end date
+                        <input type="date" name="contract_end_date" :disabled="isPermanent"
+                            :class="isPermanent
+                                ?
+                                'bg-gray-100 text-gray-500 cursor-not-allowed' :
+                                'bg-white text-black border-gray-400'"
+                            class="rounded-lg"
+                            value="{{ old('contract_end_date', optional($employee->contract_end_date)->format('Y-m-d')) }}">
+                    </label>
+                </div>
 
                 <label class="form-create-label">Hours per week
-                    <input type="number" name="hours_per_week" required
+                    <input type="number" name="hours_per_week" required class="rounded-lg"
                         value="{{ old('hours_per_week', $employee->hours_per_week) }}">
                 </label>
             </div>
 
             <div class="employee-create-second-column">
                 <label class="form-create-label">Passport №
-                    <input type="text" name="passport_number" required
+                    <input type="text" name="passport_number" required class="rounded-lg"
                         value="{{ old('passport_number', $employee->passport_number) }}">
                 </label>
 
                 <label class="form-create-label"> Passport expiration date
-                    <input type="date" name="passport_expiration_date"
+                    <input type="date" name="passport_expiration_date" class="rounded-lg"
                         value="{{ old('passport_expiration_date', optional($employee->passport_expiration_date)->format('Y-m-d')) }}">
                 </label>
 
                 <label class="form-create-label">BSN
-                    <input type="text" name="bsn" required value="{{ old('bsn', $employee->bsn) }}">
+                    <input type="text" name="bsn" required class="rounded-lg"
+                        value="{{ old('bsn', $employee->bsn) }}">
                 </label>
 
                 <label for="city-input">City</label>
-                <input type="text" id="city-input" name="city_name" autocomplete="off"
+                <input type="text" id="city-input" name="city_name" autocomplete="off" class="rounded-lg"
                     value="{{ old('city_name', optional($employee->city)->name) }}">
-                <input type="hidden" id="city-id" name="city_id"
+                <input type="hidden" id="city-id" name="city_id" class="rounded-lg"
                     value="{{ old('city_id', $employee->city_id ?? '') }}">
                 <div id="city-suggestions-container"></div>
 
                 <label class="form-create-label">Postcode
-                    <input type="text" name="postcode" value="{{ old('postcode', $employee->postcode) }}">
+                    <input type="text" name="postcode" class="rounded-lg"
+                        value="{{ old('postcode', $employee->postcode) }}">
                 </label>
 
                 <label class="form-create-label">Address
-                    <input type="text" name="street" value="{{ old('street', $employee->street) }}">
+                    <input type="text" name="street" class="rounded-lg"
+                        value="{{ old('street', $employee->street) }}">
                 </label>
 
                 <label class="form-create-label">IBAN
-                    <input type="text" name="iban" required value="{{ old('iban', $employee->iban) }}">
+                    <input type="text" name="iban" required class="rounded-lg"
+                        value="{{ old('iban', $employee->iban) }}">
                 </label>
 
-                <label class="form-create-label">NAME
-                    <input type="text" name="name" value="{{ old('name', $employee->name) }}">
+                <label class="form-create-label">Bank account name
+                    <input type="text" name="name" class="rounded-lg"
+                        value="{{ old('name', $employee->name) }}">
                 </label>
-                </div>
+            </div>
 
-                <div class="contact-form">
-                    <button type="button" @click="contacts.push({ type: '', contact: '' })" class="button button-edit">Add contact</button>
-                    <template x-for="(contact, index) in contacts" :key="index">
-                        <div style="margin-bottom: 0.5rem;display:flex;gap:5px;">
-                            <select :name="'contact_info[' + index + '][type]'" x-model="contact.type">
-                                <option value="telephone">Tel</option>
-                                <option value="messenger">Messenger</option>
-                                <option value="email">Email</option>
-                            </select>
-                            <input type="text" :name="'contact_info[' + index + '][contact]'"
-                                x-model="contact.contact" placeholder="Enter contact" required>
-                            <button type="button" @click="contacts.splice(index, 1)">
-                                <svg width="20" height="20" class="svg-delete">
-                                    <use href="/img/icons.svg#icon-bin"></use>
-                                </svg>
-                            </button>
-                        </div>
-                    </template>
+            <div class="contact-form">
+                <button type="button" @click="contacts.push({ type: '', contact: '' })"
+                    class="button button-edit">Add contact</button>
+                <template x-for="(contact, index) in contacts" :key="index">
+                    <div style="margin-bottom: 0.5rem;display:flex;gap:5px;">
+                        <select :name="'contact_info[' + index + '][type]'" x-model="contact.type" class="rounded-lg">
+                            <option value="telephone">Tel</option>
+                            <option value="messenger">Messenger</option>
+                            <option value="email">Email</option>
+                        </select>
+                        <input type="text" :name="'contact_info[' + index + '][contact]'" class="rounded-lg"
+                            x-model="contact.contact" placeholder="Enter contact" required>
+                        <button type="button" @click="contacts.splice(index, 1)">
+                            <svg width="20" height="20" class="svg-delete">
+                                <use href="/img/icons.svg#icon-bin"></use>
+                            </svg>
+                        </button>
+                    </div>
+                </template>
 
-                </div>
-            
+            </div>
+
         </div>
 
         <button type="submit" class="button button-success">Submit</button>
