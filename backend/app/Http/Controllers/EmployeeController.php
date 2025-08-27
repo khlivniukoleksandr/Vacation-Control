@@ -14,6 +14,18 @@ class EmployeeController extends Controller
     public function index(Request $request){
         $employees = Employee::query()
         ->when($request->filled('search'), fn($q) => $q->fullName($request->search))
+        ->when($request->filter === 'current', function ($q) {
+        $q->where(function ($query) {
+        $query->where('is_permanent', true)
+              ->orWhere(function ($sub) {
+                  $sub->whereNull('contract_end_date')
+                      ->orWhere('contract_end_date', '>', now());
+              });
+    });
+})
+
+
+        ->orderBy('first_name')
         ->paginate(6);
 
         return view("employees.index", compact("employees"));

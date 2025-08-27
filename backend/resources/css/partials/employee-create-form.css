@@ -3,3 +3,10 @@
     gap: 50px;
     margin-top: 20px;
 }
+
+.input-permanent:checked + .input-contract-end {
+    pointer-events: none;
+    opacity: 0.6;
+
+    cursor: not-allowed;
+}
