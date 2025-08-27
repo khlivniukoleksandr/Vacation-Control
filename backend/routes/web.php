@@ -6,11 +6,11 @@ use App\Http\Controllers\CityController;
 use App\Http\Controllers\ContactInfoController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\EmployeeController;
+use App\Http\Controllers\HomeController;
 use App\Http\Controllers\VacationController;
 
 Route::middleware('auth')->group(function () {
-    Route::get('/', function () {
-        return view('home');})->name('home');
+    Route::get('/', [HomeController::class, 'index'])->name('home');
     Route::resource('employees', EmployeeController::class);
     Route::resource('employees.documents', DocumentController::class);
     Route::resource('employees.contact_infos', ContactInfoController::class);

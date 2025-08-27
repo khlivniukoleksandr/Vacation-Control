@@ -12,6 +12,9 @@ class EmployeeController extends Controller
      * Display a listing of the resource.
      */
     public function index(Request $request){
+
+        $totalEmployees = Employee::count();
+
         $employees = Employee::query()
         ->when($request->filled('search'), fn($q) => $q->fullName($request->search))
         ->when($request->filter === 'current', function ($q) {
