@@ -2,12 +2,12 @@
 
 
 @section('content')
-        {{-- <div class="all-content">
+        {{-- {{-- <div class="all-content"> --}}
     <div class=sidebar>
         @include('includes.sidebar')
     </div>
     <div class="main-content">
-        <section id="stats" class="section-stats">
+        {{-- <section id="stats" class="section-stats">
             <div class="container">
             <ul class="stats-list">
                 <li class="stats-list-item">
@@ -31,10 +31,10 @@
                 </li>
             </ul>
             </div>
-        </section>
+        </section> --}}
 
         
     </div>
 
-</div> --}}
+</div>
 @endsection
