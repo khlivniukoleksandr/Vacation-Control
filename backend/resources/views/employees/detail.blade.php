@@ -323,14 +323,6 @@
                                 <p>{{ $employee->usedVacationDays() }}</p>
                             </li>
                         </ul>
-                        <form x-show="editing" id="delete-form" action="{{ route('employees.destroy', $employee) }}"
-                            method="POST">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit"
-                                onclick="return confirm('Are you sure you want to delete the employee?')"
-                                class="btn-delete">Delete</button>
-                        </form>
                     </div>
                 </div>
             </div>
