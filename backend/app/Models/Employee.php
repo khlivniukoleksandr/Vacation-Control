@@ -46,14 +46,14 @@ class Employee extends Model
         return $this->is_permanent ? "Permanent" : optional($this->contract_end_date)->format('Y-m-d');
     }
 
-    public function getVacationHoursAttribute()
-    {
+public function getVacationHoursAttribute()
+{
     $accrued = (string) $this->accrualVacations->sum('vacation_hours');
     $used = (string) $this->vacationUsages->sum('hours_used');
 
-    $diff = bcsub($accrued, $used, 2);
-    return bccomp($diff, '0', 2) >= 0 ? $diff : '0.00';
-    }
+    return bcsub($accrued, $used, 2);
+}
+
 
     public function getVacationDaysAttribute(){
     return bcdiv($this->getVacationHoursAttribute(), '24', 2);
