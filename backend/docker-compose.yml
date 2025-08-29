@@ -68,10 +68,7 @@ services:
         - ./docker/php/local.ini:/usr/local/etc/php/conf.d/local.ini
     networks:
         - borscht-holidayhub
-    command: >
-        sh -c "sleep 10 &&
-               php artisan migrate --force &&
-               php artisan db:seed --class=UserSeeder"
+    command: sh -c "sleep 10 && php artisan migrate --force && php artisan db:seed --class=UserSeeder"
 
 networks:
     borscht-holidayhub:
