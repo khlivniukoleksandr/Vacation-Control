@@ -14,11 +14,14 @@ class UserSeeder extends Seeder
      */
     public function run(): void
     {
+        if (!User::where('email', 'admin@admin.com')->exists()) {
         User::factory()->create([
             'name' => 'Admin Admin',
             'email' => 'admin@admin.com',
             'password' => Hash::make('admin'),
             'role' => 'admin',
         ]);
+    }
+
     }
 }
