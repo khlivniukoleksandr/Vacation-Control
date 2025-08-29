@@ -12,7 +12,7 @@ class VacationUsage extends Model
         'employee_id',
         'start_date',
         'end_date',
-        'confirmed',
+        'status',
         'hours_used',
         'comment',
     ];
@@ -21,7 +21,6 @@ class VacationUsage extends Model
         'employee_id' => 'integer',
         'start_date' => 'date',
         'end_date' => 'date',
-        'confirmed' => 'boolean',
         'hours_used' => 'integer',
     ];
 
@@ -29,5 +28,5 @@ class VacationUsage extends Model
         return $this->belongsTo(Employee::class);
     }
 
-    public $timestamps = false;
+    public $timestamps = true;
 }

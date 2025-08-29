@@ -48,12 +48,12 @@
     gap: 10px;
     padding-left: 10px;
     margin-top: 10px;
+
+}
+.documents-list-item:not(:last-child) {
     border-bottom: 1px solid rgba(138, 127, 216, 0.5);
 }
 
-.vacations {
-    margin-top: 40px;
-}
 .vacation-usages {
     margin-top: 15px;
     margin-bottom: 20px;

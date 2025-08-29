@@ -25,6 +25,7 @@ public function rules(): array
     $employeeId = $this->route('employee');
 
     return [
+        'user_id' => 'nullable|exists:users,id',
         'first_name' => 'string|required|max:20',
         'last_name'=> 'string|required|max:40',
         'date_of_birth' => 'date|before:today',

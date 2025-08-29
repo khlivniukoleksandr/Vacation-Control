@@ -12,7 +12,7 @@ class HomeController extends Controller
     public function index()
 {
     $today = Carbon::today();
-    $onVacation = VacationUsage::where('confirmed', true)
+    $onVacation = VacationUsage::where('status', 'confirmed')
         ->where('start_date', '<=', $today)
         ->where('end_date', '>=', $today)
         ->distinct('employee_id')

@@ -7,28 +7,38 @@ use App\Http\Controllers\ContactInfoController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\UserProfileController;
 use App\Http\Controllers\VacationController;
 
-Route::middleware('auth')->group(function () {
-    Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::middleware('auth', 'is_admin')->group(function () {
+    Route::get('/admin', [HomeController::class, 'index'])->name('home');
+    Route::prefix('admin')->group(function () {
     Route::resource('employees', EmployeeController::class);
     Route::resource('employees.documents', DocumentController::class);
     Route::resource('employees.contact_infos', ContactInfoController::class);
     Route::get('/cities/search', [CityController::class, 'search'])->name('cities.search');
     Route::post('/cities/store', [CityController::class, 'store'])->name('cities.store');
 
+
     Route::prefix('employees/{employee}')->group(function () {
-        Route::get('vacations/accrual/create', [VacationController::class, 'createAccrual'])->name('vacations.accrual.create');
-        Route::post('vacations/accrual', [VacationController::class, 'storeAccrual'])->name('vacations.accrual.store');
 
         Route::get('vacations/usage/create', [VacationController::class, 'createUsage'])->name('vacations.usage.create');
         Route::post('vacations/usage', [VacationController::class, 'storeUsage'])->name('vacations.usage.store');
-});
+        Route::post('vacations/{usage}/status', [VacationController::class, 'updateStatus'])
+    ->name('vacation.updateStatus');
 
+});
+});
 
 });
 
 Route::middleware('auth')->group(function () {
+    // Сторінка для юзера (role != admin)
+    Route::get('/user', [UserProfileController::class, 'show'])->name('user_page.profile');
+
+    Route::post('/user/vacations/usage', [VacationController::class, 'storeUsageUser'])->name('user.vacations.store');
+    // 
+
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');

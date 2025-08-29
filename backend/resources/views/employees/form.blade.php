@@ -2,6 +2,20 @@
         @csrf
         <div class="create-form-wrapper">
             <div class="employee-create-first-column">
+                <label>User
+                    <select name="user_id" class="rounded-lg">
+                        <option value="" {{ is_null($employee->user_id) ? 'selected' : '' }}>
+                                Without user 
+                            </option>
+                        @foreach ($users as $user)
+                            <option value="{{ $user->id }}" class="rounded-lg">
+                                {{ $user->name }} ({{ $user->email }})
+                            </option>
+                        @endforeach
+                    </select>
+                </label>
+
+
                 <label class="form-create-label">First Name
                     <input type="text" name="first_name" required class="rounded-lg"
                         value="{{ old('first_name', $employee->first_name) }}">
