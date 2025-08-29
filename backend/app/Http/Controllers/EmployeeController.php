@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 use App\Models\Employee;
 use App\Http\Requests\EmployeeRequest;
-
+use App\Models\User;
 use Illuminate\Http\Request;
 
 class EmployeeController extends Controller
@@ -41,8 +41,10 @@ class EmployeeController extends Controller
      */
     public function create()
     {
+        $users = User::doesntHave('employee')->get();
+
         $employee = new Employee();
-        return view('employees.create', compact('employee'));
+        return view('employees.create', compact('employee', 'users'));
     }
 
     /**
@@ -63,17 +65,28 @@ class EmployeeController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(string $id)
-    {
-        $employee = Employee::with('documents')->findOrFail($id);
-        $generalDocuments = $employee->documents->where('category', 'general');
-        $monthlyDocuments = $employee->documents->where('category', 'monthly');
+public function show(string $id)
+{
+    $employee = Employee::with('documents')->findOrFail($id);
+    
+    $users = User::doesntHave('employee')
+    ->orWhere('id', $employee->user_id)
+    ->get();
 
-        return view('employees.detail', compact('employee',
+    $generalDocuments = $employee->documents->where('category', 'general');
+    $monthlyDocuments = $employee->documents->where('category', 'monthly');
+    
+
+    $vacationUsages = $employee->vacationUsages()->orderBy('created_at', 'desc')->paginate(5); 
+
+    return view('employees.detail', compact(
+        'employee',
+        'users',
         'generalDocuments',
-                   'monthlyDocuments'));
-
-    }
+        'monthlyDocuments',
+        'vacationUsages'
+    ));
+}
 
     /**
      * Show the form for editing the specified resource.

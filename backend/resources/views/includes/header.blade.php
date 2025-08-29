@@ -1,8 +1,14 @@
 <header>
     <div class="header-wrapper">
+        @if (Auth::user()->role == 'admin')
         <a href="{{ route('home') }}">
             <img src="/img/logo.png" height="60" width="116" />
         </a>
+        @else
+        <a href="{{ route('user_page.profile') }}">
+            <img src="/img/logo.png" height="60" width="116" />
+        </a>
+        @endif
 
 
         <div class="header-auth-items">

@@ -24,7 +24,7 @@ class VacationUsageRequest extends FormRequest
         return [
             'start_date' => 'required|date',
             'end_date' => 'required|date|after_or_equal:start_date',
-            'confirmed' => 'nullable|boolean',
+            'status' => 'in:requested,confirmed,declined',
             'comment' => 'nullable|string',
         ];
     }

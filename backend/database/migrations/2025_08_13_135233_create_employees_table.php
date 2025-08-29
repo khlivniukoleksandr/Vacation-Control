@@ -13,9 +13,10 @@ return new class extends Migration
     {
         Schema::create('employees', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('user_id')->nullable()->constrained('users');
             $table->string("first_name", 20);
             $table->string("last_name", 40);
-            $table->date("date_of_birth");
+            $table->date('date_of_birth');
             $table->string("place_of_birth");
             $table->enum("sex", ["M", "F"]);
             $table->date('hiring_date');

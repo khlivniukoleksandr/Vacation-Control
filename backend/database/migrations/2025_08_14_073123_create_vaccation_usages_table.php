@@ -13,10 +13,11 @@ return new class extends Migration
     {
         Schema::create('vacation_usages', function (Blueprint $table) {
             $table->id();
+            $table->timestamps();
             $table->foreignId("employee_id")->constrained("employees");
             $table->date("start_date");
             $table->date("end_date");
-            $table->boolean("confirmed");
+            $table->enum("status", ["requested", "confirmed", "declined"])->default("requested");
             $table->integer("hours_used");
             $table->text("comment")->nullable();
         });

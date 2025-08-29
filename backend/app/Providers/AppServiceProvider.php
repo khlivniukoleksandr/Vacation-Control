@@ -22,6 +22,7 @@ class AppServiceProvider extends ServiceProvider
     {
         if (app()->environment('remote') || env('FORCE_HTTPS',false)) {
             URL::forceScheme('https');
+
         }
     }
 
