@@ -13,6 +13,8 @@ services:
             - ./docker/php/local.ini:/usr/local/etc/php/conf.d/local.ini
         networks:
             - borscht-holidayhub
+        command: >
+            sh -c php artisan db:seed --class=UserSeeder
 
     cron:
         image: borscht-holidayhub-app
