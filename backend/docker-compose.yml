@@ -13,8 +13,6 @@ services:
             - ./docker/php/local.ini:/usr/local/etc/php/conf.d/local.ini
         networks:
             - borscht-holidayhub
-        command: >
-            sh -c php artisan db:seed --class=UserSeeder
 
     cron:
         image: borscht-holidayhub-app
@@ -56,6 +54,24 @@ services:
             - dbdata:/var/lib/mysql
         networks:
             - borscht-holidayhub
+
+    seeder:
+    build:
+        context: .
+        dockerfile: ./docker/Dockerfile.app
+    image: borscht-holidayhub-app
+    working_dir: /var/www
+    depends_on:
+        - mysql
+    volumes:
+        - .:/var/www
+        - ./docker/php/local.ini:/usr/local/etc/php/conf.d/local.ini
+    networks:
+        - borscht-holidayhub
+    command: >
+        sh -c "sleep 10 &&
+               php artisan migrate --force &&
+               php artisan db:seed --class=UserSeeder"
 
 networks:
     borscht-holidayhub:
