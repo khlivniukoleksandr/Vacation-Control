@@ -55,21 +55,6 @@ services:
         networks:
             - borscht-holidayhub
 
-    seeder:
-        build:
-            context: .
-            dockerfile: ./docker/Dockerfile.app
-        image: borscht-holidayhub-app
-        working_dir: /var/www
-        depends_on:
-            - mysql
-        volumes:
-            - .:/var/www
-            - ./docker/php/local.ini:/usr/local/etc/php/conf.d/local.ini
-        networks:
-            - borscht-holidayhub
-        command: sh -c "dockerize -wait tcp://mysql:3306 -timeout 30s && php artisan migrate:fresh --force && php artisan db:seed --class=UserSeeder"
-
 networks:
     borscht-holidayhub:
 
