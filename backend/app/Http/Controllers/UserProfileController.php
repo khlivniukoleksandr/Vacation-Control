@@ -10,12 +10,28 @@ class UserProfileController extends Controller
 {
     public function show()
     {
+
         $user = Auth::user();
         $employee = $user->employee;
 
-        $generalDocuments = $user->employee->documents->where('category', 'general');
-        $monthlyDocuments = $user->employee->documents->where('category', 'monthly');
-        $vacationUsages = $user->employee->vacationUsages()->orderBy('created_at', 'desc')->paginate(5);
+        $showModal = false;
+        $modalMessage = null;
+
+        $generalDocuments = collect();
+    $monthlyDocuments = collect();
+    $vacationUsages = null;
+
+
+        if (!$employee) {
+            $showModal = true;
+            $modalMessage = 'Your profile is not yet linked to an employee. Please contact your administrator.';
+        }
+
+        if ($employee) {
+            $generalDocuments = $employee->documents->where('category', 'general');
+            $monthlyDocuments = $employee->documents->where('category', 'monthly');
+            $vacationUsages = $employee->vacationUsages()->orderBy('created_at', 'desc')->paginate(5);
+        }
 
 
 
@@ -24,7 +40,10 @@ class UserProfileController extends Controller
             'employee',
             'generalDocuments',
             'monthlyDocuments',
-            'vacationUsages'
+            'vacationUsages',
+            'showModal',
+            'modalMessage'
+
         ));
     }
 }

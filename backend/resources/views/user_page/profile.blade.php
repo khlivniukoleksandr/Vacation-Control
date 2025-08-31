@@ -1,5 +1,26 @@
 @extends ('app')
 @section('content')
+        @if($showModal)
+    <div 
+        x-data="{ open: true }" 
+        x-show="open" 
+        x-transition 
+        class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50"
+    >
+        <div class="bg-white rounded-lg shadow-lg p-6 w-full max-w-md">
+            <h2 class="text-xl font-semibold mb-4">Attention</h2>
+            <p class="mb-4 text-gray-700">{{ $modalMessage }}</p>
+            <button 
+                @click="open = false" 
+                class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
+            >
+                Close
+            </button>
+        </div>
+    </div>
+        @endif
+
+        @if($employee)
     <div class="all-content">
 
         <div class=sidebar>
@@ -194,4 +215,5 @@
                         </div>
                     </div>
                 </div>
+                @endif
             @endsection
