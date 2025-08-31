@@ -36,6 +36,7 @@ Route::middleware('auth')->group(function () {
     // Сторінка для юзера (role != admin)
     Route::get('/user', [UserProfileController::class, 'show'])->name('user_page.profile');
 
+
     Route::post('/user/vacations/usage', [VacationController::class, 'storeUsageUser'])->name('user.vacations.store');
     // 
 

@@ -17,8 +17,9 @@ class IsAdminMiddleware
     public function handle($request, Closure $next)
     {
         $user = Auth::user();
+
         if ($user->role !== 'admin') {
-            abort(403);
+            return redirect()->route('user_page.profile');
         }
 
         return $next($request);
