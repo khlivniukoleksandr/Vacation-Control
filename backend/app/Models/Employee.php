@@ -3,7 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use App\Models\{AccrualVacation, City, ContactInfo, Document, VacationUsage};
+use App\Models\{User, AccrualVacation, City, ContactInfo, Document, VacationUsage};
 
 
 class Employee extends Model
