@@ -10,7 +10,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\UserProfileController;
 use App\Http\Controllers\VacationController;
 
-Route::middleware('auth', 'is_admin')->group(function () {
+Route::middleware(['auth', 'is_admin'])->group(function () {
     Route::get('/admin', [HomeController::class, 'index'])->name('home');
     Route::prefix('admin')->group(function () {
     Route::resource('employees', EmployeeController::class);

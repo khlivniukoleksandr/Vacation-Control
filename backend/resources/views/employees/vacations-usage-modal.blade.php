@@ -9,7 +9,7 @@
 
 
             <form method="POST"
-                action="@if ($user->status === 'admin') {{ route('vacations.usage.store', $employee) }}
+                action="@if (Auth::user()->role === 'admin') {{ route('vacations.usage.store', $employee) }}
                 @else {{ route('user.vacations.store') }} @endif"
                 class="space-y-4">
 
