@@ -14,7 +14,8 @@ class VacationController extends Controller
 
     public function createUsage(Employee $employee)
     {
-        return view('employees.vacations-usage', compact('employee'));
+        $user = Auth::user();
+        return view('employees.vacations-usage', compact('employee', 'user'));
     }
 
 
@@ -72,8 +73,6 @@ class VacationController extends Controller
 
         return redirect()->back();
     }
-
-
 
 
 }
