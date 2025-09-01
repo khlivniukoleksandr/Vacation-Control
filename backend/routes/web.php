@@ -16,8 +16,6 @@ Route::middleware('auth', 'is_admin')->group(function () {
     Route::resource('employees', EmployeeController::class);
     Route::resource('employees.documents', DocumentController::class);
     Route::resource('employees.contact_infos', ContactInfoController::class);
-    Route::get('/cities/search', [CityController::class, 'search'])->name('cities.search');
-    Route::post('/cities/store', [CityController::class, 'store'])->name('cities.store');
 
 
     Route::prefix('employees/{employee}')->group(function () {
@@ -31,7 +29,8 @@ Route::middleware('auth', 'is_admin')->group(function () {
 });
 
 });
-
+Route::get('/cities/search', [CityController::class, 'search'])->name('cities.search');
+    Route::post('/cities/store', [CityController::class, 'store'])->name('cities.store');
 Route::middleware('auth')->group(function () {
     // Сторінка для юзера (role != admin)
     Route::get('/user', [UserProfileController::class, 'show'])->name('user_page.profile');

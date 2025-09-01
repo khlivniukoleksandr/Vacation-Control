@@ -28,7 +28,7 @@ public function rules(): array
         'user_id' => 'nullable|exists:users,id',
         'first_name' => 'string|required|max:20',
         'last_name'=> 'string|required|max:40',
-        'date_of_birth' => 'date|before:today',
+        'date_of_birth' => 'date',
         'place_of_birth' => 'string|max:100',
         'sex' => 'required|in:M,F',
         'hiring_date' => 'required|date',
