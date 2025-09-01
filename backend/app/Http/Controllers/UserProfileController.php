@@ -18,8 +18,8 @@ class UserProfileController extends Controller
         $modalMessage = null;
 
         $generalDocuments = collect();
-    $monthlyDocuments = collect();
-    $vacationUsages = null;
+        $monthlyDocuments = collect();
+        $vacationUsages = null;
 
 
         if (!$employee) {
