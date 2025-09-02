@@ -3,12 +3,16 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\VacationUsageRequest;
+use App\Mail\VacationRequestCreated;
 use App\Models\Employee;
 use App\Models\VacationUsage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Support\Facades\Mail;
+
+
 
 class VacationController extends Controller
 {
@@ -49,7 +53,6 @@ class VacationController extends Controller
     $daysUsed = $start->diffInDays($end) + 1;
     $hoursUsed = $daysUsed * 24;
     $user = Auth::user();
-    $user = Auth::user();
 
     if (Carbon::today()->diffInDays($start) < 14) {
         throw ValidationException::withMessages([
@@ -65,7 +68,7 @@ class VacationController extends Controller
     }
 
 
-    VacationUsage::create([
+    $vacation = VacationUsage::create([
         'employee_id' => $user->employee->id,
         'start_date' => $start,
         'end_date' => $end,
@@ -73,6 +76,17 @@ class VacationController extends Controller
         'hours_used' => $hoursUsed,
         'comment' => $request->comment,
     ]);
+
+    $adminEmails = \App\Models\User::where('role', 'admin')
+    ->pluck('email')
+    ->toArray();
+
+    if ($user->role !== 'admin') {
+        Mail::to($adminEmails)
+        ->send(new VacationRequestCreated($vacation));
+    }
+
+
     return redirect()
         ->back();
 }

@@ -31,7 +31,7 @@ class EmployeeController extends Controller
         ->orderBy('first_name')
         ->paginate(6);
 
-        return view("employees.index", compact("employees"));
+        return view("employees.list-employees", compact("employees"));
     }
 
     
@@ -58,7 +58,7 @@ class EmployeeController extends Controller
             $employee->contactInfos()->create($contact);
         }
 
-        return redirect()->route('employees.index');
+        return redirect()->route('employees.list-employees');
 
     }
 
@@ -118,6 +118,6 @@ public function show(string $id)
     {
         $employee = Employee::findOrFail($id);
         $employee->delete();
-        return redirect()->route('employees.index');
+        return redirect()->route('employees.list-employees');
     }
 }
