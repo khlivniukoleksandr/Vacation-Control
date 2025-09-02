@@ -6,8 +6,7 @@
     </div>
     <div class="main-content">
         <h2 class="detail-title">Create new employee</h2>
-
-    @include('employees.form', ['employee' => new \App\Models\Employee()])
+    @include('employees.form-create', ['employee' => new \App\Models\Employee()])
     </div>
     </div>
 @endsection
