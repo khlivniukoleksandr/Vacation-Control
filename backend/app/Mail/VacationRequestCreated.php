@@ -31,7 +31,7 @@ class VacationRequestCreated extends Mailable implements ShouldQueue
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'New Vacation Request Created from ' . $this->vacation->user->employee->full_name(),
+            subject: 'New Vacation Request Created from ' . $this->vacation->employee->name,
         );
     }
 
