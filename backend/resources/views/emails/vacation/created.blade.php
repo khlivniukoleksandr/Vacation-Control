@@ -5,6 +5,6 @@
 <p><strong>Comment:</strong> {{ $vacation->comment }}</p>
 
 
-<a href="{{ url('/admin/employees/' . $vacation->employee->user->id) }}" style="color: #1a73e8;text-decoration:underline;">
+<a href="{{ url('/admin/employees/' . $vacation->employee->id) }}" style="color: #1a73e8;text-decoration:underline;">
     Go to profile
 </a>
