@@ -23,6 +23,7 @@
                 required autofocus autocomplete="name" />
             <x-input-error class="mt-2" :messages="$errors->get('name')" />
         </div>
+
         @if (Auth::user()->role == 'admin')
             <div>
                 <x-input-label for="email" :value="__('Email')" />
