@@ -28,15 +28,15 @@
                             <span class="employee-detail-list-item-title">User:</span>
                             <select name="user_id" class="rounded-lg">
                                 <option value="" {{ is_null($employee->user_id) ? 'selected' : '' }}>
-                                Without user 
-                            </option>
-                                @foreach ($users as $user)
-                                
-                                <option value="{{ $user->id }}" {{ $employee->user_id === $user->id ? 'selected' : '' }}>
-                                    {{ $user->name }} ({{ $user->email }})
+                                    Without user
                                 </option>
+                                @foreach ($users as $user)
+                                    <option value="{{ $user->id }}"
+                                        {{ $employee->user_id === $user->id ? 'selected' : '' }}>
+                                        {{ $user->name }} ({{ $user->email }})
+                                    </option>
                                 @endforeach
-                                
+
                             </select>
                         </li>
 
@@ -316,13 +316,6 @@
                     <div class="vacations" style="margin-top:50px;" x-data="{ showVacationModal: false }">
 
 
-                        {{-- Підключення модалки на додавання відпустки --}}
-
-                        <div id="vacation-usage-form">
-
-                            @include('employees.vacations-usage-modal')
-
-                        </div>
                         <div class="space-y-6">
 
                             {{-- Vacation Summary --}}
@@ -338,14 +331,24 @@
 
                             {{-- Vacation History --}}
                             <div class="bg-white rounded-lg shadow-sm border border-gray-200">
-                                <div
-                                    class="flex items-center px-4 py-3 border-b bg-gray-50 text-sm font-semibold text-gray-700">
-                                    <span>Vacation History</span>
-                                    <button @click="showVacationModal = true"
-                                        class="ml-auto px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white text-xs rounded-md">
-                                        + Add vacation
-                                    </button>
+                                <div x-data="{ showVacationModal: false }" x-init="@if (session('showVacationModal')) showVacationModal = true @endif"
+                                    class="bg-white rounded-lg shadow-sm border border-gray-200">
+
+                                    <div
+                                        class="flex items-center px-4 py-3 border-b bg-gray-50 text-sm font-semibold text-gray-700">
+                                        <span>Vacation History</span>
+                                        <button @click="showVacationModal = true"
+                                            class="ml-auto px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white text-xs rounded-md">
+                                            + Add vacation
+                                        </button>
+                                    </div>
+
+                                    {{-- Підключення модалки на додавання відпустки --}}
+                                    <div id="vacation-usage-form">
+                                        @include('employees.vacations-usage-modal')
+                                    </div>
                                 </div>
+
 
                                 <table class="min-w-full divide-y divide-gray-200 text-sm">
                                     <thead class="bg-gray-100 text-left font-semibold text-gray-700">
@@ -367,7 +370,7 @@
                                                     {{-- Вікно з коментарем при ховері --}}
                                                     <div x-show="show" x-transition
                                                         class="absolute top-full w-64 p-2 bg-white text-black text-xs rounded shadow-lg z-10">
-                                                        {{$usage->comment}}
+                                                        {{ $usage->comment }}
                                                     </div>
                                                 </td>
                                                 {{-- Зміна статусу --}}
