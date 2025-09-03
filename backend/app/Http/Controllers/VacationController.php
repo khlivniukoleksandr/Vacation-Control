@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\VacationUsageRequest;
 use App\Mail\VacationRequestCreated;
+use App\Mail\VacationUpdateStatus;
 use App\Models\Employee;
 use App\Models\VacationUsage;
 use Illuminate\Http\Request;
@@ -102,6 +103,12 @@ class VacationController extends Controller
         ]);
 
         $usage->update(['status' => $request->status]);
+
+        $employeeUser = $employee->user;
+
+        if ($employeeUser && $employeeUser->email) {
+            Mail::to($employeeUser->email)->send(new VacationUpdateStatus($usage));
+        }
 
         return redirect()->back();
     }
