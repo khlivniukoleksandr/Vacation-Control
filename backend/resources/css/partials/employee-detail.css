@@ -2,14 +2,16 @@
     font-weight: 600;
     font-size: 20px;
 }
+
+.main-content-page {
+    flex: 1;
+    padding: 50px 50px 0 70px;
+}
+
 .employee-detail-list {
     display: flex;
     flex-direction: column;
     gap: 10px;
-}
-.main-content-page {
-    flex: 1;
-    padding: 50px 50px 0 70px;
 }
 
 .employee-detail-list-item-title {
@@ -17,9 +19,10 @@
     display: inline-block;
     width: 130px;
 }
-.employee-detail-list-item-title-passport {
-    font-weight: 600;
-    display: inline-block;
+
+.employee-detail-list-item {
+    display: flex;
+    align-items: center;
 }
 
 .main-content-detail-info {
@@ -48,12 +51,14 @@
     gap: 10px;
     padding-left: 10px;
     margin-top: 10px;
-
 }
 .documents-list-item:not(:last-child) {
-    border-bottom: 1px solid rgba(138, 127, 216, 0.5);
+    border-bottom: 1px solid #828282;
 }
-
+.documents-list-item-tittle {
+    border-bottom: 2px solid #969696;
+    height: 35px;
+}
 .vacation-usages {
     margin-top: 15px;
     margin-bottom: 20px;
@@ -80,14 +85,13 @@
 .button-edit {
     background-color: #3369cd;
     transition: 0.3s ease;
+    border: none;
 }
 .button-edit-text {
     font-weight: 700;
     color: #fff;
 }
-.button-success {
-    background-color: #42e75e;
-}
+
 .main-content-detail-buttons {
     display: flex;
     align-items: center;
@@ -99,9 +103,7 @@
     font-size: 16px;
     color: #fff;
 }
-.btn-delete:hover {
-    background: #ef7979;
-}
+
 .employee-detail-buttons {
     display: flex;
     align-items: center;

@@ -1,11 +1,11 @@
 <header>
     <div class="header-wrapper flex items-center">
         @if (Auth::user()->role == 'admin')
-        <a href="{{ route('home') }}">
+        <a href="{{ route('home') }}" class="py-[15px]">
             <img src="/img/logo.png" height="60" width="116" />
         </a>
         @else
-        <a href="{{ route('user_page.profile') }}">
+        <a href="{{ route('user_page.profile') }}" class="py-[15px]">
             <img src="/img/logo.png" height="60" width="116" />
         </a>
         @endif

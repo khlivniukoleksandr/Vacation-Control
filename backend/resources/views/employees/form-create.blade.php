@@ -141,7 +141,8 @@
 
         </div>
 
-        <button type="submit" class="button button-success">Submit</button>
+        <button type="submit"
+        class="button bg-green-600 hover:bg-green-700 text-white font-semibold ml-auto">Submit</button>
     </form>
 
     <script>

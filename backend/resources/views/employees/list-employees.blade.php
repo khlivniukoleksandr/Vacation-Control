@@ -13,15 +13,17 @@
                 <a href="{{ route('employees.index', ['filter' => 'current']) }}"
                     class="button button-filter {{ request('filter') === 'current' ? 'active' : '' }}">Current</a>
 
-                <form method="GET" action="{{ route('employees.index') }}" style="display:flex;align-items:center;gap:10px;">
+                    {{-- Форма пошуку --}}
+                <form method="GET" action="{{ route('employees.index') }}" class="relative">
                     <input type="text" name="search" value="{{ request('search') }}" placeholder="Search"
-                        class="input-search">
-                    <button type="submit">
+                        class="input-search h-full">
+                    <span class="absolute top-[8px] right-4 flex items-center" style="width:30px;height:30px;">
                         <svg width="30" height="30">
                             <use href="/img/icons.svg#icon-search"></use>
                         </svg>
-                    </button>
+                    </span>
                 </form>
+
                 <a href="{{ route('employees.create') }}" class="button button-add">+ Add</a>
             </div>
             <div class="employees-list-section">
