@@ -26,7 +26,7 @@
                 {{-- Контакти --}}
                 <div class="contacts">
                     <div class="contacts-button-wrapper" style="display: flex;align-items: center;gap: 10px;">
-                        <h3 style="font-weight: 600;">Contacts</h3>
+                        <p class="mb-3"><strong>Contacts</strong></p>
                         <button x-show="editing" type="button" onclick="toggleContactForm()"
                             class="button button-edit">+ Add</button>
                     </div>
@@ -41,13 +41,13 @@
 
                             <input type="text" name="contact" maxlength="100" required placeholder="Contact">
 
-                            <button type="submit" class="button">Add</button>
+                            <button type="submit" class="button button-edit mt-3">Add</button>
                         </form>
                     </div>
                     <ul class="contacts-list">
                         @foreach ($employee->contactInfos as $info)
-                            <li class="contacts-list-item">
-                                {{ ucfirst($info->type) }}: {{ $info->contact }}
+                            <li class="contacts-list-item mb-[10px]">
+                                <strong>{{ ucfirst($info->type) }}:</strong> {{ $info->contact }}
 
                                 <form
                                     action="{{ route('employees.contact_infos.destroy', ['employee' => $employee->id, 'contact_info' => $info->id]) }}"
@@ -72,9 +72,9 @@
                     <div class="documents" x-data="{ showGeneralModal: false, showMonthlyModal: false, showAddModal: false, docType: '' }">
                         <div class="flex flex-col gap-3">
                             <ul class="documents-list">
-                                <li class="documents-list-item-tittle underline-title">
+                                <li class="documents-list-item-tittle flex items-center">
                                     <button @click="showGeneralModal = true"
-                                        style="font-weight: 600;padding-left: 10px;display: flex;gap: 10px;">Documents
+                                        class="font-semibold pl-4 flex gap-3">Documents
                                     </button>
 
                                     {{-- Підключення модального вікна на додавання документа--}}
@@ -102,7 +102,7 @@
                                         </form>
                                     </li>
                                 @empty
-                                    <li>No general documents.</li>
+                                    <li class="documents-list-item">No general documents.</li>
                                 @endforelse
                             </ul>
                             <a href="#" class="ml-auto button button-edit"
@@ -112,9 +112,9 @@
                         </div>
                         <div class="flex flex-col gap-3">
                             <ul class="documents-list">
-                                <li class="documents-list-item-tittle underline-title">
+                                <li class="documents-list-item-tittle flex items-center">
                                     <button @click="showMonthlyModal = true"
-                                        style="font-weight: 600;padding-left: 10px;display: flex;gap: 10px;">Monthly
+                                        class="font-semibold pl-4 flex gap-3">Monthly
                                         Documents
                                     </button>
 
@@ -143,7 +143,7 @@
                                         </form>
                                     </li>
                                 @empty
-                                    <li>No monthly documents.</li>
+                                    <li class="documents-list-item">No monthly documents.</li>
                                 @endforelse
                             </ul>
 
@@ -186,7 +186,7 @@
                                         class="flex items-center px-4 py-3 border-b bg-gray-50 text-sm font-semibold text-gray-700">
                                         <span>Vacation History</span>
                                         <button @click="showVacationModal = true"
-                                            class="ml-auto px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white text-xs rounded-md">
+                                            class="ml-auto font-bold text-base text-[#3369cd] hover:text-blue-800">
                                             + Add vacation
                                         </button>
                                     </div>

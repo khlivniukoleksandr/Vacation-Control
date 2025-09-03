@@ -39,6 +39,7 @@
     font-weight: 500;
     font-size: 16px;
     color: #000;
+    background-color: #fff;
 }
 .button-filter.active {
     color: #3369cd;
@@ -60,6 +61,7 @@
 .input-search {
     border: 1px solid #d7d7d7 !important;
     border-radius: 8px !important;
+    width: 250px;
 }
 /*  */
 

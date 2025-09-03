@@ -9,16 +9,15 @@
                                     enctype="multipart/form-data">
                                     @csrf
 
-
-                                    <label class="flex items-center gap-3">Name
-                                        <input type="text" name="file_name" required
-                                            class="mt-1 block rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm">
-                                    </label>
+                                        <input type="text" name="file_name" required placeholder="FileName"
+                                            class="mt-1 block rounded-md border-gray-300 shadow-sm
+                                            focus:border-blue-500 focus:ring-blue-500 sm:text-sm
+                                            mb-2">
 
                                     <input type="file" name="document" required
                                         class="block w-full text-sm text-gray-900 py-2 file:mr-4 file:py-2
-                                        file:px-4 file:rounded-md file:border-0 file:bg-blue-600
-                                        file:text-white hover:file:bg-blue-700 transition duration-200 ease">
+                                        file:px-4 file:rounded-md file:border-0 file:bg-blue-600 border-none
+                                        file:text-white hover:file:bg-blue-700 transition duration-200 ease" style="border:none !important;">
 
                                     <input type="hidden" name="category" :value="docType">
 
