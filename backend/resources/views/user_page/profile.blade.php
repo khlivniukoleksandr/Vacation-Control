@@ -89,7 +89,7 @@
 
                                     </li>
                                 @empty
-                                    <li>No general documents.</li>
+                                    <li class="documents-list-item">No general documents.</li>
                                 @endforelse
                             </ul>
                         </div>
@@ -113,7 +113,7 @@
                                         </a>
                                     </li>
                                 @empty
-                                    <li>No monthly documents.</li>
+                                    <li class="documents-list-item">No monthly documents.</li>
                                 @endforelse
                             </ul>
 
@@ -150,7 +150,7 @@
                                     class="flex items-center px-4 py-3 border-b bg-gray-50 text-sm font-semibold text-gray-700">
                                     <span>Vacation History</span>
                                     <button @click="showVacationModal = true"
-                                        class="ml-auto px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white text-xs rounded-md">
+                                        class="ml-auto font-bold text-base text-[#3369cd] hover:text-blue-800">
                                         + Add vacation
                                     </button>
                                 </div>
