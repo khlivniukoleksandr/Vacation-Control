@@ -126,15 +126,16 @@
                                 value="{{ $employee->postcode }}">
                         </li>
 
-                        <li class="employee-detail-list-item">
+                        <li class="employee-detail-list-item-city">
+                            <div class="employee-detail-list-item">
                             <span class="employee-detail-list-item-title">City:</span>
                             <span x-show="!editing">{{ $employee->city->name }}</span>
 
-                            <input x-show="editing" type="text" name="city_name" autocomplete="off"
+                            <input x-show="editing" id="city-input" type="text" name="city_name" autocomplete="off"
                                 class="rounded-lg w-full" value="{{ old('city_name', optional($employee->city)->name) }}">
                             <input x-show="editing" type="hidden" id="city-id" name="city_id" class="rounded-lg w-full"
                                 value="{{ old('city_id', $employee->city_id ?? '') }}">
-
+                                </div>
                             <div id="city-suggestions-container"></div>
                         </li>
 
@@ -155,3 +156,73 @@
                     <button x-show="editing" type="submit"
                     class="button bg-green-600 hover:bg-green-700 text-white font-semibold ml-auto">Save</button>
                 </form>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const input = document.getElementById('city-input');
+    const hiddenId = document.getElementById('city-id');
+    const suggestionsContainer = document.getElementById('city-suggestions-container');
+    const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+
+    const fetchCities = (query) => {
+        if (query.length < 2) {
+            suggestionsContainer.innerHTML = '';
+            return;
+        }
+
+        fetch(`/cities/search?query=${encodeURIComponent(query)}`)
+            .then(response => response.json())
+            .then(cities => {
+                let html = '<ul class="list-none p-0 m-0">';
+                cities.forEach(city => {
+                    html += `<li data-id="${city.id}" class="px-2 py-1 hover:bg-gray-100 cursor-pointer">${city.name}</li>`;
+                });
+                html += '</ul>';
+
+                suggestionsContainer.innerHTML = html;
+
+                suggestionsContainer.querySelectorAll('li').forEach(li => {
+                    li.addEventListener('mousedown', (e) => {
+                        e.preventDefault();
+                        input.value = li.textContent;
+                        hiddenId.value = li.dataset.id;
+                        suggestionsContainer.innerHTML = '';
+                    });
+                });
+            });
+    };
+
+    input.addEventListener('input', () => {
+        const query = input.value.trim();
+        hiddenId.value = '';
+        fetchCities(query);
+    });
+
+    input.addEventListener('blur', () => {
+        setTimeout(() => {
+            const query = input.value.trim();
+
+            if (query.length > 0 && hiddenId.value === '') {
+                const formData = new FormData();
+                formData.append('name', query);
+                formData.append('_token', csrfToken);
+
+                fetch('/cities/store', {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRF-TOKEN': csrfToken
+                    },
+                    body: formData
+                })
+                .then(response => response.json())
+                .then(city => {
+                    hiddenId.value = city.id;
+                })
+                .catch(error => {
+                    console.error('Error to create city:', error);
+                });
+            }
+        }, 200);
+    });
+});
+</script>
