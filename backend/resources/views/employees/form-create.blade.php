@@ -2,25 +2,29 @@
         @csrf
         <div class="create-form-wrapper">
             <div class="employee-create-first-column">
-                <label>User
-                    <select name="user_id" class="rounded-lg">
-                        @foreach ($users as $user)
-                            <option value="{{ $user->id }}"
-                                {{ $user->id == old('user_id', $employee->user_id) ? 'selected' : '' }}
-                                class="rounded-lg">
-                                {{ $user->name }} ({{ $user->email }})
-                            </option>
-                        @endforeach
-                    </select>
-                </label>
 
 
-                <label class="form-create-label">First Name 
+                <label>Email
+                <input type="email" name="email" placeholder="Email" class="rounded-lg" required
+                       value="{{ old('email') }}">
+            </label>
+
+            <label>Password
+                <input type="password" name="password" placeholder="Пароль" class="rounded-lg" required>
+            </label>
+
+            <label>Username
+                <input type="text" name="name" placeholder="Username" class="rounded-lg" required
+                       value="{{ old('name') }}">
+            </label>
+
+
+                <label class="form-create-label">First Name
                     <input type="text" name="first_name" required class="rounded-lg"
                         value="{{ old('first_name', $employee->first_name) }}">
                 </label>
 
-                
+
 
                 <label class="form-create-label"> Last Name
                     <input type="text" name="last_name" required class="rounded-lg"
@@ -112,8 +116,8 @@
                 </label>
 
                 <label class="form-create-label">Bank account name
-                    <input type="text" name="name" class="rounded-lg"
-                        value="{{ old('name', $employee->name) }}">
+                    <input type="text" name="bank_account_name" class="rounded-lg"
+                        value="{{ old('bank_account_name', $employee->bank_account_name) }}">
                 </label>
             </div>
 
@@ -142,7 +146,7 @@
         </div>
 
         <button type="submit"
-        class="button bg-green-600 hover:bg-green-700 text-white font-semibold ml-auto">Submit</button>
+            class="button bg-green-600 hover:bg-green-700 text-white font-semibold ml-auto">Submit</button>
     </form>
 
     <script>
