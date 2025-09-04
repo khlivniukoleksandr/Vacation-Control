@@ -4,21 +4,6 @@
 
                     <ul class="employee-detail-list">
 
-                        <li class="employee-detail-list-item" x-show="editing">
-                            <span class="employee-detail-list-item-title">User:</span>
-                            <select name="user_id" class="rounded-lg w-full">
-                                <option value="" {{ is_null($employee->user_id) ? 'selected' : '' }}>
-                                    Without user
-                                </option>
-                                @foreach ($users as $user)
-                                    <option value="{{ $user->id }}"
-                                        {{ $employee->user_id === $user->id ? 'selected' : '' }}>
-                                        {{ $user->name }} ({{ $user->email }})
-                                    </option>
-                                @endforeach
-
-                            </select>
-                        </li>
 
                         <li class="employee-detail-list-item">
                             <span class="employee-detail-list-item-title">First name:</span>
@@ -148,9 +133,9 @@
 
                         <li class="employee-detail-list-item">
                             <span class="employee-detail-list-item-title">Account holder:</span>
-                            <span x-show="!editing">{{ $employee->name }}</span>
-                            <input x-show="editing" type="text" name="name" class="rounded-lg w-full"
-                                value="{{ $employee->name }}">
+                            <span x-show="!editing">{{ $employee->bank_account_name }}</span>
+                            <input x-show="editing" type="text" name="bank_account_name" class="rounded-lg w-full"
+                                value="{{ $employee->bank_account_name }}">
                         </li>
                     </ul>
                     <button x-show="editing" type="submit"

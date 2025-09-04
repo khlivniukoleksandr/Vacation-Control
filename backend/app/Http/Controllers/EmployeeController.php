@@ -5,6 +5,8 @@ use App\Models\Employee;
 use App\Http\Requests\EmployeeRequest;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 
 class EmployeeController extends Controller
 {
@@ -52,15 +54,27 @@ class EmployeeController extends Controller
      */
     public function store(EmployeeRequest $request)
     {
-        $employee = Employee::create($request->validated());
+    $validated = $request->validated();
 
-        foreach ($request->input('contact_info', []) as $contact){
-            $employee->contactInfos()->create($contact);
-        }
+    DB::transaction(function () use ($validated, $request) {
+        $user = User::create([
+            'email' => $validated['email'],
+            'password' => Hash::make($validated['password']),
+            'name' => $validated['name'], // Тут має бути 'name'
+        ]);
 
-        return redirect()->route('employees.list-employees');
+        $employee = Employee::create(array_merge($validated, [
+            'user_id' => $user->id,
+        ]));
+
+        $employee->contactInfos()->createMany($request->input('contact_info', []));
+    });
+
+    return redirect()->route('employees.index');
 
     }
+
+
 
     /**
      * Display the specified resource.

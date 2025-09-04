@@ -26,7 +26,7 @@ class Employee extends Model
         'postcode',
         'street',
         'iban',
-        'name',
+        'bank_account_name',
     ];
 
     protected $casts = [

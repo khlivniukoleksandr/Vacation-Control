@@ -55,19 +55,6 @@ class VacationController extends Controller
     $hoursUsed = $daysUsed * 24;
     $user = Auth::user();
 
-    if (Carbon::today()->diffInDays($start) < 14) {
-        throw ValidationException::withMessages([
-            'start_date' => 'Vacation requests must be submitted at least 14 days in advance!'
-        ]);
-    }
-
-
-    if ($user->role !== 'admin' && $start->lt(Carbon::today())) {
-        throw ValidationException::withMessages([
-            'start_date' => 'Vacation cannot be in the past!'
-        ]);
-    }
-
 
     $vacation = VacationUsage::create([
         'employee_id' => $user->employee->id,
@@ -88,8 +75,8 @@ class VacationController extends Controller
     }
 
 
-    return redirect()
-        ->back();
+    return redirect()->back();
+
 }
     public function updateStatus(Request $request, Employee $employee, VacationUsage $usage)
     {

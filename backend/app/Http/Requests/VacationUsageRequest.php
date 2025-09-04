@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Carbon;
 
 class VacationUsageRequest extends FormRequest
 {
@@ -28,4 +29,19 @@ class VacationUsageRequest extends FormRequest
             'comment' => 'nullable|string',
         ];
     }
+
+    
+public function withValidator($validator)
+{
+    $validator->after(function ($validator) {
+        $user = $this->user();
+        $startDate = Carbon::parse($this->input('start_date'));
+
+        if ($user->role !== 'admin' && $startDate->lt(Carbon::now()->addDays(14))) {
+            $validator->errors()->add('start_date', 'Vacation requests must be submitted at least 14 days in advance!');
+        }
+    });
+}
+
+
 }
