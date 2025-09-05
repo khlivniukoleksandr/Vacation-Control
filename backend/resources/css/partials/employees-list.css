@@ -1,9 +1,3 @@
-.all-content {
-    display: flex;
-    height: 100vh;
-    overflow-y: auto;
-}
-
 /* Sidebar */
 
 .sidebar {
@@ -34,36 +28,16 @@
     flex: 1;
 }
 
-/* Buttons */
-.button-filter {
-    font-weight: 500;
-    font-size: 16px;
-    color: #000;
-    background-color: #fff;
-}
-.button-filter.active {
-    color: #3369cd;
-    border-color: #3369cd;
-    font-weight: 600;
-}
 .main-content-buttons {
     display: flex;
     gap: 21px;
 }
-.button-add {
-    margin-left: auto;
-    background-color: #3369cd;
-    font-weight: 700;
-}
-.button-add:hover {
-    background-color: #1c3c77;
-}
+
 .input-search {
     border: 1px solid #d7d7d7 !important;
     border-radius: 8px !important;
     width: 250px;
 }
-/*  */
 
 /* Employees-list */
 .employees-list-section {

@@ -5,39 +5,45 @@
 
 
                 <label>Email
-                <input type="email" name="email" placeholder="Email" class="rounded-lg" required
-                       value="{{ old('email') }}">
-            </label>
+                    <input type="email" name="email" placeholder="Email" class="rounded-lg" required
+                        value="{{ old('email') }}">
+                </label>
 
-            <label>Password
-                <input type="password" name="password" placeholder="Пароль" class="rounded-lg" required>
-            </label>
+                <label>Password
+                    <input type="password" name="password" placeholder="Пароль" class="rounded-lg" required>
+                </label>
 
-            <label>Username
-                <input type="text" name="name" placeholder="Username" class="rounded-lg" required
-                       value="{{ old('name') }}">
-            </label>
+                <label>Username
+                    <input type="text" name="name" placeholder="Username" class="rounded-lg" required
+                        value="{{ old('name') }}">
+                </label>
 
 
                 <label class="form-create-label">First Name
-                    <input type="text" name="first_name" required class="rounded-lg"
+                    <input type="text" name="first_name" required class="rounded-lg" placeholder="First Name"
                         value="{{ old('first_name', $employee->first_name) }}">
                 </label>
 
 
 
                 <label class="form-create-label"> Last Name
-                    <input type="text" name="last_name" required class="rounded-lg"
+                    <input type="text" name="last_name" required class="rounded-lg" placeholder="Last Name"
                         value="{{ old('last_name', $employee->last_name) }}">
                 </label>
 
                 <label class="form-create-label">Birth Date
                     <input type="date" name="date_of_birth" required class="rounded-lg"
+                        max="{{ now()->toDateString() }}"
                         value="{{ old('date_of_birth', optional($employee->date_of_birth)->format('Y-m-d')) }}">
                 </label>
+                @if ($errors->has('date_of_birth'))
+                    <span class="text-danger">{{ $errors->first('date_of_birth') }}</span>
+                @endif
+
+
 
                 <label class="form-create-label">Place of birth
-                    <input type="text" name="place_of_birth" required class="rounded-lg"
+                    <input type="text" name="place_of_birth" required class="rounded-lg" placeholder="City"
                         value="{{ old('place_of_birth', $employee->place_of_birth) }}">
                 </label>
 
@@ -149,67 +155,4 @@
             class="button bg-green-600 hover:bg-green-700 text-white font-semibold ml-auto">Submit</button>
     </form>
 
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const input = document.getElementById('city-input');
-            const hiddenId = document.getElementById('city-id');
-            const suggestionsContainer = document.getElementById('city-suggestions-container');
-
-            const fetchCities = (query) => {
-                if (query.length < 2) {
-                    suggestionsContainer.innerHTML = '';
-                    return;
-                }
-
-                fetch(`/cities/search?query=${encodeURIComponent(query)}`)
-                    .then(response => response.json())
-                    .then(cities => {
-                        let html = '<ul>';
-                        cities.forEach(city => {
-                            html += `<li data-id="${city.id}">${city.name}</li>`;
-                        });
-                        html += '</ul>';
-
-                        suggestionsContainer.innerHTML = html;
-
-                        suggestionsContainer.querySelectorAll('li').forEach(li => {
-                            li.addEventListener('mousedown', (e) => {
-                                e.preventDefault();
-                                input.value = li.textContent;
-                                hiddenId.value = li.dataset.id;
-                                suggestionsContainer.innerHTML = '';
-                            });
-                        });
-                    });
-            };
-
-
-            input.addEventListener('input', () => {
-                const query = input.value.trim();
-                hiddenId.value = '';
-                fetchCities(query);
-            });
-
-
-            input.addEventListener('blur', () => {
-                const query = input.value.trim();
-
-                if (query.length > 0 && hiddenId.value === '') {
-
-                    const formData = new FormData();
-                    formData.append('name', query);
-                    formData.append('_token', '{{ csrf_token() }}');
-
-                    fetch('/cities/store', {
-                            method: 'POST',
-                            body: formData
-                        })
-                        .then(response => response.json())
-                        .then(city => {
-
-                            hiddenId.value = city.id;
-                        });
-                }
-            });
-        });
-    </script>
+    <script src="/js/city-autocomplete.js"></script>

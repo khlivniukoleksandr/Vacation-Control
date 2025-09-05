@@ -18,7 +18,7 @@ class EmployeeRequest extends FormRequest
 
             'first_name' => 'required|string|max:20',
             'last_name' => 'required|string|max:40',
-            'date_of_birth' => 'date',
+            'date_of_birth' => 'date|before:today',
             'place_of_birth' => 'string|max:100',
             'sex' => 'required|in:M,F',
             'hiring_date' => 'required|date',
