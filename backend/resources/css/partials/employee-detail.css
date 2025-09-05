@@ -82,26 +82,11 @@
 }
 
 /* __________________________________________ */
-.button-edit {
-    background-color: #3369cd;
-    transition: 0.3s ease;
-    border: none;
-}
-.button-edit-text {
-    font-weight: 700;
-    color: #fff;
-}
 
 .main-content-detail-buttons {
     display: flex;
     align-items: center;
     justify-content: space-between;
-}
-
-.btn-delete {
-    font-weight: 700;
-    font-size: 16px;
-    color: #fff;
 }
 
 .employee-detail-buttons {
@@ -118,10 +103,4 @@
 .contacts-list-item {
     display: flex;
     gap: 15px;
-}
-.svg-delete {
-    transition: 0.3s ease;
-}
-.svg-delete:hover {
-    fill: #f01d1d;
 }

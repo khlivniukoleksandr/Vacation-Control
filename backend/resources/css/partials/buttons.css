@@ -1,0 +1,39 @@
+.button-filter {
+    font-weight: 500;
+    font-size: 16px;
+    color: #000;
+    background-color: #fff;
+}
+
+.button-filter.active {
+    color: #3369cd;
+    border-color: #3369cd;
+    font-weight: 600;
+}
+
+.button-add {
+    margin-left: auto;
+    background-color: #3369cd;
+    font-weight: 700;
+}
+
+.button-add:hover {
+    background-color: #1c3c77;
+}
+
+.button-edit {
+    background-color: #3369cd;
+    transition: 0.3s ease;
+    border: none;
+}
+.button-edit-text {
+    font-weight: 700;
+    color: #fff;
+}
+
+.svg-delete {
+    transition: 0.3s ease;
+}
+.svg-delete:hover {
+    fill: #f01d1d;
+}

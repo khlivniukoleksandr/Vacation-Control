@@ -1,6 +1,7 @@
 @import "./base-css-files/base.css";
 @import "./base-css-files/containers.css";
 @import "./styles.css";
+@import "./partials/buttons.css";
 @import "./partials/header.css";
 @import "./partials/home-page.css";
 @import "./partials/employee-detail.css";

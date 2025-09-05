@@ -1,7 +1,7 @@
 @extends('app')
 
 @section('content')
-    <div class="all-content">
+    <div class="flex">
 
         <div class=sidebar>
             @include('includes.sidebar')
@@ -27,8 +27,8 @@
                 <div class="contacts">
                     <div class="contacts-button-wrapper" style="display: flex;align-items: center;gap: 10px;">
                         <p class="mb-3"><strong>Contacts</strong></p>
-                        <button x-show="editing" type="button" onclick="toggleContactForm()"
-                            class="button button-edit">+ Add</button>
+                        <button x-show="editing" type="button" onclick="toggleContactForm()" class="button button-edit">+
+                            Add</button>
                     </div>
                     <div id="contact-form" style="display: none; margin-top: 1rem;">
                         <form action="{{ route('employees.contact_infos.store', $employee) }}" method="POST">
@@ -73,11 +73,10 @@
                         <div class="flex flex-col gap-3">
                             <ul class="documents-list">
                                 <li class="documents-list-item-tittle flex items-center">
-                                    <button @click="showGeneralModal = true"
-                                        class="font-semibold pl-4 flex gap-3">Documents
+                                    <button @click="showGeneralModal = true" class="font-semibold pl-4 flex gap-3">Documents
                                     </button>
 
-                                    {{-- Підключення модального вікна на додавання документа--}}
+                                    {{-- Підключення модального вікна на додавання документа --}}
                                     @include('documents.modal-general-documents')
 
                                 </li>
@@ -113,8 +112,7 @@
                         <div class="flex flex-col gap-3">
                             <ul class="documents-list">
                                 <li class="documents-list-item-tittle flex items-center">
-                                    <button @click="showMonthlyModal = true"
-                                        class="font-semibold pl-4 flex gap-3">Monthly
+                                    <button @click="showMonthlyModal = true" class="font-semibold pl-4 flex gap-3">Monthly
                                         Documents
                                     </button>
 
@@ -160,7 +158,7 @@
 
                     </div>
 
-{{-- Відпустки --}}
+                    {{-- Відпустки --}}
                     <div class="vacations" style="margin-top:50px;" x-data="{ showVacationModal: false }">
 
 
@@ -258,7 +256,7 @@
 
                                 {{-- Пагінація --}}
                                 <div class="p-4">
-                                    {{ $vacationUsages->links() }}
+                                    {{ $vacationUsages->links('vendor.pagination.default') }}
                                 </div>
                             </div>
 
@@ -281,76 +279,7 @@
             </div>
         </div>
 
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const input = document.getElementById('city-input');
-            const hiddenId = document.getElementById('city-id');
-            const suggestionsContainer = document.getElementById('city-suggestions-container');
+        <script src="/js/city-autocomplete.js"></script>
 
-            const fetchCities = (query) => {
-                if (query.length < 2) {
-                    suggestionsContainer.innerHTML = '';
-                    return;
-                }
-
-                fetch(`/cities/search?query=${encodeURIComponent(query)}`)
-                    .then(response => response.json())
-                    .then(cities => {
-                        let html = '<ul>';
-                        cities.forEach(city => {
-                            html += `<li data-id="${city.id}">${city.name}</li>`;
-                        });
-                        html += '</ul>';
-
-                        suggestionsContainer.innerHTML = html;
-
-                        suggestionsContainer.querySelectorAll('li').forEach(li => {
-                            li.addEventListener('mousedown', (e) => {
-                                e.preventDefault();
-                                input.value = li.textContent;
-                                hiddenId.value = li.dataset.id;
-                                suggestionsContainer.innerHTML = '';
-                            });
-                        });
-                    });
-            };
-
-
-            input.addEventListener('input', () => {
-                const query = input.value.trim();
-                hiddenId.value = '';
-                fetchCities(query);
-            });
-
-
-            input.addEventListener('blur', () => {
-                const query = input.value.trim();
-
-                if (query.length > 0 && hiddenId.value === '') {
-
-                    const formData = new FormData();
-                    formData.append('name', query);
-                    formData.append('_token', '{{ csrf_token() }}');
-
-                    fetch('/cities/store', {
-                            method: 'POST',
-                            body: formData
-                        })
-                        .then(response => response.json())
-                        .then(city => {
-
-                            hiddenId.value = city.id;
-                        });
-                }
-            });
-        });
-    </script>
-
-        <script>
-            function toggleContactForm() {
-    const form = document.getElementById("contact-form");
-    form.style.display = form.style.display === "none" ? "block" : "none";
-}
-
-        </script>
+        <script src="/js/contact-form.js"></script>
     @endsection

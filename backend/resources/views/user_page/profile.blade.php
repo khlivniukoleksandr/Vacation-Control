@@ -21,7 +21,7 @@
         @endif
 
         @if($employee)
-    <div class="all-content">
+    <div class="flex">
 
         <div class=sidebar>
             @include('includes.sidebar')
@@ -198,7 +198,7 @@
 
                                 {{-- Пагінація --}}
                                 <div class="p-4">
-                                    {{ $vacationUsages->links() }}
+                                    {{ $vacationUsages->links('vendor.pagination.default') }}
                                 </div>
                             </div>
 

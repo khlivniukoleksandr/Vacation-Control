@@ -1,6 +1,6 @@
 @extends('app')
 @section('content')
-    <div class="all-content">
+    <div class="flex">
         <div class=sidebar>
             @include('includes.sidebar')
         </div>
@@ -51,8 +51,9 @@
                     <h2>No employees</h2>
                 @endif
             </div>
-
-            {{ $employees->appends(request()->query())->links() }}
+            <div class="mt-[50px]">
+            {{ $employees->links('vendor.pagination.default') }}
+            </div>
 
         </div>
 
