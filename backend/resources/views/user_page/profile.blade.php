@@ -71,9 +71,11 @@
                     <div class="documents" x-data="{ showGeneralModal: false, showMonthlyModal: false }">
                         <div class="flex flex-col gap-3">
                             <ul class="documents-list">
-                                <li class="documents-list-item-tittle underline-title">
-                                    <button @click="showGeneralModal = true"
-                                        style="font-weight: 600;padding-left: 10px;display: flex;gap: 10px;">Documents
+                                 <li class="documents-list-item-tittle flex items-center justify-between pr-4">
+                                    <p class="font-semibold pl-4 flex">General docs
+                                    </p>
+                                    <button @click="showGeneralModal = true" class="font-medium text-gray-500 hover:underline hover:text-gray-700">
+                                        View all
                                     </button>
 
                                     {{-- Підключення модального вікна --}}
@@ -95,10 +97,11 @@
                         </div>
                         <div class="flex flex-col gap-3">
                             <ul class="documents-list">
-                                <li class="documents-list-item-tittle underline-title">
-                                    <button @click="showMonthlyModal = true"
-                                        style="font-weight: 600;padding-left: 10px;display: flex;gap: 10px;">Monthly
-                                        Documents
+                                 <li class="documents-list-item-tittle flex items-center justify-between pr-4">
+                                    <p class="font-semibold pl-4 flex">Monthly docs
+                                    </p>
+                                    <button @click="showGeneralModal = true" class="font-medium text-gray-500 hover:underline hover:text-gray-700">
+                                        View all
                                     </button>
 
                                     {{-- Підключення модального вікна --}}

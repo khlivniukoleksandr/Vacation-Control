@@ -72,8 +72,11 @@
                     <div class="documents" x-data="{ showGeneralModal: false, showMonthlyModal: false, showAddModal: false, docType: '' }">
                         <div class="flex flex-col gap-3">
                             <ul class="documents-list">
-                                <li class="documents-list-item-tittle flex items-center">
-                                    <button @click="showGeneralModal = true" class="font-semibold pl-4 flex gap-3">Documents
+                                <li class="documents-list-item-tittle flex items-center justify-between pr-4">
+                                    <p class="font-semibold pl-4">General docs
+                                    </p>
+                                    <button @click="showGeneralModal = true" class="font-medium text-gray-500 hover:underline hover:text-gray-700">
+                                        View all
                                     </button>
 
                                     {{-- Підключення модального вікна на додавання документа --}}
@@ -111,9 +114,11 @@
                         </div>
                         <div class="flex flex-col gap-3">
                             <ul class="documents-list">
-                                <li class="documents-list-item-tittle flex items-center">
-                                    <button @click="showMonthlyModal = true" class="font-semibold pl-4 flex gap-3">Monthly
-                                        Documents
+                                <li class="documents-list-item-tittle flex items-center justify-between pr-4">
+                                    <p class="font-semibold pl-4 flex">Monthly docs
+                                    </p>
+                                    <button @click="showGeneralModal = true" class="font-medium text-gray-500 hover:underline hover:text-gray-700">
+                                        View all
                                     </button>
 
                                     {{-- Підключення модального вікна на додавання документа --}}
@@ -206,17 +211,27 @@
                                     </thead>
                                     <tbody class="divide-y divide-gray-200 text-gray-800">
                                         @foreach ($vacationUsages as $usage)
-                                            <tr x-data="{ show: false }" @mouseenter="show = true"
-                                                @mouseleave="show = false" class="hover:bg-gray-50 transition relative">
+                                            <tr>
 
-                                                <td class="px-4 py-2 whitespace-nowrap">
+                                                <td class="px-4 py-2 whitespace-nowrap flex items-center gap-3">
                                                     {{ $usage->start_date->format('d.m.Y') }} –
                                                     {{ $usage->end_date->format('d.m.Y') }}
 
-                                                    {{-- Вікно з коментарем при ховері --}}
-                                                    <div x-show="show" x-transition
-                                                        class="absolute top-full w-64 p-2 bg-white text-black text-xs rounded shadow-lg z-10">
-                                                        {{ $usage->comment }}
+                                                    <div x-data="{ show: false }" @mouseenter="show = true"
+                                                        @mouseleave="show = false"
+                                                        class="hover:bg-gray-50 transition relative">
+
+                                                        <svg width="18" height="18" fill="gray"
+                                                            class="transition cursor-pointer svg-info">
+                                                            <use href="/img/icons.svg#icon-info"></use>
+                                                        </svg>
+
+
+                                                        {{-- Вікно з коментарем при ховері --}}
+                                                        <div x-show="show" x-transition
+                                                            class="absolute bottom-full w-64 p-2 bg-white text-black text-xs rounded shadow-lg z-10">
+                                                            {{ $usage->comment }}
+                                                        </div>
                                                     </div>
                                                 </td>
                                                 {{-- Зміна статусу --}}
