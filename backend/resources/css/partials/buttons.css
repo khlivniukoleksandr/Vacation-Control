@@ -37,3 +37,7 @@
 .svg-delete:hover {
     fill: #f01d1d;
 }
+
+.svg-info:hover {
+    fill: #e5e7eb;
+}
