@@ -1,18 +1,51 @@
 @extends('app')
 
 @section('content')
-<div x-data="{ open: false, employeeId: '', date: '' }">
-    <div class="flex">
-        <div class="sidebar">
-            @include('includes.sidebar')
-        </div>
-
-        <div id="calendar" class="flex-1"></div>
+<div class="flex">
+    <div class="sidebar">
+        @include('includes.sidebar')
     </div>
+    <div id="calendar" class="flex"></div>
+</div>
 
+{{-- Модальне вікно --}}
+<div x-data="{ open: false }" x-show="open" @open-modal.window="open = true" @close-modal.window="open = false" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+    <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
+        <div class="mt-3 text-center">
+            <h3 class="text-lg leading-6 font-medium text-gray-900">Add working hours</h3>
+            <div class="mt-2 px-7 py-3">
+                <form id="schedule-form" method="POST" action="{{ route('calendar.store') }}">
+                    @csrf
+                    <input type="hidden" name="employee_id" id="employee_id_input">
+                    <input type="hidden" name="date" id="date_input">
+
+                    <div class="mb-4">
+                        <label for="start_time" class="block text-gray-700 text-sm font-bold mb-2">Start time</label>
+                        <input type="time" name="start_time" id="start_time" required class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="end_time" class="block text-gray-700 text-sm font-bold mb-2">End time</label>
+                        <input type="time" name="end_time" id="end_time" required class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
+                    </div>
+
+                    <div class="flex justify-end mt-4">
+                        <button type="button" @click="$dispatch('close-modal')" class="bg-gray-500 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded mr-2">
+                            Close
+                        </button>
+                        <button type="submit" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
+                            Add
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
 </div>
 
 <script>
     window.calendarResources = {!! $resourcesJson !!};
+    window.workSchedules = {!! $workSchedulesJson !!};
+    window.vacations = {!! $vacationsJson !!};
 </script>
 @endsection
