@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\WorkScheduleRequest;
 use App\Models\Employee;
+use App\Models\VacationUsage;
 use App\Models\WorkSchedule;
 use Illuminate\Http\Request;
 
@@ -18,8 +19,13 @@ class WorkScheduleController extends Controller
                 "title" => $employee->full_name,
             ];
         });
+        $workSchedules = WorkSchedule::all();
+        $vacations = VacationUsage::all();
+
         return view('work_schedule.index', [
-            'resourcesJson' => $employees->toJson()
+            'resourcesJson' => $employees->toJson(),
+            'workSchedulesJson' => $workSchedules->toJson(),
+            'vacationsJson' => $vacations->toJson(),
         ]);
     }
 
@@ -27,12 +33,14 @@ class WorkScheduleController extends Controller
     {
         $data = $request->validated();
 
-        $start = \Carbon\Carbon::createFromFormat('H:i', $data['start_time']);
-        $end = \Carbon\Carbon::createFromFormat('H:i', $data['end_time']);
+        $start = \Carbon\Carbon::parse($data['start_time']);
+        $end = \Carbon\Carbon::parse($data['end_time']);
+
         $hours = $end->diffInMinutes($start) / 60;
 
         WorkSchedule::create([
             'employee_id' => $data['employee_id'],
+            'date' => $data['date'],
             'start_time' => $data['start_time'],
             'end_time' => $data['end_time'],
             'total_hours' => round($hours, 2),

@@ -23,9 +23,10 @@ class WorkScheduleRequest extends FormRequest
     {
         return [
             'employee_id' => 'required|exists:employees,id',
-            'strat_time' => 'nullable|date_format:H:i',
+            'start_time' => 'nullable|date_format:H:i',
             'end_time' => 'nullable|date_format:H:i',
             'total_hours' => 'nullable|numeric|min:0|max:24',
+            'date' => 'required|date_format:Y-m-d',
         ];
     }
 }
