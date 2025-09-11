@@ -170,5 +170,10 @@ class Employee extends Model
         return $this->hasMany(VacationUsage::class);
     }
 
+    public function workSchedules()
+    {
+        return $this->hasMany(WorkSchedule::class);
+    }
+
     public $timestamps = false;
 }

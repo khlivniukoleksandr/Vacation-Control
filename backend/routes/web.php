@@ -9,6 +9,7 @@ use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\UserProfileController;
 use App\Http\Controllers\VacationController;
+use App\Http\Controllers\WorkScheduleController;
 
 Route::middleware(['auth', 'is_admin'])->group(function () {
     Route::get('/admin', [HomeController::class, 'index'])->name('home');
@@ -16,6 +17,8 @@ Route::middleware(['auth', 'is_admin'])->group(function () {
     Route::resource('employees', EmployeeController::class);
     Route::resource('employees.documents', DocumentController::class);
     Route::resource('employees.contact_infos', ContactInfoController::class);
+    Route::resource('calendar', WorkScheduleController::class);
+
 
 
     Route::prefix('employees/{employee}')->group(function () {

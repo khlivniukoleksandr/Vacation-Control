@@ -15,7 +15,6 @@ class EmployeeRequest extends FormRequest
     public function rules(): array
     {
         $rules = [
-
             'first_name' => 'required|string|max:20',
             'last_name' => 'required|string|max:40',
             'date_of_birth' => 'date|before:today',
