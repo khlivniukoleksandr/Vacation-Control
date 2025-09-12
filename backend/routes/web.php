@@ -18,6 +18,8 @@ Route::middleware(['auth', 'is_admin'])->group(function () {
     Route::resource('employees.documents', DocumentController::class);
     Route::resource('employees.contact_infos', ContactInfoController::class);
     Route::resource('calendar', WorkScheduleController::class);
+    Route::post('calendar/publish', [WorkScheduleController::class, 'publish'])
+    ->name('calendar.publish');
 
 
 
