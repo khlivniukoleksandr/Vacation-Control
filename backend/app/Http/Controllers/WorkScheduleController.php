@@ -10,7 +10,7 @@ use App\Models\WorkSchedule;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
-
+use Illuminate\Support\Facades\Log;
 class WorkScheduleController extends Controller
 {
 
@@ -55,14 +55,14 @@ class WorkScheduleController extends Controller
     public function update(WorkScheduleRequest $request, string $id)
     {
         $data = $request->validated();
-        
+
         $schedule = WorkSchedule::findOrFail($id);
-        
+
         $schedule->start_time = $data['start_time'];
         $schedule->end_time = $data['end_time'];
         $schedule->total_hours = round($schedule->end_time->diffInMinutes($schedule->start_time) / 60, 2);
         $schedule->save();
-        
+
 
         return redirect()->route('calendar.index');
     }
@@ -74,26 +74,28 @@ class WorkScheduleController extends Controller
     {
         $schedule = WorkSchedule::findOrFail($id);
         $schedule->delete();
-        
+
         return redirect()->route('calendar.index');
     }
 
     public function publish(Request $request)
-{
-    $workSchedules = WorkSchedule::all();
+    {
+        $workSchedules = WorkSchedule::all();
 
-    $schedulesByEmployee = $workSchedules->groupBy('employee_id');
-    $user = Auth::user();
-    foreach ($schedulesByEmployee as $employeeId => $schedules) {
-        $employee = Employee::find($employeeId);
-        if ($employee && $user->email) {
-            Mail::to($employee->email)->send(new WorkSchedulePublished($schedules, $employee));
-            
+        $schedulesByEmployee = $workSchedules->groupBy('employee_id');
+        foreach ($schedulesByEmployee as $employeeId => $schedules) {
+            $employee = Employee::find($employeeId);
+            if ($employee && $employee->user && !empty($employee->user->email)) {
+                try {
+                    Mail::to($employee->user->email)->send(new WorkSchedulePublished($schedules, $employee));
+                } catch (\Exception $e) {
+                    Log::error("Error to mail to employee: {$employeeId}: " . $e->getMessage());
+                }
+            }
+            return response()->json([
+                'message' => 'The schedule has been successfully published!',
+            ]);
+
         }
     }
-    return response()->json([
-        'message' => 'The schedule has been successfully published!',
-    ]);
-
-}
 }
