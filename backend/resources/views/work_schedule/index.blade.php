@@ -5,12 +5,18 @@
     <div class="sidebar">
         @include('includes.sidebar')
     </div>
-    <a href="#" id="publish-schedule-btn" 
-               class="bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-4 rounded transition-colors duration-200">
+    <div class="relative">
+    <a href="#" id="publish-schedule-btn"
+               class="inline-flex absolute top-20 left-20 h-8 items-center gap-2 bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-5 rounded-lg shadow-md transition-all duration-300">
+                
+               <svg width="18" height="18" fill="#fff" class="svg-publish">
+                <use href="/img/icons.svg#icon-checkmark"></use>
+               </svg>
                 Publish
             </a>
     <div id="calendar" class="flex pt-[50px] px-20">
     </div>
+</div>
 </div>
 
 {{-- Модальне вікно --}}
