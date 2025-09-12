@@ -43,7 +43,7 @@ class WorkSchedulePublished extends Mailable
     public function content(): Content
     {
         return new Content(
-            view: 'emails.schedule.schedule.work_schedule_publish',
+            view: 'emails.schedule.work_schedule_publish',
         );
     }
 
