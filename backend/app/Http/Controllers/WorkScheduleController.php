@@ -92,10 +92,9 @@ class WorkScheduleController extends Controller
                     Log::error("Error to mail to employee: {$employeeId}: " . $e->getMessage());
                 }
             }
-            return response()->json([
+        }
+        return response()->json([
                 'message' => 'The schedule has been successfully published!',
             ]);
-
-        }
     }
 }
