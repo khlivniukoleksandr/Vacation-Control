@@ -10,13 +10,15 @@
         </tr>
     </thead>
     <tbody>
-        @foreach($schedules as $schedule)
-        <tr>
-            <td style="padding: 8px; border: 1px solid #ddd;">{{ $schedule->date }}</td>
-            <td style="padding: 8px; border: 1px solid #ddd;">{{ $schedule->start_time }}</td>
-            <td style="padding: 8px; border: 1px solid #ddd;">{{ $schedule->end_time }}</td>
-            <td style="padding: 8px; border: 1px solid #ddd;">{{ $schedule->total_hours }}</td>
-        </tr>
+        @foreach ($schedules as $schedule)
+            <tr>
+                <td style="padding: 8px; border: 1px solid #ddd;">
+                    {{ \Carbon\Carbon::parse($schedule->date)->translatedFormat('l, d.m.Y') }}
+                </td>
+                <td style="padding: 8px; border: 1px solid #ddd;">{{ $schedule->start_time->format('H:i') }}</td>
+                <td style="padding: 8px; border: 1px solid #ddd;">{{ $schedule->end_time->format('H:i') }}</td>
+                <td style="padding: 8px; border: 1px solid #ddd;">{{ $schedule->total_hours }}</td>
+            </tr>
         @endforeach
     </tbody>
 </table>
