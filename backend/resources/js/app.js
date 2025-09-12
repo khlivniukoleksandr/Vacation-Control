@@ -53,7 +53,7 @@ document.addEventListener("DOMContentLoaded", function () {
         plugins: [resourceTimelinePlugin, interactionPlugin],
         initialView: "resourceTimelineWeek",
         locale: "en",
-        resourceAreaHeaderContent: "Співробітники",
+        resourceAreaHeaderContent: "Employees",
         resourceAreaWidth: "15%",
         slotDuration: "24:00:00",
         slotLabelFormat: { weekday: "short", day: "numeric" },
@@ -68,8 +68,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
         dateClick: function (info) {
             form.reset();
-            formTitle.textContent = "Додати робочі години";
-            submitButton.textContent = "Додати";
+            formTitle.textContent = "Add working hours";
+            submitButton.textContent = "Add";
             deleteButton.style.display = "none";
 
             form.action = window.storeUrl;
