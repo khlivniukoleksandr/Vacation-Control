@@ -10,9 +10,7 @@ use App\Models\VacationUsage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Facades\Mail;
-
 
 
 class VacationController extends Controller

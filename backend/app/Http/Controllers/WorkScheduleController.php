@@ -3,10 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\WorkScheduleRequest;
+use App\Mail\WorkSchedulePublished;
 use App\Models\Employee;
 use App\Models\VacationUsage;
 use App\Models\WorkSchedule;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 
 class WorkScheduleController extends Controller
 {
@@ -57,7 +60,7 @@ class WorkScheduleController extends Controller
         
         $schedule->start_time = $data['start_time'];
         $schedule->end_time = $data['end_time'];
-        $schedule->total_hours = (strtotime($data['end_time']) - strtotime($data['start_time'])) / 3600;
+        $schedule->total_hours = round($schedule->end_time->diffInMinutes($schedule->start_time) / 60, 2);
         $schedule->save();
         
 
@@ -74,4 +77,23 @@ class WorkScheduleController extends Controller
         
         return redirect()->route('calendar.index');
     }
+
+    public function publish(Request $request)
+{
+    $workSchedules = WorkSchedule::all();
+
+    $schedulesByEmployee = $workSchedules->groupBy('employee_id');
+    $user = Auth::user();
+    foreach ($schedulesByEmployee as $employeeId => $schedules) {
+        $employee = Employee::find($employeeId);
+        if ($employee && $user->email) {
+            Mail::to($employee->email)->send(new WorkSchedulePublished($schedules, $employee));
+            
+        }
+    }
+    return response()->json([
+        'message' => 'The schedule has been successfully published!',
+    ]);
+
+}
 }
