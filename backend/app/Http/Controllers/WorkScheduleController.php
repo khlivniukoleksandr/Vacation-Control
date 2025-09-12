@@ -48,4 +48,30 @@ class WorkScheduleController extends Controller
 
         return redirect()->back();
     }
+
+    public function update(WorkScheduleRequest $request, string $id)
+    {
+        $data = $request->validated();
+        
+        $schedule = WorkSchedule::findOrFail($id);
+        
+        $schedule->start_time = $data['start_time'];
+        $schedule->end_time = $data['end_time'];
+        $schedule->total_hours = (strtotime($data['end_time']) - strtotime($data['start_time'])) / 3600;
+        $schedule->save();
+        
+
+        return redirect()->route('calendar.index');
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     */
+    public function destroy(string $id)
+    {
+        $schedule = WorkSchedule::findOrFail($id);
+        $schedule->delete();
+        
+        return redirect()->route('calendar.index');
+    }
 }
