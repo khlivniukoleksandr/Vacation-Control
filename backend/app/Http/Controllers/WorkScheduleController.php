@@ -7,7 +7,6 @@ use App\Mail\WorkSchedulePublished;
 use App\Models\Employee;
 use App\Models\VacationUsage;
 use App\Models\WorkSchedule;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Log;
