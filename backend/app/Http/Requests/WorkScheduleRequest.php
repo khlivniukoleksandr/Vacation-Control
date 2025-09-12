@@ -21,12 +21,24 @@ class WorkScheduleRequest extends FormRequest
      */
     public function rules(): array
     {
+    $id = $this->route('calendar');
+
+    if ($this->isMethod('put') || $this->isMethod('patch')) {
         return [
             'employee_id' => 'required|exists:employees,id',
-            'start_time' => 'nullable|date_format:H:i',
-            'end_time' => 'nullable|date_format:H:i',
-            'total_hours' => 'nullable|numeric|min:0|max:24',
+            'start_time' => 'required|date_format:H:i',
+            'end_time' => 'required|date_format:H:i|after:start_time',
             'date' => 'required|date_format:Y-m-d',
+            'total_hours' => 'nullable|numeric|min:0|max:24',
         ];
+    }
+
+    return [
+        'employee_id' => 'required|exists:employees,id',
+        'start_time' => 'required|date_format:H:i',
+        'end_time' => 'required|date_format:H:i|after:start_time',
+        'date' => 'required|date_format:Y-m-d',
+        'total_hours' => 'nullable|numeric|min:0|max:24',
+    ];
     }
 }
