@@ -1,0 +1,22 @@
+<p>Your new work schedule has been published.</p>
+
+<table style="width:100%; border-collapse: collapse;">
+    <thead>
+        <tr style="background-color: #f2f2f2;">
+            <th style="padding: 8px; border: 1px solid #ddd;">Date</th>
+            <th style="padding: 8px; border: 1px solid #ddd;">Start of work</th>
+            <th style="padding: 8px; border: 1px solid #ddd;">End of work</th>
+            <th style="padding: 8px; border: 1px solid #ddd;">Hours</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach($schedules as $schedule)
+        <tr>
+            <td style="padding: 8px; border: 1px solid #ddd;">{{ $schedule->date }}</td>
+            <td style="padding: 8px; border: 1px solid #ddd;">{{ $schedule->start_time }}</td>
+            <td style="padding: 8px; border: 1px solid #ddd;">{{ $schedule->end_time }}</td>
+            <td style="padding: 8px; border: 1px solid #ddd;">{{ $schedule->total_hours }}</td>
+        </tr>
+        @endforeach
+    </tbody>
+</table>
