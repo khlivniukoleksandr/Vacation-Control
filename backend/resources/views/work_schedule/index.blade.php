@@ -5,7 +5,12 @@
     <div class="sidebar">
         @include('includes.sidebar')
     </div>
-    <div id="calendar" class="flex pt-[50px] px-20"></div>
+    <a href="#" id="publish-schedule-btn" 
+               class="bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-4 rounded transition-colors duration-200">
+                Publish
+            </a>
+    <div id="calendar" class="flex pt-[50px] px-20">
+    </div>
 </div>
 
 {{-- Модальне вікно --}}
@@ -52,5 +57,6 @@
     window.vacations = {!! $vacationsJson !!};
     window.storeUrl = "{{ route('calendar.store') }}";
     window.updateUrlBase = "{{ url('admin/calendar') }}";
+    window.publishSchedule = "{{ route('calendar.publish') }}";
 </script>
 @endsection
