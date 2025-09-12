@@ -2,12 +2,14 @@
 
 namespace App\Mail;
 
+use App\Models\Employee;
+use App\Models\WorkSchedule;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Collection;
 
 class WorkSchedulePublished extends Mailable
 {
@@ -16,8 +18,8 @@ class WorkSchedulePublished extends Mailable
     /**
      * Create a new message instance.
      */
-    public $schedules;
-    public $employee;
+    public Collection $schedules;
+    public Employee $employee;
 
     public function __construct($schedules, $employee)
     {
@@ -41,7 +43,7 @@ class WorkSchedulePublished extends Mailable
     public function content(): Content
     {
         return new Content(
-            view: 'emails.schedule.work_schedule_publish',
+            view: 'emails.schedule.schedule.work_schedule_publish',
         );
     }
 
