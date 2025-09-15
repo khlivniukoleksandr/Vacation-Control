@@ -40,10 +40,10 @@ class WorkScheduleController extends Controller
         $data = $request->validated();
 
         $start = Carbon::parse($data['start_time']);
-$end = Carbon::parse($data['end_time']);
+        $end = Carbon::parse($data['end_time']);
 
 
-        $hours = $end->diffInMinutes($end) / 60;
+        $hours = $start->diffInMinutes($end) / 60;
 
         WorkSchedule::create([
             'employee_id' => $data['employee_id'],
@@ -65,13 +65,13 @@ $end = Carbon::parse($data['end_time']);
         $schedule->start_time = $data['start_time'];
         $schedule->end_time = $data['end_time'];
 
-        $start = Carbon::createFromFormat('H:i', $data['start_time']);
-        $end = Carbon::createFromFormat('H:i', $data['end_time']);
+        $start = Carbon::parse($data['start_time']);
+        $end = Carbon::parse($data['end_time']);
 
-        $schedule->total_hours = round($end->diffInMinutes($start) / 60, 2);
+        $schedule->total_hours = $start->diffInMinutes($end) / 60;
 
         $employee = $schedule->employee;
-        
+
         $schedule->save();
 
         if (!$schedule->published_at || $schedule->updated_at > $schedule->published_at) {
@@ -105,13 +105,12 @@ $end = Carbon::parse($data['end_time']);
         foreach ($schedulesByEmployee as $employeeId => $schedules) {
             $employee = Employee::find($employeeId);
             if ($employee && $employee->user && !empty($employee->user->email)) {
-                    Mail::to($employee->user->email)->send(new WorkSchedulePublished($schedules, $employee));
-                                    foreach ($schedules as $schedule) {
+                Mail::to($employee->user->email)->send(new WorkSchedulePublished($schedules, $employee));
+                foreach ($schedules as $schedule) {
                     $schedule->is_published = true;
                     $schedule->published_at = now();
                     $schedule->save();
                 }
-
             }
         }
         return response()->json([
