@@ -1,8 +1,8 @@
-<h2>Hello {{ $employee->user->name }}</h2>
+<h2>Hello {{ $employee->user->name }}!</h2>
 
-<h3>Your work schedule for 
-    {{ \Carbon\Carbon::parse($date)->format('F j, Y') }} has been updated.
-</h3>
+<p>Your work schedule for 
+    <strong>{{ \Carbon\Carbon::parse($date)->format('F j, Y') }}</strong> has been updated.
+</p>
 
 <p>New working hours:</p>
 

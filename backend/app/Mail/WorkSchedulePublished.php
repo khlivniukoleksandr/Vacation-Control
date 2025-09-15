@@ -23,7 +23,7 @@ class WorkSchedulePublished extends Mailable
 
     public function __construct($schedules, $employee)
     {
-        $this->schedules = $schedules;
+        $this->schedules = collect($schedules)->sortBy('date')->values();
         $this->employee = $employee;
     }
 

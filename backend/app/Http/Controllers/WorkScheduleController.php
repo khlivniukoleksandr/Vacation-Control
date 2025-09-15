@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\WorkScheduleRequest;
 use App\Mail\ScheduleUpdatedMail;
+
 use App\Mail\WorkSchedulePublished;
 use App\Models\Employee;
 use App\Models\VacationUsage;
@@ -95,17 +96,19 @@ class WorkScheduleController extends Controller
 
     public function publish(Request $request)
     {
-        $workSchedules = WorkSchedule::all();
+        $workSchedules = WorkSchedule::where('is_published', false)->get();
 
         $schedulesByEmployee = $workSchedules->groupBy('employee_id');
         foreach ($schedulesByEmployee as $employeeId => $schedules) {
             $employee = Employee::find($employeeId);
             if ($employee && $employee->user && !empty($employee->user->email)) {
-                try {
                     Mail::to($employee->user->email)->send(new WorkSchedulePublished($schedules, $employee));
-                } catch (\Exception $e) {
-                    Log::error("Error to mail to employee: {$employeeId}: " . $e->getMessage());
+                                    foreach ($schedules as $schedule) {
+                    $schedule->is_published = true;
+                    $schedule->published_at = now();
+                    $schedule->save();
                 }
+
             }
         }
         return response()->json([
