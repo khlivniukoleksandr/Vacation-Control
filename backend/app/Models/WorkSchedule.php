@@ -13,6 +13,7 @@ class WorkSchedule extends Model
         'total_hours',
         'date',
         'published_at',
+        'is_published'
     ];
 
     protected $casts = [
@@ -21,6 +22,7 @@ class WorkSchedule extends Model
         'end_time' => 'datetime:H:i:s',
         'total_hours' => 'decimal:2',
         'published_at' => 'datetime',
+        'is_published' => 'boolean',
     ];
 
     public function employee(){
