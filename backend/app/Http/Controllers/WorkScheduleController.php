@@ -39,10 +39,11 @@ class WorkScheduleController extends Controller
     {
         $data = $request->validated();
 
-        $start = \Carbon\Carbon::parse($data['start_time']);
-        $end = \Carbon\Carbon::parse($data['end_time']);
+        $start = Carbon::parse($data['start_time']);
+$end = Carbon::parse($data['end_time']);
 
-        $hours = $end->diffInMinutes($start) / 60;
+
+        $hours = $end->diffInMinutes($end) / 60;
 
         WorkSchedule::create([
             'employee_id' => $data['employee_id'],
