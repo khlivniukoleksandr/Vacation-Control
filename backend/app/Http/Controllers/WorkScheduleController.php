@@ -68,15 +68,15 @@ class WorkScheduleController extends Controller
 
         $schedule->total_hours = round($end->diffInMinutes($start) / 60, 2);
 
-        $schedule->save();
+        $employee = $schedule->employee;
 
         if (!$schedule->published_at || $schedule->updated_at > $schedule->published_at) {
-            Mail::to($schedule->employee->email)->send(new ScheduleUpdatedMail($schedule));
+            Mail::to($employee->user->email)->send(new ScheduleUpdatedMail($schedule));
             $schedule->published_at = now();
             $schedule->save();
         }
 
-
+        $schedule->save();
 
 
         return redirect()->route('calendar.index');
