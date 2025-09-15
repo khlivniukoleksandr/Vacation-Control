@@ -1,4 +1,4 @@
-<h2>Hello {{ $employee->name }}</h2>
+<h2>Hello {{ $employee->user->name }}</h2>
 
 <h3>Your work schedule for 
     {{ \Carbon\Carbon::parse($date)->format('F j, Y') }} has been updated.
@@ -6,5 +6,5 @@
 
 <p>New working hours:</p>
 
-<p>{{ $start }} – {{ $end }}  
-<p>Total: {{ $hours }} hours</p>
+<p>{{ $start->format('H:i') }} – {{ $end->format('H:i') }}  
+<p><strong>Total:</strong> {{ $hours }} hours</p>
