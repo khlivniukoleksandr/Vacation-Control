@@ -3,13 +3,16 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\WorkScheduleRequest;
+use App\Mail\ScheduleUpdatedMail;
 use App\Mail\WorkSchedulePublished;
 use App\Models\Employee;
 use App\Models\VacationUsage;
 use App\Models\WorkSchedule;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Log;
+
 class WorkScheduleController extends Controller
 {
 
@@ -59,8 +62,21 @@ class WorkScheduleController extends Controller
 
         $schedule->start_time = $data['start_time'];
         $schedule->end_time = $data['end_time'];
-        $schedule->total_hours = round($schedule->end_time->diffInMinutes($schedule->start_time) / 60, 2);
+
+        $start = Carbon::createFromFormat('H:i', $data['start_time']);
+        $end = Carbon::createFromFormat('H:i', $data['end_time']);
+
+        $schedule->total_hours = round($end->diffInMinutes($start) / 60, 2);
+
         $schedule->save();
+
+        if (!$schedule->published_at || $schedule->updated_at > $schedule->published_at) {
+            Mail::to($schedule->employee->email)->send(new ScheduleUpdatedMail($schedule));
+            $schedule->published_at = now();
+            $schedule->save();
+        }
+
+
 
 
         return redirect()->route('calendar.index');
@@ -93,7 +109,7 @@ class WorkScheduleController extends Controller
             }
         }
         return response()->json([
-                'message' => 'The schedule has been successfully published!',
-            ]);
+            'message' => 'The schedule has been successfully published!',
+        ]);
     }
 }
