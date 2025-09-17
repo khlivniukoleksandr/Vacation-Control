@@ -1,0 +1,103 @@
+.fc-license-message {
+    display: none !important;
+}
+
+.fc-event-title,
+.fc-event-main {
+    overflow: visible !important;
+    white-space: normal !important;
+    pointer-events: auto !important;
+}
+
+.inline-time {
+    border: 1px solid #ccc;
+    background: #fff;
+    font-size: 0.9rem;
+    padding: 2px;
+    z-index: 10;
+    position: relative;
+    appearance: auto !important;
+}
+.inline-time:focus {
+    outline: none;
+    background-color: #eef;
+}
+
+.fc-prev-button,
+.fc-next-button {
+    background-color: transparent !important;
+    border: none !important;
+}
+.fc-icon {
+    color: #3369cd;
+}
+.fc .fc-button-primary {
+    background-color: #fff;
+    color: #000;
+    border-color: #d7d7d7;
+}
+/* Кнопка today при наведенні  */
+.fc .fc-button-primary:hover {
+    background-color: #fff;
+    border-color: #d7d7d7;
+    color: #000;
+}
+.fc .fc-button-primary {
+    background-color: transparent;
+}
+
+/* Кнопка Today коли активна */
+.fc .fc-button-primary:disabled {
+    background-color: #fff;
+    color: #3369cd;
+    border-color: #3369cd;
+    font-weight: 600;
+}
+.fc .fc-today-button {
+    background-color: #fff;
+}
+.fc .fc-today-button:focus,
+.fc .fc-today-button:active,
+.fc .fc-today-button.fc-button-active {
+    background: none !important;
+    box-shadow: none !important;
+    outline: none !important;
+    border: none;
+}
+
+/* Прибираємо бордер-рамку на previous/next week при кліку */
+.fc .fc-button:focus,
+.fc .fc-button:active {
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+.fc-timeline-event {
+    height: 100% !important;
+}
+
+.inline-time {
+    width: 30%;
+    padding-top: 0 !important;
+    padding-right: 0 !important;
+    padding-left: 0 !important;
+    padding-bottom: 0 !important;
+}
+.calendar-input-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.inline-time {
+    border: none !important;
+    background-color: transparent !important;
+}
+
+.fc-timeline-event-harness {
+    padding: 0;
+}
+
+.fc .fc-event {
+    --fc-event-bg-color: transparent !important;
+    --fc-event-border-color: transparent !important;
+}

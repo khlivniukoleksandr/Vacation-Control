@@ -18,8 +18,8 @@ class WorkSchedule extends Model
 
     protected $casts = [
         'employee_id' => 'integer',
-        'start_time' => 'datetime:H:i:s',
-        'end_time' => 'datetime:H:i:s',
+        'start_time' => 'datetime:H:i',
+        'end_time' => 'datetime:H:i',
         'total_hours' => 'decimal:2',
         'published_at' => 'datetime',
         'is_published' => 'boolean',
