@@ -6,6 +6,7 @@ use App\Http\Requests\VacationUsageRequest;
 use App\Mail\VacationRequestCreated;
 use App\Mail\VacationUpdateStatus;
 use App\Models\Employee;
+use App\Models\User;
 use App\Models\VacationUsage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -47,11 +48,30 @@ class VacationController extends Controller
     public function storeUsageUser(VacationUsageRequest $request)
 {
 
+
     $start = Carbon::parse($request->start_date);
     $end = Carbon::parse($request->end_date);
     $daysUsed = $start->diffInDays($end) + 1;
     $hoursUsed = $daysUsed * 24;
     $user = Auth::user();
+
+    $overlapExists = VacationUsage::where('employee_id', $user->employee->id)
+    ->where(function ($query) use ($start, $end) {
+        $query->whereBetween('start_date', [$start, $end])
+              ->orWhereBetween('end_date', [$start, $end])
+              ->orWhere(function ($q) use ($start, $end) {
+                  $q->where('start_date', '<=', $start)
+                    ->where('end_date', '>=', $end);
+              });
+    })
+    ->exists();
+
+if ($overlapExists) {
+    return redirect()->back()
+        ->with('alert', 'This period overlaps with an existing vacation.');
+
+}
+
 
 
     $vacation = VacationUsage::create([
@@ -63,7 +83,7 @@ class VacationController extends Controller
         'comment' => $request->comment,
     ]);
 
-    $adminEmails = \App\Models\User::where('role', 'admin')
+    $adminEmails = User::where('role', 'admin')
     ->pluck('email')
     ->toArray();
 
@@ -73,7 +93,9 @@ class VacationController extends Controller
     }
 
 
+
     return redirect()->back();
+
 
 }
     public function updateStatus(Request $request, Employee $employee, VacationUsage $usage)

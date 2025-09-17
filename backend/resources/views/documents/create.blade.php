@@ -1,4 +1,4 @@
-                            <div @click.away="showAddModal = false"
+                            <div @click.away="showAddModal = false" x-cloak
                                 class="bg-white rounded-lg shadow-lg w-full max-w-2xl max-h-[80vh] overflow-y-auto p-6">
                                 <div class="flex justify-end items-center mb-4">
                                     <button @click="showAddModal = false"
