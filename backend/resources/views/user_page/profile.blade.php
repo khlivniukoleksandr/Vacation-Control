@@ -129,7 +129,7 @@
 
                         {{-- Підключення модалки на додавання відпустки --}}
 
-                        <div id="vacation-usage-form">
+                        <div id="vacation-usage-form" >
 
                             @include('employees.vacations-usage-modal')
 

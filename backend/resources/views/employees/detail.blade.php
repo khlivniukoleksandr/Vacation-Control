@@ -7,7 +7,7 @@
             @include('includes.sidebar')
         </div>
 
-        <div x-data="{ editing: false }" class="main-content-page">
+        <div x-data="{ editing: false }" x-cloak class="main-content-page">
 
             <div class="main-content-detail-buttons">
                 <h2 class="detail-title">{{ $employee->full_name }}'s card</h2>

@@ -1,4 +1,4 @@
-    <div x-show="showMonthlyModal" x-transition
+    <div x-show="showMonthlyModal" x-transition x-cloak
         class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
         <div @click.away="showMonthlyModal = false"
             class="bg-white rounded-lg shadow-lg w-full max-w-2xl max-h-[80vh] overflow-y-auto p-6">
