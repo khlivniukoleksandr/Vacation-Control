@@ -36,55 +36,71 @@ class WorkScheduleController extends Controller
     }
 
     public function store(WorkScheduleRequest $request)
-    {
-        $data = $request->validated();
-
-        $start = Carbon::parse($data['start_time']);
-        $end = Carbon::parse($data['end_time']);
-
-
-        $hours = $start->diffInMinutes($end) / 60;
-
-        WorkSchedule::create([
-            'employee_id' => $data['employee_id'],
-            'date' => $data['date'],
-            'start_time' => $data['start_time'],
-            'end_time' => $data['end_time'],
-            'total_hours' => round($hours, 2),
-        ]);
-
-        return redirect()->back();
+{
+    $validatedData = $request->validated();
+    
+    if ($validatedData['end_time'] <= $validatedData['start_time']) {
+         return response()->json(['message' => 'End time must be after start time.'], 422);
     }
+    
+    $start = new \DateTime($validatedData['start_time']);
+    $end = new \DateTime($validatedData['end_time']);
+    $diff = $start->diff($end);
+    $totalHours = $diff->h + $diff->i / 60;
 
-    public function update(WorkScheduleRequest $request, string $id)
-    {
-        $data = $request->validated();
+    $schedule = WorkSchedule::create(array_merge($validatedData, [
+        'total_hours' => number_format($totalHours, 2),
+    ]));
 
-        $schedule = WorkSchedule::findOrFail($id);
+    return response()->json([
+        'message' => 'Schedule created successfully',
+        'schedule_id' => $schedule->id,
+        'total_hours' => $schedule->total_hours,
+    ], 201);
+}
 
-        $schedule->start_time = $data['start_time'];
-        $schedule->end_time = $data['end_time'];
+public function update(WorkScheduleRequest $request, string $id)
+{
+    $data = $request->validated();
+    $schedule = WorkSchedule::findOrFail($id);
+    
+    $schedule->fill($data);
 
-        $start = Carbon::parse($data['start_time']);
-        $end = Carbon::parse($data['end_time']);
+    if ($schedule->start_time && $schedule->end_time) {
+        try {
+            $start = Carbon::parse($schedule->start_time);
+            $end = Carbon::parse($schedule->end_time);
 
-        $schedule->total_hours = $start->diffInMinutes($end) / 60;
+            if ($end->lessThanOrEqualTo($start)) {
+                return response()->json(['message' => 'End time must be after start time.'], 422);
+            }
 
+            $hours = $start->diffInMinutes($end) / 60;
+            $schedule->total_hours = number_format($hours, 2, '.', '');
+        } catch (\Exception $e) {
+            return response()->json(['message' => 'Invalid time format.'], 422);
+        }
+    } else {
+        $schedule->total_hours = null;
+    }
+    
+    $schedule->save();
+
+
+    if ($schedule->is_published) {
         $employee = $schedule->employee;
 
-        $schedule->save();
-
-        if (!$schedule->published_at || $schedule->updated_at > $schedule->published_at) {
+        if ($employee && $employee->user && $employee->user->email) {
             Mail::to($employee->user->email)->send(new ScheduleUpdatedMail($schedule));
-            $schedule->published_at = now();
-            $schedule->save();
         }
-
-        $schedule->save();
-
-
-        return redirect()->route('calendar.index');
     }
+    
+    return response()->json([
+        'message' => 'Schedule updated successfully',
+        'schedule_id' => $schedule->id,
+        'total_hours' => $schedule->total_hours,
+    ]);
+}
 
     /**
      * Remove the specified resource from storage.
