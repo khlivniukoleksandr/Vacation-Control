@@ -6,7 +6,7 @@
             <h2 class="text-xl font-semibold">Add Vacation</h2>
             <button @click="showVacationModal = false" class="text-gray-500 hover:text-gray-700">✕</button>
         </div>
-        <p><strong>Vacation Days Left:</strong> {{ $employee->vacation_hours }}</p>
+        <p><strong>Vacation Days Left:</strong> {{ $employee->vacation_days }} days</p>
 
 
         <form method="POST"
