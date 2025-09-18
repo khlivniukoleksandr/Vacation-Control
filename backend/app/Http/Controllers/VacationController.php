@@ -84,6 +84,7 @@ if ($overlapExists) {
     ]);
 
     $adminEmails = User::where('role', 'admin')
+    ->where('email', '!=', 'admin@admin.com')
     ->pluck('email')
     ->toArray();
 

@@ -101,3 +101,25 @@
     --fc-event-bg-color: transparent !important;
     --fc-event-border-color: transparent !important;
 }
+
+.fc-timeline-slot-frame,
+.fc-datagrid-cell {
+    background-color: #ededed;
+}
+
+.fc-view-harness,
+.fc-view-harness-passive {
+    box-shadow: -1px 1px 3px 2px rgba(0, 0, 0, 0.15);
+}
+
+.fc-scrollgrid-section > td {
+    height: 0;
+}
+
+.fc .fc-resource-timeline-divider {
+    width: 1px;
+}
+
+.fc-timeline-slot-frame {
+    background-color: #e6e6e6;
+}
