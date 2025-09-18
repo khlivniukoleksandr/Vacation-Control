@@ -12,23 +12,13 @@ class WorkScheduleRequest extends FormRequest
     }
 
     public function rules(): array
-{
-    // Оновлення PUT/PATCH
-    if ($this->isMethod('put') || $this->isMethod('patch')) {
+    {
+
         return [
-            'employee_id' => ['sometimes', 'exists:employees,id'],
-            'start_time' => ['sometimes', 'nullable', 'date_format:H:i'],
-            'end_time' => ['sometimes', 'nullable', 'date_format:H:i'],
-            'date' => ['sometimes', 'date_format:Y-m-d'],
+            'employee_id' => ['required', 'exists:employees,id'],
+            'date' => ['required', 'date_format:Y-m-d'],
+            'start_time' => ['nullable', 'date_format:H:i'],
+            'end_time' => ['nullable', 'date_format:H:i'],
         ];
     }
-
-    // Створення новго запису (POST)
-    return [
-        'employee_id' => ['required', 'exists:employees,id'],
-        'start_time' => ['required', 'date_format:H:i'],
-        'end_time' => ['required', 'date_format:H:i', 'after:start_time'],
-        'date' => ['required', 'date_format:Y-m-d'],
-    ];
-}
 }

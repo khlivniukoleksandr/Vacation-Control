@@ -14,28 +14,30 @@ use App\Http\Controllers\WorkScheduleController;
 Route::middleware(['auth', 'is_admin'])->group(function () {
     Route::get('/admin', [HomeController::class, 'index'])->name('home');
     Route::prefix('admin')->group(function () {
-    Route::resource('employees', EmployeeController::class);
-    Route::resource('employees.documents', DocumentController::class);
-    Route::resource('employees.contact_infos', ContactInfoController::class);
-    Route::resource('calendar', WorkScheduleController::class);
-    Route::post('calendar/publish', [WorkScheduleController::class, 'publish'])
-    ->name('calendar.publish');
+        Route::resource('employees', EmployeeController::class);
+        Route::resource('employees.documents', DocumentController::class);
+        Route::resource('employees.contact_infos', ContactInfoController::class);
+        Route::get('calendar', [WorkScheduleController::class, 'index'])->name('calendar.index');
+
+        Route::post('calendar/save-schedule', [WorkScheduleController::class, 'storeOrUpdate'])
+            ->name('calendar.save-schedule');
+
+        Route::post('calendar/publish', [WorkScheduleController::class, 'publish'])
+            ->name('calendar.publish');
 
 
 
-    Route::prefix('employees/{employee}')->group(function () {
+        Route::prefix('employees/{employee}')->group(function () {
 
-        Route::get('vacations/usage/create', [VacationController::class, 'createUsage'])->name('vacations.usage.create');
-        Route::post('vacations/usage', [VacationController::class, 'storeUsage'])->name('vacations.usage.store');
-        Route::post('vacations/{usage}/status', [VacationController::class, 'updateStatus'])
-    ->name('vacation.updateStatus');
-
-});
-});
-
+            Route::get('vacations/usage/create', [VacationController::class, 'createUsage'])->name('vacations.usage.create');
+            Route::post('vacations/usage', [VacationController::class, 'storeUsage'])->name('vacations.usage.store');
+            Route::post('vacations/{usage}/status', [VacationController::class, 'updateStatus'])
+                ->name('vacation.updateStatus');
+        });
+    });
 });
 Route::get('/cities/search', [CityController::class, 'search'])->name('cities.search');
-    Route::post('/cities/store', [CityController::class, 'store'])->name('cities.store');
+Route::post('/cities/store', [CityController::class, 'store'])->name('cities.store');
 Route::middleware('auth')->group(function () {
     // Сторінка для юзера (role != admin)
     Route::get('/user', [UserProfileController::class, 'show'])->name('user_page.profile');
@@ -50,4 +52,4 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
-require __DIR__.'/auth.php';
+require __DIR__ . '/auth.php';
