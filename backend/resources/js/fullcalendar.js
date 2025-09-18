@@ -109,7 +109,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     <input type="time" value="${start}" class="inline-time mb-1" data-id="${arg.event.id}" data-field="start_time">
                     <input type="time" value="${end}" class="inline-time" data-id="${arg.event.id}" data-field="end_time">
                 </div>
-                <span class="mt-1 font-bold text-center">${displayHours}</span>
+                <span class="mt-1 text-center">${displayHours}</span>
                 <button class="save-time-btn text-green px-2 py-1 mt-1 rounded" data-id="${arg.event.id}">Save</button>
             </div>
         `;
@@ -120,7 +120,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             const timeEl = document.createElement("div");
             timeEl.textContent = `${start} - ${end}`;
-            timeEl.style.fontWeight = "bold";
+            timeEl.style.fontWeight = "normal";
 
             if (displayHours) {
                 const hoursEl = document.createElement("div");
