@@ -7,10 +7,12 @@ use App\Mail\ScheduleUpdatedMail;
 
 use App\Mail\WorkSchedulePublished;
 use App\Models\Employee;
+use App\Models\User;
 use App\Models\VacationUsage;
 use App\Models\WorkSchedule;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Log;
 
@@ -25,10 +27,12 @@ class WorkScheduleController extends Controller
                 "title" => $employee->full_name,
             ];
         });
+        $user = User::with('employee')->find(Auth::id());
         $workSchedules = WorkSchedule::all();
         $vacations = VacationUsage::all();
 
         return view('work_schedule.index', [
+            'user' => $user,
             'resourcesJson' => $employees->toJson(),
             'workSchedulesJson' => $workSchedules->toJson(),
             'vacationsJson' => $vacations->toJson(),
