@@ -442,3 +442,18 @@ document.addEventListener("click", function (e) {
             .catch((error) => console.error("Error saving schedule:", error));
     }
 });
+
+document.addEventListener("DOMContentLoaded", function () {
+    const lanes = document.querySelectorAll(".fc-timeline-lane");
+    lanes.forEach((lane, index) => {
+        lane.style.backgroundColor = index % 2 === 0 ? "#fff" : "#e6e6e6";
+    });
+});
+
+document.addEventListener("DOMContentLoaded", function () {
+    const frames = document.querySelectorAll(".fc-datagrid-cell-frame");
+    frames.forEach((frame, index) => {
+        frame.style.backgroundColor = index % 2 === 0 ? "#e6e6e6" : "#fff";
+        frame.style.color = "white";
+    });
+});

@@ -5,7 +5,7 @@
         <div class="sidebar">
             @include('includes.sidebar')
         </div>
-        <div class="relative">
+        <div class="relative full-calendar-wrapper">
             <a href="#" id="publish-schedule-btn"
                 class="hidden inline-flex absolute top-[50px] right-20 items-center button button-add">
                 Publish
