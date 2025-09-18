@@ -1,4 +1,4 @@
-<p><strong>{{ $vacation->employee->name }} submitted a request for leave.</strong></p>
+<p><strong>{{ $vacation->employee->user->name }} submitted a request for leave.</strong></p>
 <p><strong>Start date:</strong> {{ $vacation->start_date->format('d.m.Y') }}</p>
 <p><strong>End date:</strong> {{ $vacation->end_date->format('d.m.Y') }}</p>
 <p><strong>Total:</strong> {{ $vacation->start_date->diffInDays($vacation->end_date) + 1 }}</p>
