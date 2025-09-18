@@ -39,6 +39,7 @@ Route::get('/cities/search', [CityController::class, 'search'])->name('cities.se
 Route::middleware('auth')->group(function () {
     // Сторінка для юзера (role != admin)
     Route::get('/user', [UserProfileController::class, 'show'])->name('user_page.profile');
+    Route::resource('/user/calendar', WorkScheduleController::class);
 
 
     Route::post('/user/vacations/usage', [VacationController::class, 'storeUsageUser'])->name('user.vacations.store');
