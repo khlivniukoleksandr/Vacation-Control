@@ -31,7 +31,7 @@ class VacationRequestCreated extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'New Vacation Request Created from ' . $this->vacation->employee->name,
+            subject: 'New Vacation Request Created from ' . $this->vacation->employee->user->name,
         );
     }
 
