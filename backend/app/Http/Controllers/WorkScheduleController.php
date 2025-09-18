@@ -19,120 +19,191 @@ use Illuminate\Support\Facades\Log;
 class WorkScheduleController extends Controller
 {
 
-    public function index()
+    public function index(Request $request)
     {
-        $employees = Employee::all()->map(function ($employee) {
-            return [
-                "id" => $employee->id,
-                "title" => $employee->full_name,
-            ];
-        });
+
         $user = User::with('employee')->find(Auth::id());
+
+        if (!$user) {
+            return redirect()->route('login');
+        }
+
+        $isAdmin = $user->role === 'admin';
+
+        $currentDate = $request->input('date') ? Carbon::parse($request->input('date')) : Carbon::now();
+        $startOfWeek = $currentDate->startOfWeek(Carbon::MONDAY);
+        $endOfWeek = $startOfWeek->clone()->addDays(6);
+
+        $hasUnpublishedSchedules = WorkSchedule::whereBetween('date', [$startOfWeek, $endOfWeek])
+            ->where('is_published', false)
+            ->exists();
+
+        $dates = [];
+        for ($i = 0; $i < 7; $i++) {
+            $dates[] = $startOfWeek->clone()->addDays($i);
+        }
+
+        if ($isAdmin) {
+            $employees = Employee::all();
+        } else {
+            if ($user->employee) {
+                $employees = collect([$user->employee]);
+            } else {
+                $employees = collect();
+            }
+        }
+
         $workSchedules = WorkSchedule::all();
         $vacations = VacationUsage::all();
 
+        $calendarData = [];
+        foreach ($employees as $employee) {
+            $employeeData = [
+                'id' => $employee->id,
+                'full_name' => $employee->full_name,
+                'daily_events' => [],
+            ];
+
+            foreach ($dates as $date) {
+                $dayData = [
+                    'date' => $date->toDateString(),
+                    'total_hours' => 0,
+                    'schedules' => [],
+                    'vacations' => [],
+                ];
+
+                $schedulesForDay = $workSchedules
+                    ->where('employee_id', $employee->id)
+                    ->where('date', $date->toDateString());
+
+                foreach ($schedulesForDay as $schedule) {
+                    $dayData['schedules'][] = [
+                        'start_time' => Carbon::parse($schedule->start_time)->format('H:i'),
+                        'end_time' => Carbon::parse($schedule->end_time)->format('H:i'),
+                    ];
+                    $startTime = Carbon::parse($schedule->start_time);
+                    $endTime = Carbon::parse($schedule->end_time);
+                    $diffInMinutes = abs($endTime->diffInMinutes($startTime));
+                    $dayData['total_hours'] += $diffInMinutes / 60;
+                }
+
+                $vacationsForDay = $vacations
+                    ->where('employee_id', $employee->id)
+                    ->filter(function ($vacation) use ($date) {
+                        $startDate = Carbon::parse($vacation->start_date)->startOfDay();
+                        $endDate = Carbon::parse($vacation->end_date)->endOfDay();
+                        return $date->between($startDate, $endDate);
+                    });
+
+                foreach ($vacationsForDay as $vacation) {
+                    $dayData['vacations'][] = [
+                        'status' => $vacation->status,
+                    ];
+                }
+
+                $employeeData['daily_events'][] = $dayData;
+            }
+            $calendarData[] = $employeeData;
+        }
+
         return view('work_schedule.index', [
             'user' => $user,
-            'resourcesJson' => $employees->toJson(),
-            'workSchedulesJson' => $workSchedules->toJson(),
-            'vacationsJson' => $vacations->toJson(),
+            'dates' => $dates,
+            'currentDate' => $currentDate->toDateString(),
+            'calendarData' => $calendarData,
+            'hasUnpublishedSchedules' => $hasUnpublishedSchedules,
         ]);
     }
 
-    public function store(WorkScheduleRequest $request)
-{
-    $validatedData = $request->validated();
-    
-    if ($validatedData['end_time'] <= $validatedData['start_time']) {
-         return response()->json(['message' => 'End time must be after start time.'], 422);
-    }
-    
-    $start = new \DateTime($validatedData['start_time']);
-    $end = new \DateTime($validatedData['end_time']);
-    $diff = $start->diff($end);
-    $totalHours = $diff->h + $diff->i / 60;
-
-    $schedule = WorkSchedule::create(array_merge($validatedData, [
-        'total_hours' => number_format($totalHours, 2),
-    ]));
-
-    return response()->json([
-        'message' => 'Schedule created successfully',
-        'schedule_id' => $schedule->id,
-        'total_hours' => $schedule->total_hours,
-    ], 201);
-}
-
-public function update(WorkScheduleRequest $request, string $id)
-{
-    $data = $request->validated();
-    $schedule = WorkSchedule::findOrFail($id);
-    
-    $schedule->fill($data);
-
-    if ($schedule->start_time && $schedule->end_time) {
-        try {
-            $start = Carbon::parse($schedule->start_time);
-            $end = Carbon::parse($schedule->end_time);
-
-            if ($end->lessThanOrEqualTo($start)) {
-                return response()->json(['message' => 'End time must be after start time.'], 422);
-            }
-
-            $hours = $start->diffInMinutes($end) / 60;
-            $schedule->total_hours = number_format($hours, 2, '.', '');
-        } catch (\Exception $e) {
-            return response()->json(['message' => 'Invalid time format.'], 422);
-        }
-    } else {
-        $schedule->total_hours = null;
-    }
-    
-    $schedule->save();
-
-
-    if ($schedule->is_published) {
-        $employee = $schedule->employee;
-
-        if ($employee && $employee->user && $employee->user->email) {
-            Mail::to($employee->user->email)->send(new ScheduleUpdatedMail($schedule));
-        }
-    }
-    
-    return response()->json([
-        'message' => 'Schedule updated successfully',
-        'schedule_id' => $schedule->id,
-        'total_hours' => $schedule->total_hours,
-    ]);
-}
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
+    public function storeOrUpdate(Request $request)
     {
-        $schedule = WorkSchedule::findOrFail($id);
-        $schedule->delete();
+        $request->validate([
+            'employee_id' => 'required|exists:employees,id',
+            'date' => 'required|date',
+            'start_time' => 'nullable|date_format:H:i',
+            'end_time' => 'nullable|date_format:H:i',
+        ]);
 
-        return redirect()->route('calendar.index');
+        $employeeId = $request->input('employee_id');
+        $date = $request->input('date');
+
+
+        $schedule = WorkSchedule::updateOrCreate(
+            [
+                'employee_id' => $employeeId,
+                'date' => $date,
+            ],
+            [
+                'start_time' => $request->input('start_time'),
+                'end_time' => $request->input('end_time'),
+            ]
+        );
+        
+
+        $wasPublished = WorkSchedule::where('employee_id', $employeeId)
+            ->where('date', $date)
+            ->where('is_published', true)
+            ->exists();
+
+        if ($schedule->start_time && $schedule->end_time) {
+            try {
+                $start = Carbon::parse($schedule->start_time);
+                $end = Carbon::parse($schedule->end_time);
+                if ($end->lessThan($start)) {
+                    $end->addDay();
+                }
+                $hours = $start->diffInMinutes($end) / 60;
+                $schedule->total_hours = number_format($hours, 2, '.', '');
+            } catch (\Exception $e) {
+                return response()->json(['message' => 'Incorrect time format.'], 422);
+            }
+        } else {
+            $schedule->total_hours = null;
+        }
+
+        $schedule->save();
+        
+        if ($wasPublished) {
+            $employee = $schedule->employee;
+            if ($employee && $employee->user && $employee->user->email) {
+                Mail::to($employee->user->email)->send(new ScheduleUpdatedMail($schedule, $employee));
+            }
+        }
+        
+        return response()->json([
+            'message' => 'Schedule successfully saved.',
+            'schedule' => $schedule,
+            'total_hours' => $schedule->total_hours,
+        ]);
     }
 
     public function publish(Request $request)
     {
-        $workSchedules = WorkSchedule::where('is_published', false)->get();
+
+        $currentDate = $request->has('date') ? Carbon::parse($request->input('date')) : Carbon::now();
+        $startOfWeek = $currentDate->startOfWeek(Carbon::MONDAY);
+        $endOfWeek = $startOfWeek->clone()->addDays(6);
+
+        $workSchedules = WorkSchedule::where('is_published', false)
+            ->whereBetween('date', [$startOfWeek, $endOfWeek])
+            ->with('employee.user')
+            ->get();
 
         $schedulesByEmployee = $workSchedules->groupBy('employee_id');
+
         foreach ($schedulesByEmployee as $employeeId => $schedules) {
-            $employee = Employee::find($employeeId);
+            $employee = $schedules->first()->employee;
+
+
             if ($employee && $employee->user && !empty($employee->user->email)) {
+
                 Mail::to($employee->user->email)->send(new WorkSchedulePublished($schedules, $employee));
-                foreach ($schedules as $schedule) {
-                    $schedule->is_published = true;
-                    $schedule->published_at = now();
-                    $schedule->save();
-                }
             }
         }
+
+        WorkSchedule::whereIn('id', $workSchedules->pluck('id'))
+            ->update(['is_published' => true]);
+
         return response()->json([
             'message' => 'The schedule has been successfully published!',
         ]);
