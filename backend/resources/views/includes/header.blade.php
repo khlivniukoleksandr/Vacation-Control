@@ -17,7 +17,11 @@
                 <svg width="30" height="30">
                     <use href="/img/icons.svg#icon-user"></use>
                 </svg>
+                @if (Auth::user()->role == "admin")
                 Hello {{ Auth::user()->name }}!
+                @else 
+                Hello {{$employee->full_name}}
+                @endif
             </p>
 
             <form method="POST" action="{{ route('logout') }}">

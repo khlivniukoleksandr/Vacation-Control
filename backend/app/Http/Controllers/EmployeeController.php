@@ -60,7 +60,6 @@ class EmployeeController extends Controller
         $user = User::create([
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
-            'name' => $validated['name'], // Тут має бути 'name'
         ]);
 
         $employee = Employee::create(array_merge($validated, [
@@ -118,6 +117,7 @@ public function show(string $id)
         $employee = Employee::findOrFail($id);
 
         $validated = $request->validated();
+
 
         $employee->update($validated);
 

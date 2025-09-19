@@ -10,6 +10,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\UserProfileController;
 use App\Http\Controllers\VacationController;
 use App\Http\Controllers\WorkScheduleController;
+Route::redirect('/', '/login');
 
 Route::middleware(['auth', 'is_admin'])->group(function () {
     Route::get('/admin', [HomeController::class, 'index'])->name('home');

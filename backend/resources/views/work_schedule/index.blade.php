@@ -15,20 +15,19 @@
                             <use href="/img/icons.svg#icon-arrow-left"></use>
                         </svg>
                     </button>
-                        @php
-                            $isThisWeek = Carbon\Carbon::parse($currentDate)->isSameWeek(Carbon\Carbon::now());
-    
-                            if ($isThisWeek) {
+                    @php
+                        $isThisWeek = Carbon\Carbon::parse($currentDate)->isSameWeek(Carbon\Carbon::now());
+                        
+                        if ($isThisWeek) {
                             $buttonClasses = 'button button-filter active';
-                            } else {
+                        } else {
                             $buttonClasses = 'button button-filter';
-                            }
-                        @endphp
+                        }
+                    @endphp
 
-                        <button id="todayBtn"
-                        class=" {{ $buttonClasses }}">
+                    <button id="todayBtn" class=" {{ $buttonClasses }}">
                         Today
-                        </button>
+                    </button>
                     <button id="nextWeekBtn"
                         class="p-2 text-gray-700 hover:bg-gray-200 rounded-full transition-colors duration-200">
                         <svg height="25" width="25">
@@ -37,10 +36,10 @@
                     </button>
                     {{-- Відображення на якому тижні зараз користувач --}}
                     <h2 id="calendarTitle" class="text-2xl font-semibold text-gray-800 ml-4"></h2>
-                    {{--  --}}
+                    {{-- --}}
                     <button id="publishBtn" class="ml-auto button
                         @if ($hasUnpublishedSchedules)
-                        button
+                        button button-publish
                         @else
                         bg-gray-400 text-gray-200 cursor-not-allowed
                         @endif"
@@ -48,16 +47,17 @@
                         disabled
                         @endif>
                         Publish
-                        </button>
+                    </button>
                 </div>
                 {{-- --}}
-                <div class="calendar-grid bg-white border-gray-300 rounded-lg shadow-xl overflow-x-auto">
+
+                <div class="calendar-grid relative bg-white border-gray-300 rounded-lg shadow-xl overflow-x-auto">
                     {{-- Заголовки календаря --}}
                     <div
-                        class="calendar-row grid grid-cols-[150px_repeat(7,_minmax(150px,_1fr))] divide-x divide-gray-300 bg-gray-100 font-semibold text-center text-gray-700">
+                        class="calendar-row grid grid-cols-[150px_repeat(7,_minmax(150px,_1fr))_minmax(120px,_1fr)] divide-x divide-gray-300 bg-gray-100 font-semibold text-center text-gray-700">
                         <div class="p-4 flex items-center justify-center square">Name</div>
                         @foreach ($dates as $date)
-                        {{-- Стилі для вихідних днів(хедер таблиці) --}}
+                            {{-- Стилі для вихідних днів(хедер таблиці) --}}
                             @php
                                 $isWeekend = $date->format('N') >= 6;
                                 $headerClasses = $isWeekend ? 'bg-[rgba(95,221,79,0.11)]' : '';
@@ -67,18 +67,23 @@
                                 <span>{{ $date->format('d') }}</span>
                             </div>
                         @endforeach
+                        {{-- Колонка для загальних годин --}}
+                        <div class="p-4 flex items-center justify-center">Weekly time</div>
                     </div>
-                    {{-- Рядки з даними про співробітників --}}
 
+                    {{-- Рядки з даними про співробітників --}}
                     @foreach ($calendarData as $employeeData)
-                        <div
-                            class="calendar-row grid grid-cols-[150px_repeat(7,_minmax(150px,_1fr))] divide-x divide-gray-300 border-gray-300">
-                            <div class="pt-3 pl-3 pr-3 flex items-center font-medium text-gray-900 overflow-hidden truncate"
+
+                        <div class="calendar-row grid grid-cols-[150px_repeat(7,_minmax(150px,_1fr))_minmax(120px,_1fr)] divide-x divide-gray-300 border-gray-300">
+                            <div class="p-3 flex items-center font-medium text-gray-900 overflow-hidden truncate"
                                 style="white-space: wrap;">
                                 {{ $employeeData['full_name'] }}
                             </div>
+                            @php
+                                $totalWeeklyHours = 0; 
+                            @endphp
                             @foreach ($employeeData['daily_events'] as $dayData)
-                            {{-- Стилі для вихідних днів (клітинки) --}}
+
                                 @php
                                     $isWeekend = (new Carbon\Carbon($dayData['date']))->format('N') >= 6;
                                     $cellClasses = $isWeekend ? 'bg-[rgba(95,221,79,0.11)]' : '';
@@ -88,48 +93,79 @@
                                     }
 
                                     if ($vacationStatus === 'confirmed') {
-                                        $cellClasses = 'bg-green-200 flex-1'; // Фон для підтвердженої відпустки
+                                        $cellClasses = 'bg-red-500 flex-1'; 
                                     } elseif ($vacationStatus === 'requested') {
-                                        $cellClasses = 'bg-[rgba(255,224,137,0.5)]'; // Фон клітинки для requested відпустки
+                                        $cellClasses = 'bg-[rgba(255,224,137,0.5)]';
                                     }
                                 @endphp
                                 <div
                                     class="p-2 min-h-[60px] border-gray-300 {{ $cellClasses }} transition-colors duration-200 flex justify-center flex-col items-center gap-2 relative">
 
                                     @if ($vacationStatus === 'confirmed')
-                                        <div class="w-full text-center text-green-800 font-medium p-2">
-                                            Vacation (confirmed)
+                                        <div class="w-full text-center font-medium p-2">
+                                            <p>Vacation (confirmed)</p>
+                                            <p>0h</p>
                                         </div>
                                     @else
-                                        {{-- Якщо відпустка requested або її немає, показуємо інпути --}}
+                                        {{-- Якщо відпустка requested або її немає, відображені інпути --}}
                                         @if ($vacationStatus === 'requested')
                                             <div class="">Request</div>
                                         @endif
-                                        <div class="flex items-center">
-                                            <input type="time" class="work-time-input w-1/2 rounded text-center"
+                                        <div class="flex items-center justify-center">
+                                            <input type="text" class="work-time-input w-1/3 rounded text-center"
                                                 data-employee-id="{{ $employeeData['id'] }}" data-date="{{ $dayData['date'] }}"
                                                 data-time-type="start"
-                                                value="{{ optional(collect($dayData['schedules'])->first())['start_time'] ?? '' }}">
+                                                value="{{ optional(collect($dayData['schedules'])->first())['start_time'] ?? '' }}"
+                                                inputmode="numeric"
+                                                oninput="autoFormatTime(this)"
+                                                placeholder="__">
                                             <span>-</span>
-                                            <input type="time" class="work-time-input w-1/2 rounded text-center"
+                                            <input type="text" class="work-time-input w-1/3 rounded text-center"
                                                 data-employee-id="{{ $employeeData['id'] }}" data-date="{{ $dayData['date'] }}"
                                                 data-time-type="end"
-                                                value="{{ optional(collect($dayData['schedules'])->first())['end_time'] ?? '' }}">
+                                                value="{{ optional(collect($dayData['schedules'])->first())['end_time'] ?? '' }}"
+                                                inputmode="numeric"
+                                                oninput="autoFormatTime(this)"
+                                                placeholder="__">
                                         </div>
                                         {{-- Кількість годин --}}
-                                        @if ($dayData['total_hours'] > 0)
+                                        @if (isset($dayData['total_hours']))
                                             <div class="total-hours-display">
                                                 {{ number_format($dayData['total_hours'], 1) }}h
                                             </div>
+                                            @php
+                                                $totalWeeklyHours += $dayData['total_hours'];
+                                            @endphp
+                                        @else
+                                            <div class="total-hours-display"></div>
                                         @endif
                                     @endif
                                 </div>
                             @endforeach
+                            {{-- Клітинки з загальними годинами --}}
+                            <div class="p-3 flex items-center justify-center text-sm font-semibold total-weekly-hours">
+                            {{ number_format($totalWeeklyHours, 1) }}h
+                            </div>
                         </div>
                     @endforeach
-                </div>
             </div>
+            <div class="p-4 flex items-center justify-end gap-5 mt-2">
+            @php
+                $totalWeeklyHoursAllEmployees = 0;
+                foreach ($calendarData as $employeeData) {
+                    foreach ($employeeData['daily_events'] as $dayData) {
+                        if (isset($dayData['total_hours'])) {
+                            $totalWeeklyHoursAllEmployees += $dayData['total_hours'];
+                        }
+                    }
+                }
+            @endphp
+            <span><strong>Total weekly time:</strong></span>
+            <span id="totalWeeklyHoursAll" class="text-lg"> <strong>{{ number_format($totalWeeklyHoursAllEmployees, 1) }}h</strong></span>
+                </div>
         </div>
+
+        
     </div>
 @endsection
 
@@ -143,7 +179,6 @@
         const currentDate = new Date('{{ $currentDate }}');
         const publishBtn = document.getElementById('publishBtn');
 
-        // Функція для оновлення стану кнопки Publish
         function updatePublishButton(hasUnpublished) {
             if (hasUnpublished) {
                 publishBtn.classList.remove('bg-gray-400', 'text-gray-200', 'cursor-not-allowed');
@@ -156,7 +191,6 @@
             }
         }
 
-        // Запит при натисканіі кнопки Publish
         if (publishBtn) {
             publishBtn.addEventListener('click', function() {
                 const currentDateStr = '{{ $currentDate }}';
@@ -185,7 +219,6 @@
             });
         }
         
-        // Оновлення заголовка календаря при переході на іншу сторінку
         const updateTitle = (date) => {
             const startOfWeek = new Date(date);
             const endOfWeek = new Date(date);
@@ -203,7 +236,6 @@
         };
         updateTitle(currentDate);
 
-        // Обробники для кнопок навігації
         todayBtn.addEventListener('click', () => {
             window.location.href = window.location.pathname;
         });
@@ -220,7 +252,21 @@
             window.location.href = `?date=${newDate.toISOString().split('T')[0]}`;
         });
 
-        // Автоматичний розрахунок годин та збереження
+        // Оновлення загальних годин за тиждень
+        function updateWeeklyTotal(employeeRow) {
+            let totalHours = 0;
+            employeeRow.querySelectorAll('.total-hours-display').forEach(display => {
+                const hoursText = display.textContent;
+                if (hoursText) {
+                    totalHours += parseFloat(hoursText.replace('h', ''));
+                }
+            });
+            const totalCell = employeeRow.querySelector('.total-weekly-hours');
+            if (totalCell) {
+                totalCell.textContent = `${totalHours.toFixed(1)}h`;
+            }
+        }
+
         const workTimeInputs = document.querySelectorAll('.work-time-input');
 
         workTimeInputs.forEach(input => {
@@ -237,11 +283,11 @@
 
                 if (value && otherValue) {
                     const data = {
-                    employee_id: employeeId,
-                    date: date,
-                    start_time: document.querySelector(`[data-employee-id="${employeeId}"][data-date="${date}"][data-time-type="start"]`).value,
-                    end_time: document.querySelector(`[data-employee-id="${employeeId}"][data-date="${date}"][data-time-type="end"]`).value,
-                };
+                        employee_id: employeeId,
+                        date: date,
+                        start_time: document.querySelector(`[data-employee-id="${employeeId}"][data-date="${date}"][data-time-type="start"]`).value,
+                        end_time: document.querySelector(`[data-employee-id="${employeeId}"][data-date="${date}"][data-time-type="end"]`).value,
+                    };
 
                     fetch('/admin/calendar/save-schedule', {
                         method: 'POST',
@@ -262,6 +308,7 @@
                     .then(data => {
                         const cell = input.closest('.flex-col');
                         let totalHoursElement = cell.querySelector('.total-hours-display');
+                        const employeeRow = input.closest('.calendar-row');
 
                         if (!totalHoursElement) {
                             totalHoursElement = document.createElement('div');
@@ -279,13 +326,14 @@
                             }
                             
                             totalHoursElement.textContent = `${diffInHours.toFixed(1)}h`;
+                            updateWeeklyTotal(employeeRow); 
 
-                            // Оновлення стану кнопки Publish
                             if (publishBtn) {
                                 updatePublishButton(true);
                             }
                         } else {
                             totalHoursElement.textContent = '';
+                            updateWeeklyTotal(employeeRow); 
                         }
                     })
                     .catch(error => console.error('Error with saving data:', error));
@@ -293,4 +341,13 @@
             });
         });
     });
+</script>
+<script>
+    function autoFormatTime(input) {
+        let val = input.value.replace(/\D/g, '');
+        if (val.length >= 3) {
+            val = val.slice(0, 2) + ':' + val.slice(2, 4);
+        }
+        input.value = val;
+    }
 </script>
