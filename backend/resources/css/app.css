@@ -3,6 +3,7 @@
 @import "./styles.css";
 @import "./partials/buttons.css";
 @import "./partials/header.css";
+@import "./partials/sidebar.css";
 @import "./partials/home-page.css";
 @import "./partials/employee-detail.css";
 @import "./partials/employees-list.css";

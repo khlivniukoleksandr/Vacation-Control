@@ -46,3 +46,8 @@
 .svg-publish {
     fill: #fff;
 }
+
+.button-submit {
+    width: 100%;
+    max-width: 218px;
+}

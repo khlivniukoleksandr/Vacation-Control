@@ -1,15 +1,15 @@
-.stats-list {
-    display: flex;
-    gap: 30px;
-    justify-content: center;
+.table-item:nth-child(odd) {
+    background-color: #e6e6e6;
+}
+.table-item-birthdays:nth-child(even) {
+    background-color: #e6e6e6;
+}
+.table-header {
+    background-color: #ffffff89;
+    border: none;
 }
 
-.stats-list-item {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-
-    width: 120px;
-    height: 250px;
-    border: 1px solid black;
+.vacations-table,
+.birthdays-table {
+    box-shadow: -1px 1px 3px 2px rgba(0, 0, 0, 0.15);
 }

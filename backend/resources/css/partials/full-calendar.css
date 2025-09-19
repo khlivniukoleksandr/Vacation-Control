@@ -11,6 +11,7 @@
 }
 
 .work-time-input:focus {
+    background-color: rgb(221, 221, 221) !important;
     outline: none !important;
     border: none !important;
 }

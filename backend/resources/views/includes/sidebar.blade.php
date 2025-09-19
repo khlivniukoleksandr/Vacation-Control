@@ -1,23 +1,35 @@
-        
+
         @if (Auth::user()->role == 'admin')
-        <a href="{{route('home')}}">
+        <div class="sidebar-item">
+        <a href="{{route('home')}}" class="sidebar-link">
         <svg width="35" height="35" class="sidebar-svg">
             <use href="/img/icons.svg#icon-home"></use>
         </svg>
         </a>
-        <a href="{{route('employees.index')}}">
+        <span class="text-center sidebar-text">Homepage</span>
+        </div>
+        <div class="sidebar-item">
+        <a href="{{route('employees.index')}}" class="sidebar-link">
             <svg width="35" height="35" class="sidebar-svg">
                 <use href="/img/icons.svg#icon-list"></use>
             </svg>
         </a>
+        <span class="text-center sidebar-text">Employees list</span>
+        </div>
         @endif
-        <a href="{{ route('calendar.index') }}">
+        <div class="sidebar-item">
+        <a href="{{ route('calendar.index') }}" class="sidebar-link">
             <svg width="35" height="35" class="sidebar-svg">
             <use href="/img/icons.svg#icon-calendar"></use>
         </svg>
         </a>
-        <a href="{{ route('profile.edit') }}">
+        <span class="text-center sidebar-text">Work schedules</span>
+        </div>
+        <div class="sidebar-item">
+        <a href="{{ route('profile.edit') }}" class="sidebar-link">
         <svg width="35" height="35" class="sidebar-svg">
             <use href="/img/icons.svg#icon-settings"></use>
         </svg>
         </a>
+        <span class="text-center sidebar-text absolute">Settings</span>
+        </div>

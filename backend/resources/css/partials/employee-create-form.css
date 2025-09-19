@@ -10,3 +10,17 @@
 
     cursor: not-allowed;
 }
+
+.input-error {
+    border-color: #e3342f !important;
+}
+
+.label-error {
+    color: #e3342f;
+}
+
+.text-danger {
+    color: #e3342f;
+    font-size: 0.875rem;
+    margin-bottom: 5px;
+}

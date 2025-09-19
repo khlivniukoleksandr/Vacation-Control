@@ -46,7 +46,7 @@
                     </div>
                     <ul class="contacts-list">
                         @foreach ($employee->contactInfos as $info)
-                            <li class="contacts-list-item mb-[10px]">
+                            <li class="contacts-list-item mb-[20px] mt-[15px]">
                                 <strong>{{ ucfirst($info->type) }}:</strong> {{ $info->contact }}
 
                                 <form
