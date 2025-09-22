@@ -1,8 +1,7 @@
 <h2>The status of your vacation request has been changed</h2>
 
-<p>{{ $vacation->employee->name }},</p>
-
-<p>Your vacation request from <strong>{{ $vacation->start_date->format('d.m.Y') }}</strong> -
+<p>{{ $vacation->employee->getFullNameAttribute() }}, Your vacation request from
+    <strong>{{ $vacation->start_date->format('d.m.Y') }}</strong> -
     <strong>{{ $vacation->end_date->format('d.m.Y') }}</strong> has been given a new status.
 </p>
 

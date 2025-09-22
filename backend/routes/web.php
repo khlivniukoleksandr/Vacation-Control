@@ -36,6 +36,7 @@ Route::middleware(['auth', 'is_admin'])->group(function () {
                 ->name('vacation.updateStatus');
         });
     });
+    Route::post('/admin/calendar/save-multiple-schedules', [WorkScheduleController::class, 'saveMultipleSchedules']);
 });
 Route::get('/cities/search', [CityController::class, 'search'])->name('cities.search');
 Route::post('/cities/store', [CityController::class, 'store'])->name('cities.store');

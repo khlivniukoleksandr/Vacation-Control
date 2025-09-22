@@ -1,4 +1,4 @@
-<h2>Hello {{ $employee->user->name }}!</h2>
+<h2>Hello {{ $employee->getFullNameAttribute() }}!</h2>
 
 <p>Your work schedule for 
     <strong>{{ \Carbon\Carbon::parse($date)->format('F j, Y') }}</strong> has been updated.
