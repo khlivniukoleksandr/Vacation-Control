@@ -1,3 +1,5 @@
+<h2>Hello {{ $employee->getFullNameAttribute() }}!</h2>
+
 <p>Your new work schedule has been published.</p>
 
 <table style="width:100%; border-collapse: collapse;">

@@ -39,7 +39,7 @@ class HomeController extends Controller
 
 
         $requestedLeaves = VacationUsage::with('employee')
-    ->whereIn('status', ['requested', 'declined'])
+    ->whereIn('status', ['requested'])
     ->orderBy(DB::raw('MONTH(start_date)'), 'asc') 
     ->orderBy('start_date', 'asc') 
     ->paginate(5);
