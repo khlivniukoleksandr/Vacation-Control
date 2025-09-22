@@ -37,7 +37,13 @@
                     {{-- Відображення на якому тижні зараз користувач --}}
                     <h2 id="calendarTitle" class="text-2xl font-semibold text-gray-800 ml-4"></h2>
                     {{-- --}}
-                    <button id="publishBtn" class="ml-auto button
+                    <div class="ml-auto flex items-center gap-5">
+                    
+                    <span id="draftLabel" class="font-bold @if (!$hasUnpublishedSchedules) hidden @endif">
+                        Draft
+                    </span>
+
+                    <button id="publishBtn" class="button
                         @if ($hasUnpublishedSchedules)
                         button button-publish
                         @else
@@ -46,35 +52,41 @@
                         @if (!$hasUnpublishedSchedules)
                         disabled
                         @endif>
-                        Publish
+                        @if ($hasUnpublishedSchedules)
+                         Publish
+                        @else
+                        Published
+                        @endif
                     </button>
+                    </div>
                 </div>
                 {{-- --}}
 
                 <div class="calendar-grid relative bg-white border-gray-300 rounded-lg shadow-xl overflow-x-auto">
                     {{-- Заголовки календаря --}}
                     <div
-                        class="calendar-row grid grid-cols-[150px_repeat(7,_minmax(150px,_1fr))_minmax(120px,_1fr)] divide-x divide-gray-300 bg-gray-100 font-semibold text-center text-gray-700">
-                        <div class="p-4 flex items-center justify-center square">Name</div>
+                        class="calendar-row grid grid-cols-[150px_repeat(7,_minmax(150px,_1fr))_minmax(60px,_0.5fr)] divide-x divide-gray-300 bg-gray-100 font-semibold text-center text-gray-700">
+                        <div class="p-4 flex items-center justify-center square font-semibold">Name</div>
                         @foreach ($dates as $date)
                             {{-- Стилі для вихідних днів(хедер таблиці) --}}
                             @php
                                 $isWeekend = $date->format('N') >= 6;
-                                $headerClasses = $isWeekend ? 'bg-[rgba(95,221,79,0.11)]' : '';
+                                $headerClasses = $isWeekend ? 'bg-[rgba(95,221,79,0.11)] text-green-700' : '';
+                                $textClasses = $isWeekend ? 'text-green-700' : '';
                             @endphp
                             <div class="p-4 flex items-center justify-center {{ $headerClasses }}">
-                                <span class="block">{{ $date->format('D') }}.</span>
-                                <span>{{ $date->format('d') }}</span>
+                                <span class="block font-semibold {{ $textClasses }}">{{ $date->format('D') }}.</span>
+                                <span class="font-semibold {{ $textClasses }}">{{ $date->format('d') }}</span>
                             </div>
                         @endforeach
                         {{-- Колонка для загальних годин --}}
-                        <div class="p-4 flex items-center justify-center">Weekly time</div>
+                        <div class="p-4 flex items-center justify-center font-semibold">Weekly time</div>
                     </div>
 
                     {{-- Рядки з даними про співробітників --}}
                     @foreach ($calendarData as $employeeData)
 
-                        <div class="calendar-row grid grid-cols-[150px_repeat(7,_minmax(150px,_1fr))_minmax(120px,_1fr)] divide-x divide-gray-300 border-gray-300">
+                        <div class="calendar-row grid grid-cols-[150px_repeat(7,_minmax(150px,_1fr))_minmax(60px,_0.5fr)] divide-x divide-gray-300 border-gray-300">
                             <div class="p-3 flex items-center font-medium text-gray-900 overflow-hidden truncate"
                                 style="white-space: wrap;">
                                 {{ $employeeData['full_name'] }}
@@ -178,16 +190,25 @@
         const calendarTitle = document.getElementById('calendarTitle');
         const currentDate = new Date('{{ $currentDate }}');
         const publishBtn = document.getElementById('publishBtn');
+        const draftLabel = document.getElementById('draftLabel');
 
         function updatePublishButton(hasUnpublished) {
             if (hasUnpublished) {
                 publishBtn.classList.remove('bg-gray-400', 'text-gray-200', 'cursor-not-allowed');
                 publishBtn.classList.add('button-publish');
                 publishBtn.disabled = false;
+                publishBtn.textContent = 'Publish';
+                if (draftLabel) {
+                draftLabel.style.display = 'block';
+                }
             } else {
                 publishBtn.classList.remove('button-publish');
                 publishBtn.classList.add('bg-gray-400', 'text-gray-200', 'cursor-not-allowed');
                 publishBtn.disabled = true;
+                publishBtn.textContent = 'Published';
+                if (draftLabel) {
+                draftLabel.style.display = 'none';
+            }
             }
         }
 

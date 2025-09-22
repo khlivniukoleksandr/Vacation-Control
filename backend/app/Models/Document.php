@@ -27,5 +27,9 @@ class Document extends Model
     }
 
     public $timestamps = false;
+    public function getFileExtension(): string
+    {
+        return pathinfo($this->file_path, PATHINFO_EXTENSION);
+    }
 
 }

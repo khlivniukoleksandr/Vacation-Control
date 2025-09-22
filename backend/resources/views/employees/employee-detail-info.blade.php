@@ -6,35 +6,35 @@
 
 
                         <li class="employee-detail-list-item">
-                            <span class="employee-detail-list-item-title">First name:</span>
+                            <span class="employee-detail-list-item-title">First name</span>
                             <span x-show="!editing">{{ $employee->first_name }}</span>
                             <input x-show="editing" type="text" name="first_name" class="rounded-lg w-full"
                                 value="{{ $employee->first_name }}">
                         </li>
 
                         <li class="employee-detail-list-item">
-                            <span class="employee-detail-list-item-title">Last name:</span>
+                            <span class="employee-detail-list-item-title">Last name</span>
                             <span x-show="!editing">{{ $employee->last_name }}</span>
                             <input x-show="editing" type="text" name="last_name" class="rounded-lg w-full"
                                 value="{{ $employee->last_name }}">
                         </li>
 
                         <li class="employee-detail-list-item">
-                            <span class="employee-detail-list-item-title">Date of birth:</span>
+                            <span class="employee-detail-list-item-title">Date of birth</span>
                             <span x-show="!editing">{{ $employee->date_of_birth?->format('Y-m-d') ?? '-' }}</span>
                             <input x-show="editing" type="date" name="date_of_birth" class="rounded-lg w-full"
                                 value="{{ old('date_of_birth', optional($employee->date_of_birth)->format('Y-m-d')) }}">
                         </li>
 
                         <li class="employee-detail-list-item">
-                            <span class="employee-detail-list-item-title">Place of birth:</span>
+                            <span class="employee-detail-list-item-title">Place of birth</span>
                             <span x-show="!editing">{{ $employee->place_of_birth ?? '-' }}</span>
                             <input x-show="editing" type="text" name="place_of_birth" class="rounded-lg w-full"
                                 value="{{ $employee->place_of_birth }}">
                         </li>
 
                         <li class="employee-detail-list-item">
-                            <span class="employee-detail-list-item-title">Gender:</span>
+                            <span class="employee-detail-list-item-title">Gender</span>
                             <span x-show="!editing">{{ $employee->sex }}</span>
                             <select x-show="editing" name="sex" class="rounded-lg w-full">
                                 <option value="M">M</option>
@@ -43,14 +43,14 @@
                         </li>
 
                         <li class="employee-detail-list-item">
-                            <span class="employee-detail-list-item-title">Hiring date:</span>
+                            <span class="employee-detail-list-item-title">Hiring date</span>
                             <span x-show="!editing">{{ $employee->hiring_date->format('Y-m-d') }}</span>
                             <input x-show="editing" type="date" name="hiring_date" class="rounded-lg w-full"
                                 value="{{ \Carbon\Carbon::parse($employee->hiring_date)->format('Y-m-d') }}">
                         </li>
 
                         <li class="employee-detail-list-item flex">
-                            <span class="employee-detail-list-item-title">Contract end date:</span>
+                            <span class="employee-detail-list-item-title">Contract end date</span>
                             <span x-show="!editing">{{ $employee->isPermanentContract() }}</span>
 
                             <div x-data="{ isPermanent: {{ old('is_permanent', $employee->is_permanent) ? 'true' : 'false' }} }" class="flex flex-col">
@@ -78,34 +78,34 @@
                         </li>
 
                         <li class="employee-detail-list-item">
-                            <span class="employee-detail-list-item-title">Passport №:</span>
+                            <span class="employee-detail-list-item-title">Passport №</span>
                             <span x-show="!editing">{{ $employee->passport_number ?? '-' }}</span>
                             <input x-show="editing" type="text" name="passport_number" class="rounded-lg w-full"
                                 value="{{ $employee->passport_number }}">
                         </li>
                         <li class="employee-detail-list-item">
-                            <span class="employee-detail-list-item-title">Expiration date:</span>
+                            <span class="employee-detail-list-item-title">Expiration date</span>
                             <span x-show="!editing">{{ $employee->passport_expiration_date?->format('Y-m-d') ?? '-' }}</span>
                             <input x-show="editing" type="date" name="passport_expiration_date" class="rounded-lg w-full"
                                 value="{{ optional($employee->passport_expiration_date)?->format('Y-m-d') }}">
                         </li>
 
                         <li class="employee-detail-list-item">
-                            <span class="employee-detail-list-item-title">BSN:</span>
+                            <span class="employee-detail-list-item-title">BSN</span>
                             <span x-show="!editing">{{ $employee->bsn ?? '-' }}</span>
                             <input x-show="editing" type="text" name="bsn" class="rounded-lg w-full"
                                 value="{{ $employee->bsn }}">
                         </li>
 
                         <li class="employee-detail-list-item">
-                            <span class="employee-detail-list-item-title">Address:</span>
+                            <span class="employee-detail-list-item-title">Address</span>
                             <span x-show="!editing">{{ $employee->street ?? '-' }}</span>
                             <input x-show="editing" type="text" name="street" class="rounded-lg w-full"
                                 value="{{ $employee->street }}">
                         </li>
 
                         <li class="employee-detail-list-item">
-                            <span class="employee-detail-list-item-title">Postcode:</span>
+                            <span class="employee-detail-list-item-title">Postcode</span>
                             <span x-show="!editing">{{ $employee->postcode ?? '-' }}</span>
                             <input x-show="editing" type="text" name="postcode" class="rounded-lg w-full"
                                 value="{{ $employee->postcode }}">
@@ -113,7 +113,7 @@
 
                         <li class="employee-detail-list-item-city">
                             <div class="employee-detail-list-item">
-                            <span class="employee-detail-list-item-title">City:</span>
+                            <span class="employee-detail-list-item-title">City</span>
                             <span x-show="!editing">{{ $employee->city->name ?? '-' }}</span>
 
                             <input x-show="editing" id="city-input" type="text" name="city_name" autocomplete="off"
@@ -125,14 +125,14 @@
                         </li>
 
                         <li class="employee-detail-list-item">
-                            <span class="employee-detail-list-item-title">IBAN:</span>
+                            <span class="employee-detail-list-item-title">IBAN</span>
                             <span x-show="!editing">{{ $employee->iban }}</span>
                             <input x-show="editing" type="text" name="iban" class="rounded-lg w-full"
                                 value="{{ $employee->iban }}">
                         </li>
 
                         <li class="employee-detail-list-item">
-                            <span class="employee-detail-list-item-title">Account holder:</span>
+                            <span class="employee-detail-list-item-title">Account holder</span>
                             <span x-show="!editing">{{ $employee->bank_account_name ?? '-' }}</span>
                             <input x-show="editing" type="text" name="bank_account_name" class="rounded-lg w-full"
                                 value="{{ $employee->bank_account_name }}">

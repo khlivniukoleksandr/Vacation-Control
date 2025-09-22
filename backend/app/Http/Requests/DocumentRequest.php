@@ -23,17 +23,9 @@ class DocumentRequest extends FormRequest
     {
             return [
                 'file_name' => 'required|string|max:100',
-                'document' => 'required|file|max:20480|mimes:pdf,doc,docx,xls,xlsx,ppt,pptx,txt,rtf,jpg,jpeg,png,gif',
+                'document' => 'required|file|max:30720|mimes:pdf,doc,docx,xls,xlsx,ppt,pptx,txt,rtf,jpg,jpeg,png,gif',
                 'category' => 'required|in:general,monthly',
 
             ];
-    }
-    public function messages(): array{
-        return [
-            'file_name.required' => 'File name is required',
-            'document.required' => 'Document is required',
-            'document.max' => 'Max size of document - 20Mb',
-            'document.mimes' => 'Allowed file types: pdf,doc,docx,xls,xlsx,ppt,pptx,txt,rtf,jpg,jpeg,png,gif',
-        ];
     }
 }

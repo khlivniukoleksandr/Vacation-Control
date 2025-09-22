@@ -15,10 +15,10 @@
                         <table class="min-w-full divide-y divide-gray-200">
                             <thead class="bg-gray-50">
                                 <tr class="table-header">
-                                    <th scope="col" class="px-6 py-3 text-left  font-medium  tracking-wider">Name</th>
-                                    <th scope="col" class="px-6 py-3 text-left  font-medium  tracking-wider">Vacation
+                                    <th scope="col" class="px-6 py-3 text-left  font-semibold  tracking-wider">Name</th>
+                                    <th scope="col" class="px-6 py-3 text-left  font-semibold  tracking-wider">Vacation
                                         period</th>
-                                    <th scope="col" class="px-6 py-3 text-left  font-medium  tracking-wider">Status</th>
+                                    <th scope="col" class="px-6 py-3 text-left  font-semibold tracking-wider">Status</th>
                                 </tr>
                             </thead>
                             <tbody class="bg-white divide-y divide-gray-200">
@@ -62,8 +62,8 @@
                         <table class="min-w-full divide-y">
                             <thead class="bg-gray-50">
                                 <tr class="table-header">
-                                    <th scope="col" class="px-6 py-3 text-left font-medium tracking-wider">Name</th>
-                                    <th scope="col" class="px-6 py-3  font-medium tracking-wider">Date</th>
+                                    <th scope="col" class="px-6 py-3 text-left font-semibold tracking-wider">Name</th>
+                                    <th scope="col" class="px-6 py-3 text-left font-semibold tracking-wider">Date</th>
                                 </tr>
                             </thead>
                             <tbody class="bg-white divide-y">
@@ -72,7 +72,7 @@
                                         <td class="px-6 py-4 whitespace-nowrap  font-medium">
                                             {{ $birthday->employee->first_name }} {{ $birthday->employee->last_name }}
                                         </td>
-                                        <td class="px-6 py-4 whitespace-nowrap text-center">
+                                        <td class="px-6 py-4 whitespace-nowrap text-left">
                                             {{ $birthday->next_birthday->format('d.m.Y') }}
                                         </td>
                                     </tr>

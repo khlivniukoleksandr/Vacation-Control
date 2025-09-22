@@ -4,10 +4,6 @@
 .table-item-birthdays:nth-child(even) {
     background-color: #e6e6e6;
 }
-.table-header {
-    background-color: #ffffff89;
-    border: none;
-}
 
 .vacations-table,
 .birthdays-table {
