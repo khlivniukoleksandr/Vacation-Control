@@ -75,7 +75,8 @@
                                 <li class="documents-list-item-tittle flex items-center justify-between pr-4">
                                     <p class="font-semibold pl-4">General docs
                                     </p>
-                                    <button @click="showGeneralModal = true" class="font-medium text-gray-500 hover:underline hover:text-gray-700">
+                                    <button @click="showGeneralModal = true"
+                                        class="font-medium text-gray-500 hover:underline hover:text-gray-700">
                                         View all
                                     </button>
 
@@ -89,6 +90,9 @@
                                             class="link mr-auto">
                                             {{ $doc->file_name }}
                                         </a>
+                                        <span class="text-sm text-gray-500">
+                                            .{{ $doc->getFileExtension() }}
+                                        </span>
 
                                         <form id="delete-form-{{ $doc->id }}"
                                             action="{{ route('employees.documents.destroy', ['employee' => $employee->id, 'document' => $doc->id]) }}"
@@ -117,7 +121,8 @@
                                 <li class="documents-list-item-tittle flex items-center justify-between pr-4">
                                     <p class="font-semibold pl-4 flex">Monthly docs
                                     </p>
-                                    <button @click="showMonthlyModal = true" class="font-medium text-gray-500 hover:underline hover:text-gray-700">
+                                    <button @click="showMonthlyModal = true"
+                                        class="font-medium text-gray-500 hover:underline hover:text-gray-700">
                                         View all
                                     </button>
 
@@ -131,6 +136,9 @@
                                             class="link mr-auto">
                                             {{ $doc->file_name }}
                                         </a>
+                                        <span class="text-sm text-gray-500">
+                                            .{{ $doc->getFileExtension() }}
+                                        </span>
                                         <form id="delete-form-{{ $doc->id }}"
                                             action="{{ route('employees.documents.destroy', ['employee' => $employee->id, 'document' => $doc->id]) }}"
                                             method="POST">
