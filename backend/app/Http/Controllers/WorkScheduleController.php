@@ -13,6 +13,7 @@ use App\Models\WorkSchedule;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Log;
 
@@ -208,4 +209,89 @@ class WorkScheduleController extends Controller
             'message' => 'The schedule has been successfully published!',
         ]);
     }
+    public function saveMultipleSchedules(Request $request)
+{
+    $request->validate([
+        'schedules' => 'required|array',
+        'schedules.*.employee_id' => 'required|exists:employees,id',
+        'schedules.*.date' => 'required|date',
+        'schedules.*.start_time' => 'nullable|date_format:H:i',
+        'schedules.*.end_time' => 'nullable|date_format:H:i',
+    ]);
+
+    $schedulesData = $request->input('schedules');
+    
+
+    if (empty($schedulesData)) {
+        return response()->json(['success' => true]);
+    }
+
+    $firstDate = Carbon::parse($schedulesData[0]['date'])->startOfWeek(Carbon::MONDAY);
+    $lastDate = Carbon::parse($schedulesData[0]['date'])->endOfWeek(Carbon::SUNDAY);
+    $employeeIds = collect($schedulesData)->pluck('employee_id')->unique();
+    
+    DB::beginTransaction();
+    try {
+        WorkSchedule::whereIn('employee_id', $employeeIds)
+            ->whereBetween('date', [$firstDate, $lastDate])
+            ->delete();
+
+        $newSchedules = [];
+        foreach ($schedulesData as $scheduleData) {
+            $startTime = $scheduleData['start_time'];
+            $endTime = $scheduleData['end_time'];
+
+
+            if ($startTime && $endTime) {
+                try {
+                    $start = Carbon::parse($startTime);
+                    $end = Carbon::parse($endTime);
+                    if ($end->lessThan($start)) {
+                        $end->addDay();
+                    }
+                    $totalHours = number_format($start->diffInMinutes($end) / 60, 2, '.', '');
+
+                    $newSchedules[] = [
+                        'employee_id' => $scheduleData['employee_id'],
+                        'date' => $scheduleData['date'],
+                        'start_time' => $startTime,
+                        'end_time' => $endTime,
+                        'total_hours' => $totalHours,
+                        'is_published' => false,
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ];
+                } catch (\Exception $e) {
+                    continue;
+                }
+            } else {
+
+                $newSchedules[] = [
+                    'employee_id' => $scheduleData['employee_id'],
+                    'date' => $scheduleData['date'],
+                    'start_time' => null,
+                    'end_time' => null,
+                    'total_hours' => null,
+                    'is_published' => false,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ];
+            }
+        }
+
+        if (!empty($newSchedules)) {
+            WorkSchedule::insert($newSchedules);
+        }
+
+        DB::commit();
+        return response()->json(['success' => true]);
+
+    } catch (\Exception $e) {
+        DB::rollBack();
+        return response()->json([
+            'success' => false,
+            'error' => 'An error occurred while saving schedules: ' . $e->getMessage()
+        ], 500);
+    }
+}
 }

@@ -39,7 +39,8 @@
                     {{-- --}}
                     @if (Auth::user()->role == 'admin')
                     <div class="ml-auto flex items-center gap-5">
-                    
+                                            <button id="copyScheduleBtn" class="button button-edit">Copy week</button>
+                    <button id="pasteScheduleBtn" class="button button-edit">Paste week</button>
                             <span id="draftLabel" class="font-bold @if (!$hasUnpublishedSchedules) hidden @endif">
                                 Draft
                             </span>
@@ -89,7 +90,7 @@
                     {{-- Рядки з даними про співробітників --}}
                     @foreach ($calendarData as $employeeData)
 
-                        <div class="calendar-row grid grid-cols-[minmax(100px,_220px)_repeat(7,_minmax(80px,_1fr))_minmax(60px,_0.5fr)] divide-x divide-gray-300 border-gray-300">
+                        <div class="calendar-row grid grid-cols-[minmax(100px,_220px)_repeat(7,_minmax(80px,_1fr))_minmax(60px,_0.5fr)] divide-x divide-gray-300 border-gray-300" data-employee-id="{{ $employeeData['id'] }}">
                             <div class="p-3 flex items-center font-medium text-gray-900 overflow-hidden truncate"
                                 style="white-space: wrap;">
                                 {{ $employeeData['full_name'] }}
@@ -198,13 +199,75 @@
 
 <script>
     document.addEventListener('DOMContentLoaded', function() {
-        const prevBtn = document.getElementById('prevWeekBtn');
-        const nextBtn = document.getElementById('nextWeekBtn');
-        const todayBtn = document.getElementById('todayBtn');
-        const calendarTitle = document.getElementById('calendarTitle');
+        const copyScheduleBtn = document.getElementById('copyScheduleBtn');
+        const pasteScheduleBtn = document.getElementById('pasteScheduleBtn');
+        const calendarRows = document.querySelectorAll('.calendar-row:not(:first-child)');
+        const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
         const currentDate = new Date('{{ $currentDate }}');
         const publishBtn = document.getElementById('publishBtn');
         const draftLabel = document.getElementById('draftLabel');
+
+
+        function updateHoursDisplay(startInput, endInput) {
+            if (!startInput || !endInput) return;
+
+            const cell = startInput.closest('.flex-col');
+            let totalHoursElement = cell.querySelector('.total-hours-display');
+            
+            if (!totalHoursElement) {
+                totalHoursElement = document.createElement('div');
+                totalHoursElement.classList.add('total-hours-display');
+                cell.appendChild(totalHoursElement);
+            }
+
+            const startTimeValue = startInput.value;
+            const endTimeValue = endInput.value;
+            
+            if (startTimeValue && endTimeValue) {
+                const startTime = new Date(`2000-01-01T${startTimeValue}`);
+                const endTime = new Date(`2000-01-01T${endTimeValue}`);
+                let diffInHours = (endTime - startTime) / (1000 * 60 * 60);
+                if (diffInHours < 0) {
+                    diffInHours += 24;
+                }
+                totalHoursElement.textContent = `${diffInHours.toFixed(1)}h`;
+            } else {
+                totalHoursElement.textContent = '';
+            }
+        }
+
+        function updateWeeklyTotal(employeeRow) {
+            if (!employeeRow) return;
+            
+            let totalHours = 0;
+            employeeRow.querySelectorAll('.total-hours-display').forEach(display => {
+                const hoursText = display.textContent;
+                if (hoursText) {
+                    totalHours += parseFloat(hoursText.replace('h', ''));
+                }
+            });
+            const totalCell = employeeRow.querySelector('.total-weekly-hours');
+            if (totalCell) {
+                totalCell.textContent = `${totalHours.toFixed(1)}h`;
+            }
+        }
+
+        function updateTotalHoursAll() {
+            calendarRows.forEach(row => {
+                updateWeeklyTotal(row);
+            });
+            let totalWeeklyHoursAllEmployees = 0;
+            document.querySelectorAll('.total-weekly-hours').forEach(cell => {
+                const hoursText = cell.textContent;
+                if (hoursText) {
+                    totalWeeklyHoursAllEmployees += parseFloat(hoursText.replace('h', ''));
+                }
+            });
+            const totalHoursAllElement = document.getElementById('totalWeeklyHoursAll');
+            if(totalHoursAllElement) {
+                totalHoursAllElement.innerHTML = `<strong>${totalWeeklyHoursAllEmployees.toFixed(1)}h</strong>`;
+            }
+        }
 
         function updatePublishButton(hasUnpublished) {
             if (hasUnpublished) {
@@ -213,7 +276,7 @@
                 publishBtn.disabled = false;
                 publishBtn.textContent = 'Publish';
                 if (draftLabel) {
-                draftLabel.style.display = 'block';
+                    draftLabel.style.display = 'block';
                 }
             } else {
                 publishBtn.classList.remove('button-publish');
@@ -221,38 +284,160 @@
                 publishBtn.disabled = true;
                 publishBtn.textContent = 'Published';
                 if (draftLabel) {
-                draftLabel.style.display = 'none';
+                    draftLabel.style.display = 'none';
+                }
             }
+        }
+        
+// Логіка копіювання та вставлення
+        copyScheduleBtn.addEventListener('click', () => {
+            const schedulesToCopy = [];
+            let hasSchedule = false;
+
+            calendarRows.forEach(row => {
+
+                const isVacationRow = row.querySelector('.vacation-confirmed') || row.querySelector('.bg-red-500');
+                if (isVacationRow) {
+                    return;
+                }
+
+                const employeeId = row.dataset.employeeId;
+                if (!employeeId) return;
+
+                const employeeSchedules = [];
+                let rowHasSchedule = false;
+
+                row.querySelectorAll('.flex-col').forEach(cell => {
+                    const date = cell.querySelector('.work-time-input')?.dataset.date;
+                    const startInput = cell.querySelector('[data-time-type="start"]');
+                    const endInput = cell.querySelector('[data-time-type="end"]');
+
+                    const startTime = startInput?.value;
+                    const endTime = endInput?.value;
+
+                    if (date) {
+                        if (startTime || endTime) {
+                            rowHasSchedule = true;
+                        }
+                        employeeSchedules.push({
+                            date: date,
+                            start_time: startTime || null,
+                            end_time: endTime || null
+                        });
+                    }
+                });
+                
+                if (rowHasSchedule) {
+                    schedulesToCopy.push({
+                        employee_id: employeeId,
+                        schedules: employeeSchedules
+                    });
+                    hasSchedule = true;
+                }
+            });
+
+            if (hasSchedule) {
+                sessionStorage.setItem('copiedSchedules', JSON.stringify(schedulesToCopy));
+                alert('Графік скопійовано! ✅');
+            } else {
+                alert('There is no schedule to copy this week.');
             }
+        });
+
+        // Логіка вставки тижневого графіка
+        pasteScheduleBtn.addEventListener('click', async () => {
+    const copiedSchedulesStr = sessionStorage.getItem('copiedSchedules');
+    if (!copiedSchedulesStr) {
+        alert('Немає скопійованого графіка для вставки.');
+        return;
+    }
+
+    if (!confirm('Are you sure you want to insert a chart? This will overwrite the current data for this week.')) {
+        return;
+    }
+
+    const copiedSchedules = JSON.parse(copiedSchedulesStr);
+    const schedulesToSave = [];
+
+    const currentWeekDates = [];
+    const firstDay = new Date(currentDate);
+    for (let i = 0; i < 7; i++) {
+        const d = new Date(firstDay);
+        d.setDate(firstDay.getDate() + i);
+        currentWeekDates.push(d.toISOString().split('T')[0]);
+    }
+    
+
+    const employeeRowMap = new Map();
+    document.querySelectorAll('.calendar-row[data-employee-id]').forEach(row => {
+        employeeRowMap.set(row.dataset.employeeId, row);
+    });
+
+    for (const employeeSchedule of copiedSchedules) {
+        const employeeId = employeeSchedule.employee_id;
+        const employeeRow = employeeRowMap.get(employeeId);
+        if (!employeeRow || employeeRow.querySelector('.vacation-confirmed')) {
+            continue;
         }
 
-        if (publishBtn) {
-            publishBtn.addEventListener('click', function() {
-                const currentDateStr = '{{ $currentDate }}';
-                
-                fetch('/admin/calendar/publish', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
-                    },
-                    body: JSON.stringify({
-                        date: currentDateStr
-                    })
-                })
-                .then(response => {
-                    if (!response.ok) {
-                        return response.text().then(text => { throw new Error(text) });
-                    }
-                    return response.json();
-                })
-                .then(data => {
-                    alert('The schedule has been successfully published!');
-                    updatePublishButton(false);
-                })
-                .catch(error => console.error('Error with publishing schedules:', error));
-            });
+        for (let i = 0; i < employeeSchedule.schedules.length; i++) {
+            const sourceSchedule = employeeSchedule.schedules[i];
+            const targetDate = currentWeekDates[i];
+            
+            if (!sourceSchedule.start_time && !sourceSchedule.end_time) {
+
+                continue;
+            }
+
+            const data = {
+                employee_id: employeeId,
+                date: targetDate,
+                start_time: sourceSchedule.start_time,
+                end_time: sourceSchedule.end_time,
+            };
+            schedulesToSave.push(data);
+            const targetCell = employeeRow.querySelector(`[data-date="${targetDate}"]`);
+            if (targetCell) {
+                const startInput = targetCell.querySelector('[data-time-type="start"]');
+                const endInput = targetCell.querySelector('[data-time-type="end"]');
+                if (startInput) startInput.value = data.start_time;
+                if (endInput) endInput.value = data.end_time;
+                updateHoursDisplay(startInput, endInput);
+            }
         }
+    }
+
+    if (schedulesToSave.length > 0) {
+        fetch('/admin/calendar/save-multiple-schedules', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': csrfToken
+            },
+            body: JSON.stringify({ schedules: schedulesToSave })
+        })
+        .then(response => {
+            if (!response.ok) {
+                return response.text().then(text => { throw new Error(text) });
+            }
+            return response.json();
+        })
+        .then(data => {
+            if (data.success) {
+                alert('The schedule has been successfully inserted and saved!');
+                updatePublishButton(true);
+                updateTotalHoursAll();
+                window.location.reload(); 
+            } else {
+                alert('Error saving schedule.');
+            }
+        })
+        .catch(error => {
+            alert('Error saving schedule.');
+        });
+    }
+});
+
         
         const updateTitle = (date) => {
             const startOfWeek = new Date(date);
@@ -271,128 +456,111 @@
         };
         updateTitle(currentDate);
 
-        todayBtn.addEventListener('click', () => {
+        document.getElementById('todayBtn').addEventListener('click', () => {
             window.location.href = window.location.pathname;
         });
 
-        prevBtn.addEventListener('click', () => {
+        document.getElementById('prevWeekBtn').addEventListener('click', () => {
             const newDate = new Date(currentDate);
             newDate.setDate(newDate.getDate() - 7);
             window.location.href = `?date=${newDate.toISOString().split('T')[0]}`;
         });
 
-        nextBtn.addEventListener('click', () => {
+        document.getElementById('nextWeekBtn').addEventListener('click', () => {
             const newDate = new Date(currentDate);
             newDate.setDate(newDate.getDate() + 7);
             window.location.href = `?date=${newDate.toISOString().split('T')[0]}`;
         });
 
-        // Оновлення загальних годин за тиждень
-        function updateWeeklyTotal(employeeRow) {
-            let totalHours = 0;
-            employeeRow.querySelectorAll('.total-hours-display').forEach(display => {
-                const hoursText = display.textContent;
-                if (hoursText) {
-                    totalHours += parseFloat(hoursText.replace('h', ''));
-                }
+        if (publishBtn) {
+            publishBtn.addEventListener('click', function() {
+                const currentDateStr = '{{ $currentDate }}';
+                fetch('/admin/calendar/publish', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': csrfToken
+                    },
+                    body: JSON.stringify({ date: currentDateStr })
+                })
+                .then(response => {
+                    if (!response.ok) {
+                        return response.text().then(text => { throw new Error(text) });
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    alert('The schedule has been successfully published!');
+                    updatePublishButton(false);
+                })
+                .catch(error => console.error('Error with publishing schedules:', error));
             });
-            const totalCell = employeeRow.querySelector('.total-weekly-hours');
-            if (totalCell) {
-                totalCell.textContent = `${totalHours.toFixed(1)}h`;
-            }
         }
 
-        const workTimeInputs = document.querySelectorAll('.work-time-input');
-
-        workTimeInputs.forEach(input => {
+        document.querySelectorAll('.work-time-input').forEach(input => {
             input.addEventListener('blur', function() {
                 const employeeId = this.dataset.employeeId;
                 const date = this.dataset.date;
                 const timeType = this.dataset.timeType;
-                const value = this.value;
 
-                const otherInput = document.querySelector(
-                    `[data-employee-id="${employeeId}"][data-date="${date}"][data-time-type="${timeType === 'start' ? 'end' : 'start'}"]`
-                );
-                const otherValue = otherInput.value;
+                const data = {
+                    employee_id: employeeId,
+                    date: date,
+                    start_time: document.querySelector(`[data-employee-id="${employeeId}"][data-date="${date}"][data-time-type="start"]`).value,
+                    end_time: document.querySelector(`[data-employee-id="${employeeId}"][data-date="${date}"][data-time-type="end"]`).value,
+                };
 
-                if (value && otherValue) {
-                    const data = {
-                        employee_id: employeeId,
-                        date: date,
-                        start_time: document.querySelector(`[data-employee-id="${employeeId}"][data-date="${date}"][data-time-type="start"]`).value,
-                        end_time: document.querySelector(`[data-employee-id="${employeeId}"][data-date="${date}"][data-time-type="end"]`).value,
-                    };
+                fetch('/admin/calendar/save-schedule', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': csrfToken
+                    },
+                    body: JSON.stringify(data)
+                })
+                .then(response => {
+                    if (!response.ok) {
+                        return response.text().then(text => { throw new Error(text) });
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    const cell = input.closest('.flex-col');
+                    const employeeRow = input.closest('.calendar-row');
 
-                    fetch('/admin/calendar/save-schedule', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
-                        },
-                        body: JSON.stringify(data)
-                    })
-                    .then(response => {
-                        if (!response.ok) {
-                            return response.text().then(text => {
-                                throw new Error(text)
-                            });
-                        }
-                        return response.json();
-                    })
-                    .then(data => {
-                        const cell = input.closest('.flex-col');
-                        let totalHoursElement = cell.querySelector('.total-hours-display');
-                        const employeeRow = input.closest('.calendar-row');
-
-                        if (!totalHoursElement) {
-                            totalHoursElement = document.createElement('div');
-                            totalHoursElement.classList.add('total-hours-display');
-                            cell.appendChild(totalHoursElement);
-                        }
-
-                        if (data.schedule) {
-                            const startTime = new Date(`2000-01-01T${data.schedule.start_time}`);
-                            const endTime = new Date(`2000-01-01T${data.schedule.end_time}`);
-
-                            let diffInHours = (endTime - startTime) / (1000 * 60 * 60);
-                            if (diffInHours < 0) {
-                                diffInHours += 24;
-                            }
-                            
-                            totalHoursElement.textContent = `${diffInHours.toFixed(1)}h`;
-                            updateWeeklyTotal(employeeRow); 
-
-                            if (publishBtn) {
-                                updatePublishButton(true);
-                            }
-                        } else {
-                            totalHoursElement.textContent = '';
-                            updateWeeklyTotal(employeeRow); 
-                        }
-                    })
-                    .catch(error => console.error('Error with saving data:', error));
-                }
+                    if (data.schedule) {
+                        updateHoursDisplay(cell.querySelector('[data-time-type="start"]'), cell.querySelector('[data-time-type="end"]'));
+                        updateWeeklyTotal(employeeRow);
+                        updatePublishButton(true);
+                        updateTotalHoursAll();
+                    } else {
+                        const totalHoursElement = cell.querySelector('.total-hours-display');
+                        if (totalHoursElement) totalHoursElement.textContent = '';
+                        updateWeeklyTotal(employeeRow);
+                        updateTotalHoursAll();
+                    }
+                })
+                .catch(error => console.error('Error with saving data:', error));
             });
         });
     });
 </script>
 <script>
 function autoFormatTime(input) {
-    let val = input.value.replace(/\D/g, '');
+     let val = input.value.replace(/\D/g, '');
 
-    if (val === '') {
-        return;
-    }
+     if (val === '') {
+     return;
+     }
 
     if (val.length === 1 || val.length === 2) {
-        if (parseInt(val) >= 0 && parseInt(val) <= 23) {
-            val = val.padStart(2, '0') + ':00';
-        }
-    } else if (val.length >= 3) {
-        val = val.slice(0, 2) + ':' + val.slice(2, 4);
+     if (parseInt(val) >= 0 && parseInt(val) <= 23) {
+    val = val.padStart(2, '0') + ':00';
+     }
+     } else if (val.length >= 3) {
+     val = val.slice(0, 2) + ':' + val.slice(2, 4);
     }
-    
-    input.value = val;
+ 
+ input.value = val;
 }
 </script>
