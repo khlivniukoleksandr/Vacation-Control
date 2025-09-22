@@ -1,10 +1,10 @@
 /* Styles for Mobile devices */
+
+/* Styles for Tablet devices */
 .custom-container {
     max-width: 375px;
-    padding: 0 16px;
-    margin: 0 auto;
+    padding: 10px;
 }
-/* Styles for Tablet devices */
 @media screen and (min-width: 768px) {
     .custom-container {
         max-width: 768px;

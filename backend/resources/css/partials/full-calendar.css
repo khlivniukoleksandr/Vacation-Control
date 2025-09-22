@@ -8,8 +8,20 @@
     outline: none !important;
     box-shadow: none !important;
     background-color: transparent !important;
+    width: 50%;
 }
 
+@media screen and (min-width: 1336px) {
+    .work-time-input {
+        width: 33%;
+    }
+}
+
+@media screen and (max-width: 1024px) {
+    .work-time-input {
+        width: 100%;
+    }
+}
 .work-time-input:focus {
     background-color: rgb(221, 221, 221) !important;
     outline: none !important;

@@ -1,6 +1,7 @@
 .header-wrapper {
     box-shadow: 0 4px 6px 0 rgba(0, 0, 0, 0.15);
     background-color: #fff;
+    align-items: center;
 }
 
 .header-wrapper {
