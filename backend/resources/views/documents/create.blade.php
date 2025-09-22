@@ -13,10 +13,17 @@
             class="mt-1 block rounded-md border-gray-300 shadow-sm
             focus:border-blue-500 focus:ring-blue-500 sm:text-sm mb-2">
 
-        <input type="file" name="document" id="document_file_input" required
-            class="block w-full text-sm text-gray-900 py-2 file:mr-4 file:py-2
-            file:px-4 file:rounded-md file:border-0 file:bg-blue-600 border-none
-            file:text-white hover:file:bg-blue-700 transition duration-200 ease" style="border:none !important;">
+        <div class="flex items-center gap-2 mb-2">
+            <input type="file" name="document" id="document_file_input" required
+                class="block w-full text-sm text-gray-900 py-2 file:mr-4 file:py-2
+                file:px-4 file:rounded-md file:border-0 file:bg-blue-600 border-none
+                file:text-white hover:file:bg-blue-700 transition duration-200 ease" style="border:none !important;">
+
+            <button type="button" id="clear-file-button"
+                    class="text-sm px-4 py-2 rounded-md bg-gray-200 text-gray-700 hover:bg-gray-300 transition duration-200 ease hidden">
+                Clear
+            </button>
+        </div>
 
         <div id="file-size-error" class="text-red-500 text-sm mt-2 hidden">
             Attention! Files exceed the maximum size of 30 Mb and will not be uploaded. Please select another file.
@@ -24,7 +31,9 @@
 
         <input type="hidden" name="category" :value="docType">
 
-        <button type="submit" id="add-document-button" class="ml-auto button button-edit hover:bg-blue-700">Add</button>
+        <div class="flex justify-end items-center gap-2 mt-4">
+            <button type="submit" id="add-document-button" class="button button-edit hover:bg-blue-700">Add</button>
+        </div>
     </form>
 </div>
 
@@ -32,13 +41,18 @@
     document.addEventListener('DOMContentLoaded', function() {
         const fileInput = document.getElementById('document_file_input');
         const submitButton = document.getElementById('add-document-button');
-        const form = document.getElementById('add-document-form');
         const errorDiv = document.getElementById('file-size-error');
-        const maxSize = 30 * 1024 * 1024; 
+        const clearFileBtn = document.getElementById('clear-file-button');
+        const form = document.getElementById('add-document-form');
+        const maxSize = 30 * 1024 * 1024;
 
-        fileInput.addEventListener('change', function() {
-            if (this.files.length > 0) {
-                const fileSize = this.files[0].size;
+        function updateFileState() {
+            if (fileInput.files.length > 0) {
+                clearFileBtn.classList.remove('hidden');
+
+                const file = fileInput.files[0];
+                const fileSize = file.size;
+
                 if (fileSize > maxSize) {
                     errorDiv.classList.remove('hidden');
                     submitButton.disabled = true;
@@ -49,9 +63,30 @@
                     submitButton.classList.remove('bg-gray-400', 'cursor-not-allowed');
                 }
             } else {
+                clearFileBtn.classList.add('hidden');
                 errorDiv.classList.add('hidden');
                 submitButton.disabled = false;
                 submitButton.classList.remove('bg-gray-400', 'cursor-not-allowed');
+            }
+        }
+
+
+        fileInput.addEventListener('change', updateFileState);
+
+
+        clearFileBtn.addEventListener('click', function() {
+            fileInput.value = null;
+            updateFileState();
+        });
+
+
+        form.addEventListener('submit', function(e) {
+            if (fileInput.files.length > 0) {
+                const fileSize = fileInput.files[0].size;
+                if (fileSize > maxSize) {
+                    e.preventDefault();
+                    errorDiv.classList.remove('hidden');
+                }
             }
         });
     });
