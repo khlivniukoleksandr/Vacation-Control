@@ -11,7 +11,11 @@
     gap: 1.5rem;
     z-index: 1000;
 }
-
+@media screen and (max-width: 1024px) {
+    .sidebar {
+        width: 60px;
+    }
+}
 .sidebar-item {
     position: relative;
     display: flex;

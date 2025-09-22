@@ -37,35 +37,38 @@
                     {{-- Відображення на якому тижні зараз користувач --}}
                     <h2 id="calendarTitle" class="text-2xl font-semibold text-gray-800 ml-4"></h2>
                     {{-- --}}
+                    @if (Auth::user()->role == 'admin')
                     <div class="ml-auto flex items-center gap-5">
                     
-                    <span id="draftLabel" class="font-bold @if (!$hasUnpublishedSchedules) hidden @endif">
-                        Draft
-                    </span>
+                            <span id="draftLabel" class="font-bold @if (!$hasUnpublishedSchedules) hidden @endif">
+                                Draft
+                            </span>
 
-                    <button id="publishBtn" class="button
-                        @if ($hasUnpublishedSchedules)
-                        button button-publish
-                        @else
-                        bg-gray-400 text-gray-200 cursor-not-allowed
-                        @endif"
-                        @if (!$hasUnpublishedSchedules)
-                        disabled
-                        @endif>
-                        @if ($hasUnpublishedSchedules)
-                         Publish
-                        @else
-                        Published
-                        @endif
-                    </button>
+                            <button id="publishBtn" class="button
+                                @if ($hasUnpublishedSchedules)
+                                button button-publish
+                                @else
+                                bg-gray-400 text-gray-200 cursor-not-allowed
+                             @endif"
+                             @if (!$hasUnpublishedSchedules)
+                               disabled
+                              @endif>
+                               @if ($hasUnpublishedSchedules)
+                                Publish
+                               @else
+                               Published
+                               @endif
+                         </button>
                     </div>
+                    @endif
                 </div>
                 {{-- --}}
 
                 <div class="calendar-grid relative bg-white border-gray-300 rounded-lg shadow-xl overflow-x-auto">
                     {{-- Заголовки календаря --}}
                     <div
-                        class="calendar-row grid grid-cols-[150px_repeat(7,_minmax(150px,_1fr))_minmax(60px,_0.5fr)] divide-x divide-gray-300 bg-gray-100 font-semibold text-center text-gray-700">
+  class="calendar-row grid grid-cols-[minmax(100px,_220px)_repeat(7,_minmax(80px,_1fr))_minmax(60px,_0.5fr)] divide-x divide-gray-300 bg-gray-100 font-semibold text-center text-gray-700">
+
                         <div class="p-4 flex items-center justify-center square font-semibold">Name</div>
                         @foreach ($dates as $date)
                             {{-- Стилі для вихідних днів(хедер таблиці) --}}
@@ -86,7 +89,7 @@
                     {{-- Рядки з даними про співробітників --}}
                     @foreach ($calendarData as $employeeData)
 
-                        <div class="calendar-row grid grid-cols-[150px_repeat(7,_minmax(150px,_1fr))_minmax(60px,_0.5fr)] divide-x divide-gray-300 border-gray-300">
+                        <div class="calendar-row grid grid-cols-[minmax(100px,_220px)_repeat(7,_minmax(80px,_1fr))_minmax(60px,_0.5fr)] divide-x divide-gray-300 border-gray-300">
                             <div class="p-3 flex items-center font-medium text-gray-900 overflow-hidden truncate"
                                 style="white-space: wrap;">
                                 {{ $employeeData['full_name'] }}
@@ -123,8 +126,9 @@
                                         @if ($vacationStatus === 'requested')
                                             <div class="">Request</div>
                                         @endif
-                                        <div class="flex items-center justify-center">
-                                            <input type="text" class="work-time-input w-1/3 rounded text-center"
+                                        @if (Auth::user()->role == 'admin')
+                                        <div class="flex flex-col items-center justify-center lg:flex-row">
+                                            <input type="text" class="work-time-input rounded text-center"
                                                 data-employee-id="{{ $employeeData['id'] }}" data-date="{{ $dayData['date'] }}"
                                                 data-time-type="start"
                                                 value="{{ optional(collect($dayData['schedules'])->first())['start_time'] ?? '' }}"
@@ -132,7 +136,7 @@
                                                 oninput="autoFormatTime(this)"
                                                 placeholder="__">
                                             <span>-</span>
-                                            <input type="text" class="work-time-input w-1/3 rounded text-center"
+                                            <input type="text" class="work-time-input rounded text-center"
                                                 data-employee-id="{{ $employeeData['id'] }}" data-date="{{ $dayData['date'] }}"
                                                 data-time-type="end"
                                                 value="{{ optional(collect($dayData['schedules'])->first())['end_time'] ?? '' }}"
@@ -140,6 +144,14 @@
                                                 oninput="autoFormatTime(this)"
                                                 placeholder="__">
                                         </div>
+                                        @else
+                                        @php
+                                            $schedule = optional(collect($dayData['schedules'])->first());
+                                        @endphp
+
+                                        <span>{{ $schedule['start_time'] ?? '' }} - {{ $schedule['end_time'] ?? '' }}</span>
+
+                                        @endif
                                         {{-- Кількість годин --}}
                                         @if (isset($dayData['total_hours']))
                                             <div class="total-hours-display">

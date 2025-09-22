@@ -7,7 +7,6 @@
     flex: 1;
     padding: 50px 50px 0 70px;
 }
-
 .employee-detail-list {
     display: flex;
     flex-direction: column;
@@ -104,4 +103,24 @@
 .contacts-list-item {
     display: flex;
     gap: 15px;
+}
+
+@media screen and (max-width: 1040px) {
+    .main-content-page {
+        padding: 20px;
+        margin: 0 auto;
+    }
+    .main-content-detail-info {
+        flex-direction: column;
+        gap: 40px;
+    }
+    .documents {
+        flex-direction: column;
+    }
+    .employee-detail-list-item-title {
+        margin: 0;
+    }
+    .employee-detail-list-item {
+        flex-wrap: wrap;
+    }
 }

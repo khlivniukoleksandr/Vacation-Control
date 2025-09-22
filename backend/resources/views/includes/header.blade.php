@@ -20,11 +20,11 @@
                 @if (Auth::user()->role == "admin")
                 Hello {{ Auth::user()->name }}!
                 @else 
-                Hello {{$employee->full_name}}
+                Hello {{Auth::user()->employee->getFullNameAttribute()}}
                 @endif
             </p>
 
-            <form method="POST" action="{{ route('logout') }}">
+            <form method="POST" action="{{ route('logout') }}" class="m-0">
                 @csrf
 
             <button type="submit" class="button-logout flex gap-4 items-center">
