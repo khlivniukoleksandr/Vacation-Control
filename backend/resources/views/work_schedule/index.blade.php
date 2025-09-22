@@ -127,7 +127,7 @@
                                             <div class="">Request</div>
                                         @endif
                                         @if (Auth::user()->role == 'admin')
-                                        <div class="flex flex-col items-center justify-center lg:flex-row">
+                                        <div class="flex items-center justify-center">
                                             <input type="text" class="work-time-input rounded text-center"
                                                 data-employee-id="{{ $employeeData['id'] }}" data-date="{{ $dayData['date'] }}"
                                                 data-time-type="start"
@@ -192,6 +192,8 @@
         
     </div>
 @endsection
+
+
 
 
 <script>
