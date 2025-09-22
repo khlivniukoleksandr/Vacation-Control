@@ -127,13 +127,13 @@
                                             <div class="">Request</div>
                                         @endif
                                         @if (Auth::user()->role == 'admin')
-                                        <div class="flex items-center justify-center">
+                                        <div class="flex items-center justify-center schedule-input-wrapper">
                                             <input type="text" class="work-time-input rounded text-center"
                                                 data-employee-id="{{ $employeeData['id'] }}" data-date="{{ $dayData['date'] }}"
                                                 data-time-type="start"
                                                 value="{{ optional(collect($dayData['schedules'])->first())['start_time'] ?? '' }}"
                                                 inputmode="numeric"
-                                                oninput="autoFormatTime(this)"
+                                                onblur="autoFormatTime(this)"
                                                 placeholder="__">
                                             <span>-</span>
                                             <input type="text" class="work-time-input rounded text-center"
@@ -141,7 +141,7 @@
                                                 data-time-type="end"
                                                 value="{{ optional(collect($dayData['schedules'])->first())['end_time'] ?? '' }}"
                                                 inputmode="numeric"
-                                                oninput="autoFormatTime(this)"
+                                                onblur="autoFormatTime(this)"
                                                 placeholder="__">
                                         </div>
                                         @else
@@ -305,7 +305,7 @@
         const workTimeInputs = document.querySelectorAll('.work-time-input');
 
         workTimeInputs.forEach(input => {
-            input.addEventListener('change', function() {
+            input.addEventListener('blur', function() {
                 const employeeId = this.dataset.employeeId;
                 const date = this.dataset.date;
                 const timeType = this.dataset.timeType;
@@ -378,11 +378,21 @@
     });
 </script>
 <script>
-    function autoFormatTime(input) {
-        let val = input.value.replace(/\D/g, '');
-        if (val.length >= 3) {
-            val = val.slice(0, 2) + ':' + val.slice(2, 4);
-        }
-        input.value = val;
+function autoFormatTime(input) {
+    let val = input.value.replace(/\D/g, '');
+
+    if (val === '') {
+        return;
     }
+
+    if (val.length === 1 || val.length === 2) {
+        if (parseInt(val) >= 0 && parseInt(val) <= 23) {
+            val = val.padStart(2, '0') + ':00';
+        }
+    } else if (val.length >= 3) {
+        val = val.slice(0, 2) + ':' + val.slice(2, 4);
+    }
+    
+    input.value = val;
+}
 </script>
