@@ -23,9 +23,9 @@
                             <tbody class="bg-white divide-y divide-gray-200">
                                 @forelse($requestedLeaves as $leave)
                                     <tr class="table-item">
-                                        <td class="px-4 py-4 whitespace-nowrap font-medium text-xs md:px-6 md:text-sm lg:text-base">
+                                        <td class="px-4 py-4 whitespace-nowrap font-medium text-xs md:px-6 text-xs md:text-sm lg:text-base">
                                             <a href="{{ route('employees.show', $leave->employee->id) }}"
-                                                class="hover:text-blue-800 hover:underline">
+                                                class="hover:text-blue-800 hover:underline text-xs md:text-sm lg:text-base">
                                                 {{ $leave->employee->first_name }} {{ $leave->employee->last_name }}
                                             </a>
                                         </td>
@@ -53,7 +53,7 @@
                     </div>
                 </div>
 
-                <div class="w-full rounded-lg p-6">
+                <div class="w-full lg:w-1/2 rounded-lg p-6">
                     <h2 class="text-2xl font-bold mb-4">Upcoming birthdays</h2>
 
                     <div class="overflow-x-auto birthdays-table">
@@ -67,7 +67,7 @@
                             <tbody class="bg-white divide-y">
                                 @forelse($upcomingBirthdays as $birthday)
                                     <tr class="table-item-birthdays">
-                                        <td class="px-4 py-4 whitespace-nowrap font-medium text-xs md:px-6 md:text-sm lg:text-base">
+                                        <td class="px-4 py-4 whitespace-nowrap font-medium md:px-6 text-xs md:text-sm lg:text-base">
                                             {{ $birthday->employee->first_name }} {{ $birthday->employee->last_name }}
                                         </td>
                                         <td class="px-4 py-4 whitespace-nowrap text-left text-xs md:px-6 md:text-sm lg:text-base">
