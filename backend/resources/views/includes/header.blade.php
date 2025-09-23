@@ -1,4 +1,4 @@
-<header>
+<header class="sticky top-0 z-50">
     <div class="header-wrapper flex items-center">
         @if (Auth::user()->role == 'admin')
             <a href="{{ route('home') }}" class="py-[15px]">
@@ -51,7 +51,7 @@
 
         <div id="mobile-menu" class="hidden absolute top-full left-0 w-full bg-white shadow-lg lg:hidden z-50">
             <nav class="flex flex-col p-4">
-                <ul class="space-y-4">
+                <ul class="space-y-4 text-center">
                     @if (Auth::user()->role == 'admin')
                         <li>
                             <a href="{{ route('home') }}" class="block p-2 rounded-md hover:bg-gray-100">
@@ -66,11 +66,11 @@
                             class="block p-2 rounded-md hover:bg-gray-100">Settings</a></li>
                 </ul>
             </nav>
-            <div class="p-4 border-t border-gray-200">
+            <div class="p-4 border-t border-gray-200 text-center">
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
                     <button type="submit"
-                        class="w-full text-left p-2 rounded-md bg-red-500 text-white hover:bg-red-600">
+                        class="w-1/4 text-left p-2 rounded-md bg-red-500 text-white hover:bg-red-600 text-center">
                         {{ __('Log Out') }}
                     </button>
                 </form>

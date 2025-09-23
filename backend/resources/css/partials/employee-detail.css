@@ -45,6 +45,11 @@
     max-height: 200px;
     border-radius: 10px;
 }
+@media screen and (max-width: 1388px) {
+    .documents-list {
+        width: 100%;
+    }
+}
 
 .documents-list-item {
     display: flex;

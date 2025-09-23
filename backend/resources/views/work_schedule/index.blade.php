@@ -8,7 +8,7 @@
         <div class="main-content flex-1">
             <div id="calendar-container" class="">
                 {{-- Хедер календаря --}}
-                <div class="calendar-header flex flex-col sm:flex-row items-center justify-between gap-4 mb-4 sm:mb-8">
+                <div class="calendar-header flex flex-col sm:flex-row items-end justify-between gap-4 mb-4 sm:mb-8">
                     <div class="flex items-center gap-2 sm:gap-4">
                         <button id="prevWeekBtn"
                             class="p-2 text-gray-700 hover:bg-gray-200 rounded-full transition-colors duration-200">
@@ -31,11 +31,11 @@
                             </svg>
                         </button>
                         {{-- Відображення на якому тижні зараз користувач --}}
-                        <h2 id="calendarTitle" class="text-xl sm:text-2xl font-semibold text-gray-800 ml-0 sm:ml-4 text-center sm:text-left"></h2>
+                        <h2 id="calendarTitle" class="font-semibold text-gray-800 ml-0 sm:ml-4 text-center sm:text-left lg:text-2xl"></h2>
                     </div>
                     {{-- --}}
                     @if (Auth::user()->role == 'admin')
-                        <div class="flex items-center gap-2 sm:gap-5 mt-4 sm:mt-0 justify-center sm:justify-end">
+                        <div class="flex items-center gap-2 sm:gap-5 mt-4 sm:mt-0 justify-end">
                             <button id="copyScheduleBtn" class="button button-edit px-3 py-1 text-sm sm:px-4 sm:py-2 sm:text-base">Copy</button>
                             <button id="pasteScheduleBtn" class="button button-edit px-3 py-1 text-sm sm:px-4 sm:py-2 sm:text-base">Paste</button>
                             <span id="draftLabel" class="font-bold text-sm sm:text-base @if (!$hasUnpublishedSchedules) hidden @endif">
