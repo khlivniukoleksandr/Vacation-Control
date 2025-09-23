@@ -28,19 +28,6 @@ th {
     overflow: hidden;
 }
 
-.button {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    border: 1px solid #d7d7d7;
-    border-radius: 8px;
-    padding: 15px 15px;
-    width: 100px;
-    height: 48px;
-    transition: 0.3s ease;
-    color: #fff;
-}
-
 .btn-delete {
     display: flex;
     justify-content: center;
