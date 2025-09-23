@@ -111,7 +111,7 @@
                                     <li class="documents-list-item">No general documents.</li>
                                 @endforelse
                             </ul>
-                            <a href="#" class="ml-auto button button-edit"
+                            <a href="#" class="ml-0 lg:ml-auto button button-edit"
                                 @click.prevent="docType = 'general'; showAddModal = true">
                                 + Add
                             </a>
@@ -158,7 +158,7 @@
                                 @endforelse
                             </ul>
 
-                            <a href="#" class="ml-auto button button-edit"
+                            <a href="#" class=" button button-edit ml-0 lg:ml-auto"
                                 @click.prevent="docType = 'monthly'; showAddModal = true">
                                 + Add
                             </a>
