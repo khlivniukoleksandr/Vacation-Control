@@ -15,7 +15,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\Log;
 
 class WorkScheduleController extends Controller
 {
@@ -116,67 +115,67 @@ class WorkScheduleController extends Controller
         ]);
     }
 
-    public function storeOrUpdate(Request $request)
-    {
-        $request->validate([
-            'employee_id' => 'required|exists:employees,id',
-            'date' => 'required|date',
-            'start_time' => 'nullable|date_format:H:i',
-            'end_time' => 'nullable|date_format:H:i',
-        ]);
+    public function storeOrUpdate(WorkScheduleRequest $request)
+{
+    
+    $employeeId = $request->input('employee_id');
+    $date = $request->input('date');
+    $startTime = $request->input('start_time');
+    $endTime = $request->input('end_time');
 
-        $employeeId = $request->input('employee_id');
-        $date = $request->input('date');
+    if (empty($startTime) || empty($endTime)) {
 
-
-        $schedule = WorkSchedule::updateOrCreate(
-            [
-                'employee_id' => $employeeId,
-                'date' => $date,
-            ],
-            [
-                'start_time' => $request->input('start_time'),
-                'end_time' => $request->input('end_time'),
-            ]
-        );
-        
-
-        $wasPublished = WorkSchedule::where('employee_id', $employeeId)
+        WorkSchedule::where('employee_id', $employeeId)
             ->where('date', $date)
-            ->where('is_published', true)
-            ->exists();
+            ->delete();
 
-        if ($schedule->start_time && $schedule->end_time) {
-            try {
-                $start = Carbon::parse($schedule->start_time);
-                $end = Carbon::parse($schedule->end_time);
-                if ($end->lessThan($start)) {
-                    $end->addDay();
-                }
-                $hours = $start->diffInMinutes($end) / 60;
-                $schedule->total_hours = number_format($hours, 2, '.', '');
-            } catch (\Exception $e) {
-                return response()->json(['message' => 'Incorrect time format.'], 422);
-            }
-        } else {
-            $schedule->total_hours = null;
-        }
-
-        $schedule->save();
-        
-        if ($wasPublished) {
-            $employee = $schedule->employee;
-            if ($employee && $employee->user && $employee->user->email) {
-                Mail::to($employee->user->email)->send(new ScheduleUpdatedMail($schedule, $employee));
-            }
-        }
-        
-        return response()->json([
-            'message' => 'Schedule successfully saved.',
-            'schedule' => $schedule,
-            'total_hours' => $schedule->total_hours,
-        ]);
+        return response()->json(['message' => 'Schedule successfully deleted.', 'schedule' => null]);
     }
+
+
+    $schedule = WorkSchedule::updateOrCreate(
+        [
+            'employee_id' => $employeeId,
+            'date' => $date,
+        ],
+        [
+            'start_time' => $startTime,
+            'end_time' => $endTime,
+        ]
+    );
+
+    try {
+        $start = Carbon::parse($schedule->start_time);
+        $end = Carbon::parse($schedule->end_time);
+        if ($end->lessThan($start)) {
+            $end->addDay();
+        }
+        $hours = $start->diffInMinutes($end) / 60;
+        $schedule->total_hours = number_format($hours, 2, '.', '');
+    } catch (\Exception $e) {
+        return response()->json(['message' => 'Incorrect time format.'], 422);
+    }
+
+    $schedule->save();
+    
+    $wasPublished = WorkSchedule::where('employee_id', $employeeId)
+        ->where('date', $date)
+        ->where('is_published', true)
+        ->exists();
+
+    if ($wasPublished) {
+        $employee = $schedule->employee;
+        if ($employee && $employee->user && $employee->user->email) {
+            Mail::to($employee->user->email)->send(new ScheduleUpdatedMail($schedule, $employee));
+        }
+    }
+
+    return response()->json([
+        'message' => 'Schedule successfully saved.',
+        'schedule' => $schedule,
+        'total_hours' => $schedule->total_hours,
+    ]);
+}
 
     public function publish(Request $request)
     {
