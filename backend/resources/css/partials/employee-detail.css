@@ -31,6 +31,7 @@
 
 .contacts {
     width: 450px;
+    margin-left: 15px;
 }
 
 .documents {
@@ -43,6 +44,11 @@
     background-color: #fff;
     max-height: 200px;
     border-radius: 10px;
+}
+@media screen and (max-width: 1388px) {
+    .documents-list {
+        width: 100%;
+    }
 }
 
 .documents-list-item {
