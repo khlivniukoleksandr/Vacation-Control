@@ -1,7 +1,6 @@
 .create-form-wrapper {
     display: flex;
     gap: 50px;
-    margin-top: 20px;
 }
 
 .input-permanent:checked + .input-contract-end {
@@ -23,4 +22,17 @@
     color: #e3342f;
     font-size: 0.875rem;
     margin-bottom: 5px;
+}
+
+.city-suggestions-container ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+.city-suggestions-container li {
+    padding: 0.75rem 1rem;
+    cursor: pointer;
+}
+.city-suggestions-container li:hover {
+    background-color: #f3f4f6;
 }
