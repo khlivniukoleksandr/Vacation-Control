@@ -139,5 +139,5 @@
                         </li>
                     </ul>
                     <button x-show="editing" type="submit"
-                    class="button bg-green-600 hover:bg-green-700 text-white font-semibold ml-auto">Save</button>
+                    class="button bg-green-600 hover:bg-green-700 text-white font-semibold ml-auto mt-5">Save</button>
                 </form>

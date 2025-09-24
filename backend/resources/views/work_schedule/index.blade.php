@@ -6,12 +6,12 @@
             @include('includes.sidebar')
         </div>
         <div class="main-content flex-1">
-            <div id="calendar-container" class="">
+            <div id="calendar-container" class="w-full">
                 {{-- Хедер календаря --}}
                 <div class="calendar-header flex flex-col sm:flex-row items-end justify-between gap-4 mb-4 sm:mb-8">
                     <div class="flex items-center gap-2 sm:gap-4">
                         <button id="prevWeekBtn"
-                            class="p-2 text-gray-700 hover:bg-gray-200 rounded-full transition-colors duration-200">
+                                class="p-2 text-gray-700 hover:bg-gray-200 rounded-full transition-colors duration-200">
                             <svg height="25" width="25">
                                 <use href="/img/icons.svg#icon-arrow-left"></use>
                             </svg>
@@ -25,7 +25,7 @@
                             Today
                         </button>
                         <button id="nextWeekBtn"
-                            class="p-2 text-gray-700 hover:bg-gray-200 rounded-full transition-colors duration-200">
+                                class="p-2 text-gray-700 hover:bg-gray-200 rounded-full transition-colors duration-200">
                             <svg height="25" width="25">
                                 <use href="/img/icons.svg#icon-arrow-right"></use>
                             </svg>
@@ -62,9 +62,9 @@
                 </div>
 
                 {{-- Горизонт. скролл--}}
-                <div class="calendar-grid relative bg-white border border-gray-300 rounded-lg shadow-xl overflow-x-auto">
+                <div class="calendar-grid w-full relative bg-white border border-gray-300 rounded-lg shadow-xl overflow-x-auto">
                     {{-- Заголовки календаря --}}
-                    <div class="calendar-row grid grid-cols-[minmax(100px,180px)_repeat(7,minmax(70px,1fr))_minmax(70px,0.5fr)] divide-x divide-gray-300 bg-gray-100 font-semibold text-center text-gray-700">
+                    <div class="calendar-row w-full min-w-max grid grid-cols-[minmax(100px,180px)_repeat(7,minmax(70px,1fr))_minmax(70px,0.5fr)] divide-x divide-gray-300 bg-gray-100 font-semibold text-center text-gray-700">
                         <div class="p-2 sm:p-4 flex items-center justify-center font-semibold text-sm">Name</div>
                         @foreach ($dates as $date)
                             {{-- Стилі для вихідних днів(хедер таблиці) --}}
@@ -84,8 +84,8 @@
 
                     {{-- Рядки з даними про співробітників --}}
                     @foreach ($calendarData as $employeeData)
-                        <div class="calendar-row grid grid-cols-[minmax(100px,180px)_repeat(7,minmax(70px,1fr))_minmax(70px,0.5fr)] divide-x divide-gray-300 border-gray-300" data-employee-id="{{ $employeeData['id'] }}">
-                            <div class="p-2 sm:p-3 flex items-center font-medium text-gray-900 whitespace-normal break-words text-base min-h-12">
+                        <div class="calendar-row group w-full min-w-max grid grid-cols-[minmax(100px,180px)_repeat(7,minmax(70px,1fr))_minmax(70px,0.5fr)] divide-x divide-gray-300 border-b border-gray-300 odd:bg-gray-100" data-employee-id="{{ $employeeData['id'] }}">
+                            <div class="p-2 sm:p-3 flex items-center font-medium text-gray-900 whitespace-normal break-words text-base min-h-12 bg-inherit">
                                 {{ $employeeData['full_name'] }}
                             </div>
                             @php
@@ -94,21 +94,24 @@
                             @foreach ($employeeData['daily_events'] as $dayData)
                                 @php
                                     $isWeekend = (new Carbon\Carbon($dayData['date']))->format('N') >= 6;
-                                    $cellClasses = $isWeekend ? 'bg-[rgba(95,221,79,0.11)]' : '';
                                     $vacationStatus = '';
                                     if (isset($dayData['vacations']) && count($dayData['vacations']) > 0) {
                                         $vacationStatus = $dayData['vacations'][0]['status'];
                                     }
-
-                                    if ($vacationStatus === 'confirmed') {
-                                        $cellClasses = 'bg-red-500 flex-1';
-                                    } elseif ($vacationStatus === 'requested') {
-                                        $cellClasses = 'bg-[rgba(255,224,137,0.5)]';
-                                    }
                                 @endphp
                                 <div
-                                    class="p-1 sm:p-2 min-h-[60px] border-gray-300 {{ $cellClasses }} transition-colors duration-200 flex justify-center flex-col items-center gap-1 relative text-xs sm:text-base">
-
+                                    class="p-1 sm:p-2 min-h-[60px] border-gray-300 transition-colors duration-200 flex justify-center flex-col items-center gap-1 relative text-xs sm:text-base
+                                    @if ($vacationStatus === 'confirmed')
+                                        bg-red-500
+                                    @elseif ($vacationStatus === 'requested')
+                                        bg-[rgba(255,224,137,0.5)]
+                                    @elseif ($isWeekend)
+                                        bg-[rgba(95,221,79,0.11)]
+                                    @else
+                                        bg-white group-odd:bg-gray-100
+                                    @endif
+                                    ">
+                                    {{-- Вміст клітинки --}}
                                     @if ($vacationStatus === 'confirmed')
                                         <div class="w-full length font-medium text-center text-xs lg:text-base sm:text-base p-1">
                                             <p class="text-xs lg:text-base">Vacation</p>
@@ -122,20 +125,20 @@
                                         @if (Auth::user()->role == 'admin')
                                         <div class="flex items-center justify-center schedule-input-wrapper gap-0.5">
                                             <input type="text" class="work-time-input w-8 sm:w-10 rounded text-center text-xs lg:text-base"
-                                                data-employee-id="{{ $employeeData['id'] }}" data-date="{{ $dayData['date'] }}"
-                                                data-time-type="start"
-                                                value="{{ optional(collect($dayData['schedules'])->first())['start_time'] ?? '' }}"
-                                                inputmode="numeric"
-                                                onblur="autoFormatTime(this)"
-                                                placeholder="__">
+                                                   data-employee-id="{{ $employeeData['id'] }}" data-date="{{ $dayData['date'] }}"
+                                                   data-time-type="start"
+                                                   value="{{ optional(collect($dayData['schedules'])->first())['start_time'] ?? '' }}"
+                                                   inputmode="numeric"
+                                                   onblur="autoFormatTime(this)"
+                                                   placeholder="__">
                                             <span class="text-xs sm:text-sm lg:text-base">-</span>
                                             <input type="text" class="work-time-input w-8 sm:w-10 rounded text-center text-xs lg:text-base"
-                                                data-employee-id="{{ $employeeData['id'] }}" data-date="{{ $dayData['date'] }}"
-                                                data-time-type="end"
-                                                value="{{ optional(collect($dayData['schedules'])->first())['end_time'] ?? '' }}"
-                                                inputmode="numeric"
-                                                onblur="autoFormatTime(this)"
-                                                placeholder="__">
+                                                   data-employee-id="{{ $employeeData['id'] }}" data-date="{{ $dayData['date'] }}"
+                                                   data-time-type="end"
+                                                   value="{{ optional(collect($dayData['schedules'])->first())['end_time'] ?? '' }}"
+                                                   inputmode="numeric"
+                                                   onblur="autoFormatTime(this)"
+                                                   placeholder="__">
                                         </div>
                                         @else
                                             @php
@@ -160,7 +163,7 @@
                                 </div>
                             @endforeach
                             {{-- Клітинки з загальними годинами --}}
-                            <div class="p-2 sm:p-3 flex items-center justify-center text-xs sm:text-sm font-semibold total-weekly-hours">
+                            <div class="p-2 sm:p-3 flex items-center justify-center text-xs sm:text-sm font-semibold total-weekly-hours bg-inherit">
                                 {{ number_format($totalWeeklyHours, 1) }}h
                             </div>
                         </div>
