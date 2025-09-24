@@ -31,7 +31,7 @@
                             </svg>
                         </button>
                         {{-- Відображення на якому тижні зараз користувач --}}
-                        <h2 id="calendarTitle" class="font-semibold text-gray-800 ml-0 sm:ml-4 text-center sm:text-left lg:text-2xl"></h2>
+                        <h2 id="calendarTitle" class="font-semibold text-gray-800 ml-0 sm:ml-4 text-center sm:text-left lg:text-xl"></h2>
                     </div>
                     {{-- --}}
                     @if (Auth::user()->role == 'admin')
