@@ -94,6 +94,18 @@
     justify-content: space-between;
 }
 
+@media screen and (max-width: 500px) {
+    .main-content-detail-buttons {
+        justify-content: flex-start;
+    }
+    .detail-title {
+        margin-right: 20px;
+    }
+    .contacts {
+        width: 250px;
+    }
+}
+
 .employee-detail-buttons {
     display: flex;
     align-items: center;

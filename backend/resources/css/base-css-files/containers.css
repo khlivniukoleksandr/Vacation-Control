@@ -4,17 +4,19 @@
 .custom-container {
     max-width: 375px;
     padding: 10px;
+    margin: 0 auto;
 }
 @media screen and (min-width: 768px) {
     .custom-container {
-        max-width: 768px;
+        max-width: 100%;
         padding: 0 32px;
+        margin: 0;
     }
 }
 /* Styles for Desktop devices  */
 @media screen and (min-width: 1024px) {
     .custom-container {
-        max-width: 1024px;
         padding: 0 16px;
+        margin: 0;
     }
 }
