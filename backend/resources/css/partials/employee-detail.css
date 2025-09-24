@@ -99,7 +99,7 @@
         justify-content: flex-start;
     }
     .detail-title {
-        margin-right: 20px;
+        margin-right: auto;
     }
     .contacts {
         width: 250px;

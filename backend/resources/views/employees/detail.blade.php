@@ -7,7 +7,7 @@
             @include('includes.sidebar')
         </div>
 
-        <div x-data="{ editing: false }" x-cloak class="main-content-page custom-container">
+        <div x-data="{ editing: false }" x-cloak class="main-content-page">
 
             <div class="main-content-detail-buttons">
                 <h2 class="detail-title">{{ $employee->full_name }}'s card</h2>
@@ -17,7 +17,7 @@
                     <span x-show="editing" class="button-edit-text">Cancel</span>
                 </button>
             </div>
-            <div class="main-content-detail-info mt-3">
+            <div class="main-content-detail-info mt-3 custom-container">
 
                 {{-- Підключення основної інформації та форми редагування --}}
                 @include('employees.employee-detail-info')
