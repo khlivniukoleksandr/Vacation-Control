@@ -131,7 +131,7 @@
                                                    inputmode="numeric"
                                                    onblur="autoFormatTime(this)"
                                                    placeholder="__">
-                                            <span class="text-xs sm:text-sm lg:text-base">-</span>
+                                            <span class="text-xs mx-1 sm:text-sm lg:text-base">-</span>
                                             <input type="text" class="work-time-input w-8 sm:w-10 rounded text-center text-xs lg:text-base"
                                                    data-employee-id="{{ $employeeData['id'] }}" data-date="{{ $dayData['date'] }}"
                                                    data-time-type="end"
