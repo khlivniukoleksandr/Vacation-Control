@@ -7,7 +7,7 @@
             @include('includes.sidebar')
         </div>
 
-        <div x-data="{ editing: false }" x-cloak class="main-content-page">
+        <div x-data="{ editing: false }" x-cloak class="main-content-page custom-container">
 
             <div class="main-content-detail-buttons">
                 <h2 class="detail-title">{{ $employee->full_name }}'s card</h2>
@@ -183,7 +183,7 @@
                                     <span>Vacation Days Left</span>
                                     <span
                                         class="{{ $employee->vacation_hours <= 0 ? 'text-red-800 font-semibold' : 'text-gray-500' }}">
-                                        {{ $employee->vacation_days }} days ({{ $employee->vacation_hours }} hours)
+                                        {{ $employee->vacation_days }} days
                                     </span>
                                 </div>
                             </div>
@@ -208,74 +208,74 @@
                                     </div>
                                 </div>
 
-
-                                <table class="min-w-full divide-y divide-gray-200 text-sm">
-                                    <thead class="bg-gray-100 text-left font-semibold text-gray-700">
-                                        <tr>
-                                            <th class="px-4 py-2">Vacation period</th>
-                                            <th class="px-4 py-2">Status</th>
-                                            <th class="px-4 py-2 text-center">Days</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody class="divide-y divide-gray-200 text-gray-800">
-                                        @foreach ($vacationUsages as $usage)
+                                <div class="overflow-x-auto">
+                                    <table class="min-w-full divide-y divide-gray-200 text-sm ">
+                                        <thead class="bg-gray-100 text-left font-semibold text-gray-700">
                                             <tr>
+                                                <th class="px-4 py-2">Vacation period</th>
+                                                <th class="px-4 py-2">Status</th>
+                                                <th class="px-4 py-2 text-center">Days</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="divide-y divide-gray-200 text-gray-800">
+                                            @foreach ($vacationUsages as $usage)
+                                                <tr>
 
-                                                <td class="px-4 py-2 whitespace-nowrap flex items-center gap-3">
-                                                    {{ $usage->start_date->format('d.m.Y') }} –
-                                                    {{ $usage->end_date->format('d.m.Y') }}
+                                                    <td class="px-4 py-2 whitespace-nowrap flex items-center gap-3">
+                                                        {{ $usage->start_date->format('d.m.Y') }} –
+                                                        {{ $usage->end_date->format('d.m.Y') }}
 
-                                                    <div x-data="{ show: false }" @mouseenter="show = true"
-                                                        @mouseleave="show = false"
-                                                        class="hover:bg-gray-50 transition relative">
+                                                        <div x-data="{ show: false }" @mouseenter="show = true"
+                                                            @mouseleave="show = false"
+                                                            class="hover:bg-gray-50 transition relative">
 
-                                                        <svg width="18" height="18" fill="gray"
-                                                            class="transition cursor-pointer svg-info">
-                                                            <use href="/img/icons.svg#icon-info"></use>
-                                                        </svg>
+                                                            <svg width="18" height="18" fill="gray"
+                                                                class="transition cursor-pointer svg-info">
+                                                                <use href="/img/icons.svg#icon-info"></use>
+                                                            </svg>
 
 
-                                                        {{-- Вікно з коментарем при ховері --}}
-                                                        <div x-show="show" x-transition
-                                                            class="absolute bottom-full w-64 p-2 bg-white text-black text-xs rounded shadow-lg z-10">
-                                                            {{ $usage->comment }}
+                                                            {{-- Вікно з коментарем при ховері --}}
+                                                            <div x-show="show" x-transition
+                                                                class="absolute bottom-full w-64 p-2 bg-white text-black text-xs rounded shadow-lg z-10">
+                                                                {{ $usage->comment }}
+                                                            </div>
                                                         </div>
-                                                    </div>
-                                                </td>
-                                                {{-- Зміна статусу --}}
-                                                <td class="px-2 py-2">
+                                                    </td>
+                                                    {{-- Зміна статусу --}}
+                                                    <td class="px-2 py-2">
 
-                                                    <form
-                                                        action="{{ route('vacation.updateStatus', ['employee' => $employee->id, 'usage' => $usage->id]) }}"
-                                                        method="POST">
-                                                        @csrf
-                                                        <select name="status" onchange="this.form.submit()"
-                                                            class="pl-2 pr-6 py-1 text-xs rounded-full font-medium
+                                                        <form
+                                                            action="{{ route('vacation.updateStatus', ['employee' => $employee->id, 'usage' => $usage->id]) }}"
+                                                            method="POST">
+                                                            @csrf
+                                                            <select name="status" onchange="this.form.submit()"
+                                                                class="pl-2 pr-6 py-1 text-xs rounded-full font-medium
                 @if ($usage->status === 'confirmed') bg-green-100 text-green-900
                 @elseif($usage->status === 'declined') bg-red-100 text-red-900
                 @else bg-yellow-100 text-yellow-900 @endif
                 border-none focus:outline-none focus:ring-2 focus:ring-blue-500">
-                                                            <option value="requested"
-                                                                {{ $usage->status === 'requested' ? 'selected' : '' }}>
-                                                                Requested</option>
-                                                            <option value="confirmed"
-                                                                {{ $usage->status === 'confirmed' ? 'selected' : '' }}>
-                                                                Approved</option>
-                                                            <option value="declined"
-                                                                {{ $usage->status === 'declined' ? 'selected' : '' }}>
-                                                                Declined</option>
-                                                        </select>
-                                                    </form>
+                                                                <option value="requested"
+                                                                    {{ $usage->status === 'requested' ? 'selected' : '' }}>
+                                                                    Requested</option>
+                                                                <option value="confirmed"
+                                                                    {{ $usage->status === 'confirmed' ? 'selected' : '' }}>
+                                                                    Approved</option>
+                                                                <option value="declined"
+                                                                    {{ $usage->status === 'declined' ? 'selected' : '' }}>
+                                                                    Declined</option>
+                                                            </select>
+                                                        </form>
 
-                                                <td class="px-4 py-2 text-center">
-                                                    {{ round($usage->hours_used / 24) }}
-                                                </td>
+                                                    <td class="px-4 py-2 text-center">
+                                                        {{ round($usage->hours_used / 24) }}
+                                                    </td>
 
-                                            </tr>
-                                        @endforeach
-                                    </tbody>
-                                </table>
-
+                                                </tr>
+                                            @endforeach
+                                        </tbody>
+                                    </table>
+                                </div>
 
                                 {{-- Пагінація --}}
                                 <div class="p-4">
