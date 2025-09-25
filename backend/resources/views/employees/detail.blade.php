@@ -22,7 +22,6 @@
                 {{-- Підключення основної інформації та форми редагування --}}
                 @include('employees.employee-detail-info')
 
-
                 {{-- Контакти --}}
                 <div class="contacts">
                     <div class="contacts-button-wrapper" style="display: flex;align-items: center;gap: 10px;">
@@ -172,9 +171,8 @@
 
                     </div>
 
-                    {{-- Відпустки --}}
-                    <div class="vacations" style="margin-top:50px;" x-data="{ showVacationModal: false }">
-
+                    {{-- Розділ Відпустки та Нарахування --}}
+                    <div class="vacations" style="margin-top:50px;">
 
                         <div class="space-y-6">
 
@@ -224,112 +222,83 @@
                                 </div>
                             </div>
 
-                            {{-- Vacation History --}}
-                            <div class="bg-white rounded-lg shadow-sm border border-gray-200">
-                                <div x-data="{ showVacationModal: false }" x-init="@if (session('showVacationModal')) showVacationModal = true @endif"
-                                    class="bg-white rounded-lg shadow-sm border border-gray-200">
+                            {{-- ------------------------------------------------------ --}}
+                            {{-- ТАБЛИЦЯ 1: Історія використаних відпусток (Vacation Usage) --}}
+                            {{-- ------------------------------------------------------ --}}
+                            <div class="bg-white rounded-lg shadow-sm border border-gray-200" x-data="{ showVacationModal: false }"
+                                x-init="@if (session('showVacationModal')) showVacationModal = true @endif">
 
-                                    <div
-                                        class="flex items-center px-4 py-3 border-b bg-gray-50 text-sm font-semibold text-gray-700">
-                                        <span>Vacation History</span>
-                                        <button @click="showVacationModal = true"
-                                            class="ml-auto font-bold text-base text-[#3369cd] hover:text-blue-800">
-                                            + Add vacation
-                                        </button>
-                                    </div>
+                                <div
+                                    class="flex items-center px-4 py-3 border-b bg-gray-50 text-sm font-semibold text-gray-700">
+                                    <span>Vacation Usage History</span>
+                                    <button @click="showVacationModal = true"
+                                        class="ml-auto font-bold text-base text-[#3369cd] hover:text-blue-800">
+                                        + Add vacation
+                                    </button>
+                                </div>
 
-                                    {{-- Підключення модалки на додавання відпустки --}}
-                                    <div id="vacation-usage-form">
-                                        @include('employees.vacations-usage-modal')
-                                    </div>
+                                {{-- Підключення модалки на додавання відпустки --}}
+                                <div id="vacation-usage-form">
+                                    @include('employees.vacations-usage-modal')
                                 </div>
 
                                 <div class="overflow-x-auto">
                                     <table class="min-w-full divide-y divide-gray-200 text-sm">
                                         <thead class="bg-gray-100 text-left font-semibold text-gray-700">
                                             <tr>
-                                                <th class="px-4 py-2">Vacation period / Accrual date</th>
+                                                <th class="px-4 py-2">Vacation period</th>
                                                 <th class="px-4 py-2">Status</th>
-                                                <th class="px-4 py-2 text-center">Days</th>
+                                                <th class="px-4 py-2 text-center">Days used</th>
                                             </tr>
                                         </thead>
                                         <tbody class="divide-y divide-gray-200 text-gray-800">
-                                            @foreach ($sortedRecords as $record)
-                                                @if ($record instanceof \App\Models\VacationUsage)
-                                                    {{-- Рядок для використаних відпусток --}}
-                                                    <tr>
-                                                        <td class="px-4 py-2 whitespace-nowrap flex items-center gap-3">
-                                                            {{ $record->start_date->format('d.m.Y') }} –
-                                                            {{ $record->end_date->format('d.m.Y') }}
-                                                            <div x-data="{ show: false }" @mouseenter="show = true"
-                                                                @mouseleave="show = false"
-                                                                class="hover:bg-gray-50 transition relative">
-                                                                <svg width="18" height="18" fill="gray"
-                                                                    class="transition cursor-pointer svg-info">
-                                                                    <use href="/img/icons.svg#icon-info"></use>
-                                                                </svg>
-                                                                <div x-show="show" x-transition
-                                                                    class="absolute bottom-full w-64 p-2 bg-white text-black text-xs rounded shadow-lg z-10">
-                                                                    {{ $record->comment }}
-                                                                </div>
+                                            @forelse ($vacationUsages as $record)
+                                                <tr>
+                                                    <td class="px-4 py-2 whitespace-nowrap flex items-center gap-3">
+                                                        {{ $record->start_date->format('d.m.Y') }} –
+                                                        {{ $record->end_date->format('d.m.Y') }}
+                                                        <div x-data="{ show: false }" @mouseenter="show = true"
+                                                            @mouseleave="show = false"
+                                                            class="hover:bg-gray-50 transition relative">
+                                                            <svg width="18" height="18" fill="gray"
+                                                                class="transition cursor-pointer svg-info">
+                                                                <use href="/img/icons.svg#icon-info"></use>
+                                                            </svg>
+                                                            <div x-show="show" x-transition
+                                                                class="absolute bottom-full w-64 p-2 bg-white text-black text-xs rounded shadow-lg z-10">
+                                                                {{ $record->comment }}
                                                             </div>
-                                                        </td>
-                                                        <td class="px-2 py-2">
-                                                            <form
-                                                                action="{{ route('vacation.updateStatus', ['employee' => $employee->id, 'usage' => $record->id]) }}"
-                                                                method="POST">
-                                                                @csrf
-                                                                <select name="status" onchange="this.form.submit()"
-                                                                    class="pl-2 pr-6 py-1 text-xs rounded-full font-medium @if ($record->status === 'confirmed') bg-green-100 text-green-900 @elseif($record->status === 'declined') bg-red-100 text-red-900 @else bg-yellow-100 text-yellow-900 @endif border-none focus:outline-none focus:ring-2 focus:ring-blue-500">
-                                                                    <option value="requested"
-                                                                        {{ $record->status === 'requested' ? 'selected' : '' }}>
-                                                                        Requested</option>
-                                                                    <option value="confirmed"
-                                                                        {{ $record->status === 'confirmed' ? 'selected' : '' }}>
-                                                                        Approved</option>
-                                                                    <option value="declined"
-                                                                        {{ $record->status === 'declined' ? 'selected' : '' }}>
-                                                                        Declined</option>
-                                                                </select>
-                                                            </form>
-                                                        </td>
-                                                        <td class="px-4 py-2 text-center">
-                                                            {{ round($record->hours_used / 24) }}
-                                                        </td>
-                                                    </tr>
-                                                @elseif ($record instanceof \App\Models\AccrualVacation)
-                                                    {{-- Рядок для нарахувань/списань --}}
-                                                    <tr>
-                                                        <td class="px-4 py-2 whitespace-nowrap">
-                                                            {{ $record->added_at->format('d.m.Y') }}
-                                                        </td>
-                                                        <td class="px-4 py-2">
-                                                            @if ($record->vacation_hours > 0)
-                                                                <span
-                                                                    class="inline-block px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">
-                                                                    Accrual
-                                                                </span>
-                                                            @else
-                                                                <span
-                                                                    class="inline-block px-2 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-800">
-                                                                    Write-off
-                                                                </span>
-                                                            @endif
-                                                        </td>
-                                                        <td class="px-4 py-2 text-center font-bold">
-                                                            @if ($record->vacation_hours > 0)
-                                                                <span class="text-green-600">
-                                                                    +{{ round($record->vacation_hours / 24) }}
-                                                                </span>
-                                                            @else
-                                                                <span class="text-red-600">
-                                                                    {{ round($record->vacation_hours / 24) }}
-                                                                </span>
-                                                            @endif
-                                                        </td>
-                                                    </tr>
-                                                @endif
-                                            @endforeach
+                                                        </div>
+                                                    </td>
+                                                    <td class="px-2 py-2">
+                                                        <form
+                                                            action="{{ route('vacation.updateStatus', ['employee' => $employee->id, 'usage' => $record->id]) }}"
+                                                            method="POST">
+                                                            @csrf
+                                                            <select name="status" onchange="this.form.submit()"
+                                                                class="pl-2 pr-6 py-1 text-xs rounded-full font-medium @if ($record->status === 'confirmed') bg-green-100 text-green-900 @elseif($record->status === 'declined') bg-red-100 text-red-900 @else bg-yellow-100 text-yellow-900 @endif border-none focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                                                <option value="requested"
+                                                                    {{ $record->status === 'requested' ? 'selected' : '' }}>
+                                                                    Requested</option>
+                                                                <option value="confirmed"
+                                                                    {{ $record->status === 'confirmed' ? 'selected' : '' }}>
+                                                                    Approved</option>
+                                                                <option value="declined"
+                                                                    {{ $record->status === 'declined' ? 'selected' : '' }}>
+                                                                    Declined</option>
+                                                            </select>
+                                                        </form>
+                                                    </td>
+                                                    <td class="px-4 py-2 text-center">
+                                                        {{ round($record->hours_used / 24) }}
+                                                    </td>
+                                                </tr>
+                                            @empty
+                                                <tr>
+                                                    <td colspan="3" class="px-4 py-2 text-center text-gray-500">No
+                                                        vacation usage recorded.</td>
+                                                </tr>
+                                            @endforelse
                                         </tbody>
                                     </table>
                                 </div>
@@ -348,6 +317,73 @@
                                 </div>
                             </div>
 
+                            {{-- Таблиця нарахувань/списань відпустки --}}
+                            <div class="bg-white rounded-lg shadow-sm border border-gray-200">
+                                <div
+                                    class="flex items-center px-4 py-3 border-b bg-gray-50 text-sm font-semibold text-gray-700">
+                                    <span>Accruals & Write-offs History</span>
+                                </div>
+                                <div class="overflow-x-auto">
+                                    <table class="min-w-full divide-y divide-gray-200 text-sm">
+                                        <thead class="bg-gray-100 text-left font-semibold text-gray-700">
+                                            <tr>
+                                                <th class="px-4 py-2">Date</th>
+                                                <th class="px-4 py-2">Type</th>
+                                                <th class="px-4 py-2">Comment</th>
+                                                <th class="px-4 py-2 text-center">Days</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="divide-y divide-gray-200 text-gray-800">
+                                            @forelse ($accrualsAndWriteOffs as $record)
+                                                @if (abs($record->vacation_hours) >= 4)
+                                                    <tr>
+                                                        <td class="px-4 py-2 whitespace-nowrap">
+                                                            {{ $record->added_at->format('d.m.Y') }}
+                                                        </td>
+                                                        <td class="px-4 py-2">
+                                                            @if ($record->vacation_hours > 0)
+                                                                <span
+                                                                    class="inline-block px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">
+                                                                    Accrual
+                                                                </span>
+                                                            @else
+                                                                <span
+                                                                    class="inline-block px-2 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-800">
+                                                                    Write-off
+                                                                </span>
+                                                            @endif
+                                                        </td>
+                                                        <td class="px-4 py-2 text-gray-600">
+                                                            {{ $record->comment ?? 'N/A' }}
+                                                        </td>
+                                                        <td class="px-4 py-2 text-center font-bold">
+                                                            @if ($record->vacation_hours > 0)
+                                                                <span class="text-green-600">
+                                                                    +{{ round($record->vacation_hours / 24, 2) }}
+                                                                </span>
+                                                            @else
+                                                                <span class="text-red-600">
+                                                                    {{ round($record->vacation_hours / 24, 2) }}
+                                                                </span>
+                                                            @endif
+                                                        </td>
+                                                    </tr>
+                                                @endif
+                                            @empty
+                                                <tr>
+                                                    <td colspan="4" class="px-4 py-2 text-center text-gray-500">No
+                                                        accruals or write-offs recorded.</td>
+                                                </tr>
+                                            @endforelse
+                                        </tbody>
+                                    </table>
+                                    <div class="p-4">
+                                        {{ $accrualsAndWriteOffs->links('vendor.pagination.default') }}
+                                    </div>
+                                </div>
+                            </div>
+
+
                         </div>
 
                     </div>
@@ -365,13 +401,18 @@
                 const daysChange = newVacationDays - originalVacationDays;
                 const hoursChange = daysChange * 24;
 
+                if (daysChange === 0) {
+                    alert('No changes to save.');
+                    return;
+                }
+
                 try {
                     const url = `/admin/employees/${employeeId}/vacation-accrual`;
                     const formData = new FormData();
 
                     formData.append('_token', csrfToken);
                     formData.append('vacation_hours', hoursChange);
-                    formData.append('comment', 'Manually updated via UI');
+                    formData.append('comment', daysChange > 0 ? 'Manual Accrual' : 'Manual Write-off');
 
                     fetch(url, {
                             method: 'POST',
