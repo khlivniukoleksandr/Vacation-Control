@@ -41,7 +41,7 @@
 
             {{-- Birth Date --}}
             <label class="block form-create-label">Birth Date
-                <input type="date" name="date_of_birth" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50" max="{{ now()->toDateString() }}"
+                <input type="text" placeholder="Select date" name="date_of_birth" class="date-input-field mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50" max="{{ now()->toDateString() }}"
                        value="{{ old('date_of_birth', optional($employee->date_of_birth)->format('Y-m-d')) }}">
             </label>
             @if ($errors->has('date_of_birth'))
@@ -64,8 +64,8 @@
 
             {{-- Hiring Date --}}
             <label class="block form-create-label @error('hiring_date') label-error @enderror">Hiring Date*
-                <input type="date" name="hiring_date"
-                       class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 @error('hiring_date') input-error @enderror"
+                <input type="text" placeholder="Select date" name="hiring_date"
+                       class="date-input-field mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 @error('hiring_date') input-error @enderror"
                        value="{{ old('hiring_date', optional($employee->hiring_date)->format('Y-m-d')) }}">
             </label>
             @error('hiring_date')
@@ -81,9 +81,9 @@
                 </label>
 
                 <label class="block form-create-label @error('contract_end_date') label-error @enderror">Contract end date*
-                    <input type="date" name="contract_end_date" :disabled="isPermanent"
+                    <input type="text" placeholder="Select date" name="contract_end_date" :disabled="isPermanent"
                            :class="isPermanent ? 'bg-gray-100 text-gray-500 cursor-not-allowed' : 'bg-white text-gray-900 border-gray-300'"
-                           class="mt-1 block w-full rounded-lg shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 @error('contract_end_date') input-error @enderror"
+                           class="date-input-field mt-1 block w-full rounded-lg shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 @error('contract_end_date') input-error @enderror"
                            value="{{ old('contract_end_date', optional($employee->contract_end_date)->format('Y-m-d')) }}">
                 </label>
                 @error('contract_end_date')
@@ -110,7 +110,7 @@
 
             {{-- Passport expiration date --}}
             <label class="block form-create-label"> Passport expiration date
-                <input type="date" name="passport_expiration_date" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50"
+                <input type="text" placeholder="Select date" name="passport_expiration_date" class="date-input-field mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50"
                        value="{{ old('passport_expiration_date', optional($employee->passport_expiration_date)->format('Y-m-d')) }}">
             </label>
 
@@ -184,6 +184,10 @@
                 class="button bg-green-600 hover:bg-green-700 text-white font-semibold rounded-lg shadow-md transition-colors w-full sm:w-auto px-6 py-3">Submit</button>
     </div>
 </form>
+
+{{-- Стилі для input type="date" --}}
+<script src="/js/datepicker-date.js" defer></script>
+{{--  --}}
 
 <script>
     document.addEventListener("DOMContentLoaded", () => {

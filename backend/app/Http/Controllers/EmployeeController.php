@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Http\Controllers;
+
 use App\Models\Employee;
 use App\Http\Requests\EmployeeRequest;
 use App\Models\User;
@@ -13,30 +14,33 @@ class EmployeeController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index(Request $request){
+    public function index(Request $request)
+    {
 
         $totalEmployees = Employee::count();
+        $perPage = $request->input('per_page', 6);
+        $perPage = min(25, max(6, (int)$perPage));
 
         $employees = Employee::query()
-        ->when($request->filled('search'), fn($q) => $q->fullName($request->search))
-        ->when($request->filter === 'current', function ($q) {
-        $q->where(function ($query) {
-        $query->where('is_permanent', true)
-              ->orWhere(function ($sub) {
-                  $sub->whereNull('contract_end_date')
-                      ->orWhere('contract_end_date', '>', now());
-              });
-    });
-})
+            ->when($request->filled('search'), fn($q) => $q->fullName($request->search))
+            ->when($request->filter === 'current', function ($q) {
+                $q->where(function ($query) {
+                    $query->where('is_permanent', true)
+                        ->orWhere(function ($sub) {
+                            $sub->whereNull('contract_end_date')
+                                ->orWhere('contract_end_date', '>', now());
+                        });
+                });
+            })
 
 
-        ->orderBy('first_name')
-        ->paginate(6);
+            ->orderBy('first_name')
+            ->paginate($perPage);
 
         return view("employees.list-employees", compact("employees"));
     }
 
-    
+
 
     /**
      * Show the form for creating a new resource.
@@ -54,23 +58,22 @@ class EmployeeController extends Controller
      */
     public function store(EmployeeRequest $request)
     {
-    $validated = $request->validated();
+        $validated = $request->validated();
 
-    DB::transaction(function () use ($validated, $request) {
-        $user = User::create([
-            'email' => $validated['email'],
-            'password' => Hash::make($validated['password']),
-        ]);
+        DB::transaction(function () use ($validated, $request) {
+            $user = User::create([
+                'email' => $validated['email'],
+                'password' => Hash::make($validated['password']),
+            ]);
 
-        $employee = Employee::create(array_merge($validated, [
-            'user_id' => $user->id,
-        ]));
+            $employee = Employee::create(array_merge($validated, [
+                'user_id' => $user->id,
+            ]));
 
-        $employee->contactInfos()->createMany($request->input('contact_info', []));
-    });
+            $employee->contactInfos()->createMany($request->input('contact_info', []));
+        });
 
-    return redirect()->route('employees.index');
-
+        return redirect()->route('employees.index');
     }
 
 
@@ -78,28 +81,34 @@ class EmployeeController extends Controller
     /**
      * Display the specified resource.
      */
-public function show(string $id)
-{
-    $employee = Employee::with('documents')->findOrFail($id);
-    
-    $users = User::doesntHave('employee')
-    ->orWhere('id', $employee->user_id)
-    ->get();
+    public function show(string $id)
+    {
+        $employee = Employee::with('documents')->findOrFail($id);
 
-    $generalDocuments = $employee->documents->where('category', 'general');
-    $monthlyDocuments = $employee->documents->where('category', 'monthly');
-    
+        $users = User::doesntHave('employee')
+            ->orWhere('id', $employee->user_id)
+            ->get();
 
-    $vacationUsages = $employee->vacationUsages()->orderBy('created_at', 'desc')->paginate(5); 
+        $generalDocuments = $employee->documents->where('category', 'general');
+        $monthlyDocuments = $employee->documents->where('category', 'monthly');
 
-    return view('employees.detail', compact(
-        'employee',
-        'users',
-        'generalDocuments',
-        'monthlyDocuments',
-        'vacationUsages'
-    ));
-}
+        $vacationUsages = $employee->vacationUsages()->orderBy('created_at', 'desc')->paginate(5);
+
+        $accrualVacations = $employee->accrualVacations()->orderBy('added_at', 'desc')->get();
+        $allVacationRecords = $vacationUsages->concat($accrualVacations);
+        $sortedRecords = $allVacationRecords->sortByDesc(function ($record) {
+            return $record->added_at ?? $record->start_date;
+        });
+
+        return view('employees.detail', compact(
+            'employee',
+            'users',
+            'generalDocuments',
+            'monthlyDocuments',
+            'vacationUsages',
+            'sortedRecords',
+        ));
+    }
 
     /**
      * Show the form for editing the specified resource.
@@ -113,7 +122,8 @@ public function show(string $id)
     /**
      * Update the specified resource in storage.
      */
-    public function update(EmployeeRequest $request, string $id){
+    public function update(EmployeeRequest $request, string $id)
+    {
         $employee = Employee::findOrFail($id);
 
         $validated = $request->validated();
