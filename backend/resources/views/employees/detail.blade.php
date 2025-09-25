@@ -45,7 +45,7 @@
                         </form>
                     </div>
                     <ul class="contacts-list">
-                        <li><strong>Email:</strong> {{Auth::user()->email}}</li>
+                        <li><strong>Email:</strong> {{ Auth::user()->email }}</li>
                         @foreach ($employee->contactInfos as $info)
                             <li class="contacts-list-item mb-[20px] mt-[15px]">
                                 <strong>{{ ucfirst($info->type) }}:</strong> {{ $info->contact }}
