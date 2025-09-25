@@ -194,7 +194,7 @@
                                         {{ $vacationUsages->links('vendor.pagination.default') }}
                                     </div>
                                 </div>
-
+                                
                                 {{-- Vacation Used --}}
                                 <div class="bg-white rounded-lg shadow-sm p-4 ">
                                     <div class="flex items-center justify-between text-sm font-medium text-gray-700">
@@ -202,6 +202,70 @@
                                         <span class="text-gray-500">{{ $user->employee->usedVacationDays() }}</span>
                                     </div>
                                 </div>
+                                <div class="bg-white rounded-lg shadow-sm border border-gray-200">
+                                <div
+                                    class="flex items-center px-4 py-3 border-b bg-gray-50 text-sm font-semibold text-gray-700">
+                                    <span>Accruals & Write-offs History</span>
+                                </div>
+                                <div class="overflow-x-auto">
+                                    <table class="min-w-full divide-y divide-gray-200 text-sm">
+                                        <thead class="bg-gray-100 text-left font-semibold text-gray-700">
+                                            <tr>
+                                                <th class="px-4 py-2">Date</th>
+                                                <th class="px-4 py-2">Type</th>
+                                                <th class="px-4 py-2">Comment</th>
+                                                <th class="px-4 py-2 text-center">Days</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="divide-y divide-gray-200 text-gray-800">
+                                            @forelse ($accrualsAndWriteOffs as $record)
+                                                @if (abs(num: $record->vacation_hours) >= 4)
+                                                    <tr>
+                                                        <td class="px-4 py-2 whitespace-nowrap">
+                                                            {{ $record->added_at->format('d.m.Y') }}
+                                                        </td>
+                                                        <td class="px-4 py-2">
+                                                            @if ($record->vacation_hours > 0)
+                                                                <span
+                                                                    class="inline-block px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">
+                                                                    Accrual
+                                                                </span>
+                                                            @else
+                                                                <span
+                                                                    class="inline-block px-2 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-800">
+                                                                    Write-off
+                                                                </span>
+                                                            @endif
+                                                        </td>
+                                                        <td class="px-4 py-2 text-gray-600">
+                                                            {{ $record->comment ?? 'N/A' }}
+                                                        </td>
+                                                        <td class="px-4 py-2 text-center font-bold">
+                                                            @if ($record->vacation_hours > 0)
+                                                                <span class="text-green-600">
+                                                                    +{{ round($record->vacation_hours / 24, 2) }}
+                                                                </span>
+                                                            @else
+                                                                <span class="text-red-600">
+                                                                    {{ round($record->vacation_hours / 24, 2) }}
+                                                                </span>
+                                                            @endif
+                                                        </td>
+                                                    </tr>
+                                                @endif
+                                            @empty
+                                                <tr>
+                                                    <td colspan="4" class="px-4 py-2 text-center text-gray-500">No
+                                                        accruals or write-offs recorded.</td>
+                                                </tr>
+                                            @endforelse
+                                        </tbody>
+                                    </table>
+                                    <div class="p-4">
+                                        {{ $accrualsAndWriteOffs->links('vendor.pagination.default') }}
+                                    </div>
+                                </div>
+                            </div>
                             </div>
                         </div>
                     </div>
