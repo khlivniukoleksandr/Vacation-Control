@@ -33,6 +33,11 @@ class UserProfileController extends Controller
             $vacationUsages = $employee->vacationUsages()->orderBy('created_at', 'desc')->paginate(5);
         }
 
+        $accrualsAndWriteOffs = $employee->accrualVacations()
+            ->whereRaw('ABS(vacation_hours) >= ?', [4]) 
+            ->orderBy('added_at', 'desc')
+            ->paginate(5); 
+
 
 
         return view('user_page.profile', compact(
@@ -42,6 +47,7 @@ class UserProfileController extends Controller
             'monthlyDocuments',
             'vacationUsages',
             'showModal',
+            'accrualsAndWriteOffs',
             'modalMessage'
 
         ));

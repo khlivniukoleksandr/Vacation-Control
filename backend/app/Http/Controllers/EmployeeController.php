@@ -83,7 +83,7 @@ class EmployeeController extends Controller
      */
     public function show(string $id)
     {
-        $employee = Employee::with('documents')->findOrFail($id);
+        $employee = Employee::with(['documents', 'contactInfos'])->findOrFail($id);
 
         $users = User::doesntHave('employee')
             ->orWhere('id', $employee->user_id)
@@ -92,21 +92,25 @@ class EmployeeController extends Controller
         $generalDocuments = $employee->documents->where('category', 'general');
         $monthlyDocuments = $employee->documents->where('category', 'monthly');
 
-        $vacationUsages = $employee->vacationUsages()->orderBy('created_at', 'desc')->paginate(5);
 
-        $accrualVacations = $employee->accrualVacations()->orderBy('added_at', 'desc')->get();
-        $allVacationRecords = $vacationUsages->concat($accrualVacations);
-        $sortedRecords = $allVacationRecords->sortByDesc(function ($record) {
-            return $record->added_at ?? $record->start_date;
-        });
+        $vacationUsages = $employee->vacationUsages()
+            ->orderBy('start_date', 'desc')
+            ->paginate(5, ['*'], 'vacation_page');
+        
+
+        $accrualsAndWriteOffs = $employee->accrualVacations()
+            ->whereRaw('ABS(vacation_hours) >= ?', [4]) 
+            ->orderBy('added_at', 'desc')
+            ->paginate(5); 
+
 
         return view('employees.detail', compact(
             'employee',
             'users',
             'generalDocuments',
             'monthlyDocuments',
-            'vacationUsages',
-            'sortedRecords',
+            'vacationUsages',          
+            'accrualsAndWriteOffs',    
         ));
     }
 

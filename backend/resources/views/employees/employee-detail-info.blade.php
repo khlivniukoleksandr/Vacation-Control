@@ -45,7 +45,7 @@
                         <li class="employee-detail-list-item">
                             <span class="employee-detail-list-item-title">Hiring date</span>
                             <span x-show="!editing">{{ $employee->hiring_date->format('Y-m-d') }}</span>
-                            <input x-show="editing" type="text" placeholder="Select date" name="hiring_date" class="date-input-field rounded-lg w-full"
+                            <input x-show="editing" type="text" placeholder="Select date" name="hiring_date" id="hiring_date_input" class="date-input-field rounded-lg w-full"
                                 value="{{ \Carbon\Carbon::parse($employee->hiring_date)->format('Y-m-d') }}">
                         </li>
 
@@ -60,7 +60,8 @@
                                         x-model="isPermanent"
                                         {{ old('is_permanent', $employee->is_permanent) ? 'checked' : '' }}>
                                 </label>
-                                <input x-show="editing" type="date" name="contract_end_date" class="rounded-lg w-full"
+                                <input x-show="editing" type="text" name="contract_end_date" class="date-input-field rounded-lg w-full"
+                                    id="contract_end_date_input"
                                     :disabled="isPermanent"
                                     :class="isPermanent
                                         ?
@@ -143,3 +144,4 @@
                 </form>
 
 <script src="/js/datepicker-date.js" defer></script>
+
