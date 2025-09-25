@@ -330,6 +330,7 @@
 
         hiringDateInput.addEventListener('input', calculateContractEndDate);
         hiringDateInput.addEventListener('change', calculateContractEndDate);
+        hiringDateInput.addEventListener('blur', calculateContractEndDate);
         
         updateContractDateState();
         if (hiringDateInput.value && !contractEndDateInput.value && !permanentCheckbox.checked) {
