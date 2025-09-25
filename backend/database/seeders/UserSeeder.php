@@ -29,5 +29,13 @@ class UserSeeder extends Seeder
                 'role' => 'admin',
             ]);
         }
+        if (!User::where('email', 'info@borscht.nl')->exists()) {
+            User::factory()->create([
+                'name' => 'Info borscht',
+                'email' => 'a@lemon-solutions.net',
+                'password' => Hash::make('f55hXkpl800'),
+                'role' => 'admin',
+            ]);
+        }
     }
 }
