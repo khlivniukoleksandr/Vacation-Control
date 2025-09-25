@@ -84,6 +84,9 @@
                             </tbody>
                         </table>
                     </div>
+                    <div class="mt-[20px] px-4 md:px-6">
+                        {{ $upcomingBirthdays->links('vendor.pagination.default') }}
+                    </div>
                 </div>
 
             </div>

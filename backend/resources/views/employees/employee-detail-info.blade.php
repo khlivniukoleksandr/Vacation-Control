@@ -22,7 +22,7 @@
                         <li class="employee-detail-list-item">
                             <span class="employee-detail-list-item-title">Date of birth</span>
                             <span x-show="!editing">{{ $employee->date_of_birth?->format('Y-m-d') ?? '-' }}</span>
-                            <input x-show="editing" type="date" name="date_of_birth" class="rounded-lg w-full"
+                            <input x-show="editing" type="text" placeholder="Select date" name="date_of_birth" class="date-input-field rounded-lg w-full"
                                 value="{{ old('date_of_birth', optional($employee->date_of_birth)->format('Y-m-d')) }}">
                         </li>
 
@@ -45,7 +45,7 @@
                         <li class="employee-detail-list-item">
                             <span class="employee-detail-list-item-title">Hiring date</span>
                             <span x-show="!editing">{{ $employee->hiring_date->format('Y-m-d') }}</span>
-                            <input x-show="editing" type="date" name="hiring_date" class="rounded-lg w-full"
+                            <input x-show="editing" type="text" placeholder="Select date" name="hiring_date" class="date-input-field rounded-lg w-full"
                                 value="{{ \Carbon\Carbon::parse($employee->hiring_date)->format('Y-m-d') }}">
                         </li>
 
@@ -86,7 +86,7 @@
                         <li class="employee-detail-list-item">
                             <span class="employee-detail-list-item-title">Expiration date</span>
                             <span x-show="!editing">{{ $employee->passport_expiration_date?->format('Y-m-d') ?? '-' }}</span>
-                            <input x-show="editing" type="date" name="passport_expiration_date" class="rounded-lg w-full"
+                            <input x-show="editing" type="text" placeholder="Select date" name="passport_expiration_date" class="date-input-field rounded-lg w-full"
                                 value="{{ optional($employee->passport_expiration_date)?->format('Y-m-d') }}">
                         </li>
 
@@ -141,3 +141,5 @@
                     <button x-show="editing" type="submit"
                     class="button bg-green-600 hover:bg-green-700 text-white font-semibold ml-auto mt-5">Save</button>
                 </form>
+
+<script src="/js/datepicker-date.js" defer></script>

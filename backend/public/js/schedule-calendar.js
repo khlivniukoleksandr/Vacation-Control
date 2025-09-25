@@ -10,9 +10,10 @@ document.addEventListener("DOMContentLoaded", function () {
     const csrfToken = document
         .querySelector('meta[name="csrf-token"]')
         .getAttribute("content");
+
     const currentDate = new Date(window.scheduleData.currentDate);
 
-    // Функції для оновлення годин
+    // Оновлення годин
     function updateHoursDisplay(startInput, endInput) {
         if (!startInput || !endInput) return;
 
@@ -109,22 +110,17 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
 
-    // копіювання, вставлення та публікація.
+    // Копіювання (copy)
     if (copyScheduleBtn) {
         copyScheduleBtn.addEventListener("click", () => {
             const schedulesToCopy = [];
             let hasSchedule = false;
             calendarRows.forEach((row) => {
-                const isVacationRow =
-                    row.querySelector(".vacation-confirmed") ||
-                    row.querySelector(".bg-red-500");
-                if (isVacationRow) {
-                    return;
-                }
                 const employeeId = row.dataset.employeeId;
                 if (!employeeId) return;
                 const employeeSchedules = [];
                 let rowHasSchedule = false;
+
                 row.querySelectorAll(".flex-col").forEach((cell) => {
                     const date =
                         cell.querySelector(".work-time-input")?.dataset.date;
@@ -134,20 +130,21 @@ document.addEventListener("DOMContentLoaded", function () {
                     const endInput = cell.querySelector(
                         '[data-time-type="end"]'
                     );
-                    const startTime = startInput?.value;
-                    const endTime = endInput?.value;
+
+                    const startTime = startInput?.value || null;
+                    const endTime = endInput?.value || null;
+
                     if (date) {
-                        if (startTime || endTime) {
-                            rowHasSchedule = true;
-                        }
                         employeeSchedules.push({
                             date: date,
-                            start_time: startTime || null,
-                            end_time: endTime || null,
+                            start_time: startTime,
+                            end_time: endTime,
                         });
+                        rowHasSchedule = true;
                     }
                 });
-                if (rowHasSchedule) {
+
+                if (employeeSchedules.length > 0) {
                     schedulesToCopy.push({
                         employee_id: employeeId,
                         schedules: employeeSchedules,
@@ -162,11 +159,12 @@ document.addEventListener("DOMContentLoaded", function () {
                 );
                 alert("Schedule copied!");
             } else {
-                alert("There is no schedule to copy this week.");
+                alert("There are no valid employee rows to copy.");
             }
         });
     }
 
+    // Вставлення (Paste)
     if (pasteScheduleBtn) {
         pasteScheduleBtn.addEventListener("click", async () => {
             const copiedSchedulesStr =
@@ -185,43 +183,50 @@ document.addEventListener("DOMContentLoaded", function () {
             const copiedSchedules = JSON.parse(copiedSchedulesStr);
             const schedulesToSave = [];
             const currentWeekDates = [];
+
             const firstDay = new Date(currentDate);
             for (let i = 0; i < 7; i++) {
                 const d = new Date(firstDay);
                 d.setDate(firstDay.getDate() + i);
                 currentWeekDates.push(d.toISOString().split("T")[0]);
             }
+
             const employeeRowMap = new Map();
             document
                 .querySelectorAll(".calendar-row[data-employee-id]")
                 .forEach((row) => {
                     employeeRowMap.set(row.dataset.employeeId, row);
                 });
+
             for (const employeeSchedule of copiedSchedules) {
                 const employeeId = employeeSchedule.employee_id;
                 const employeeRow = employeeRowMap.get(employeeId);
-                if (
-                    !employeeRow ||
-                    employeeRow.querySelector(".vacation-confirmed")
-                ) {
+
+                if (!employeeRow) {
                     continue;
                 }
-                for (let i = 0; i < employeeSchedule.schedules.length; i++) {
-                    const sourceSchedule = employeeSchedule.schedules[i];
-                    const targetDate = currentWeekDates[i];
-                    if (
-                        !sourceSchedule.start_time &&
-                        !sourceSchedule.end_time
-                    ) {
+
+                for (const targetDate of currentWeekDates) {
+                    const targetDay = new Date(targetDate).getDay();
+                    const sourceSchedule = employeeSchedule.schedules.find(
+                        (s) => new Date(s.date).getDay() === targetDay
+                    );
+
+                    if (!sourceSchedule) {
                         continue;
                     }
+
+                    const startTime = sourceSchedule.start_time || null;
+                    const endTime = sourceSchedule.end_time || null;
+
                     const data = {
                         employee_id: employeeId,
                         date: targetDate,
-                        start_time: sourceSchedule.start_time,
-                        end_time: sourceSchedule.end_time,
+                        start_time: startTime,
+                        end_time: endTime,
                     };
                     schedulesToSave.push(data);
+
                     const targetCell = employeeRow.querySelector(
                         `[data-date="${targetDate}"]`
                     );
@@ -232,22 +237,46 @@ document.addEventListener("DOMContentLoaded", function () {
                         const endInput = targetCell.querySelector(
                             '[data-time-type="end"]'
                         );
-                        if (startInput) startInput.value = data.start_time;
-                        if (endInput) endInput.value = data.end_time;
+                        if (startInput) startInput.value = startTime;
+                        if (endInput) endInput.value = endTime;
                         updateHoursDisplay(startInput, endInput);
                     }
                 }
             }
+
             if (schedulesToSave.length > 0) {
                 fetch("/admin/calendar/save-multiple-schedules", {
                     method: "POST",
                     headers: {
                         "Content-Type": "application/json",
                         "X-CSRF-TOKEN": csrfToken,
+                        "X-Requested-With": "XMLHttpRequest",
                     },
                     body: JSON.stringify({ schedules: schedulesToSave }),
                 })
                     .then((response) => {
+                        if (response.status === 302 || response.redirected) {
+                            alert(
+                                "Session expired or Unauthorized. Please log in again."
+                            );
+                            window.location.href = "/login";
+                            throw new Error(
+                                "Unauthorized access (302/Redirect)"
+                            );
+                        }
+                        if (response.status === 422) {
+                            return response.json().then((data) => {
+                                console.error(
+                                    "Validation Errors (422):",
+                                    data.errors
+                                );
+                                alert(
+                                    "Validation failed. Check the console for details."
+                                );
+                                throw new Error("Validation failed (422)");
+                            });
+                        }
+
                         if (!response.ok) {
                             return response.text().then((text) => {
                                 throw new Error(text);
@@ -268,24 +297,55 @@ document.addEventListener("DOMContentLoaded", function () {
                         }
                     })
                     .catch((error) => {
-                        alert("Error saving schedule.");
+                        console.error("Error saving schedule (Catch):", error);
                     });
             }
         });
     }
 
+    // Publish
     if (publishBtn) {
         publishBtn.addEventListener("click", function () {
+            if (
+                !confirm(
+                    "Are you sure you want to publish the schedule? This action cannot be undone."
+                )
+            ) {
+                return;
+            }
+
             const currentDateStr = window.scheduleData.currentDate;
             fetch("/admin/calendar/publish", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
                     "X-CSRF-TOKEN": csrfToken,
+                    "X-Requested-With": "XMLHttpRequest",
                 },
                 body: JSON.stringify({ date: currentDateStr }),
             })
                 .then((response) => {
+                    if (response.status === 302 || response.redirected) {
+                        alert(
+                            "Session expired or Unauthorized. Please log in again."
+                        );
+                        window.location.href = "/login";
+                        throw new Error("Unauthorized access (302/Redirect)");
+                    }
+
+                    if (response.status === 422) {
+                        return response.json().then((data) => {
+                            console.error(
+                                "Validation Errors (422):",
+                                data.errors
+                            );
+                            alert(
+                                "Validation failed. Check the console for details."
+                            );
+                            throw new Error("Validation failed (422)");
+                        });
+                    }
+
                     if (!response.ok) {
                         return response.text().then((text) => {
                             throw new Error(text);
@@ -303,7 +363,7 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    // Логіка оновлення заголовка та навігації
+    // Хаголовок, оновлення
     const calendarTitle = document.getElementById("calendarTitle");
     const todayBtn = document.getElementById("todayBtn");
     const prevWeekBtn = document.getElementById("prevWeekBtn");
@@ -352,24 +412,26 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    // Логіка збереження розкладу при зміні інпутів (для адміна)
+    // Автозберігання
     const workTimeInputs = document.querySelectorAll(".work-time-input");
     if (workTimeInputs.length > 0) {
         workTimeInputs.forEach((input) => {
             input.addEventListener("blur", function () {
                 const employeeId = this.dataset.employeeId;
                 const date = this.dataset.date;
-                const timeType = this.dataset.timeType;
+
+                const startValue = document.querySelector(
+                    `[data-employee-id="${employeeId}"][data-date="${date}"][data-time-type="start"]`
+                ).value;
+                const endValue = document.querySelector(
+                    `[data-employee-id="${employeeId}"][data-date="${date}"][data-time-type="end"]`
+                ).value;
 
                 const data = {
                     employee_id: employeeId,
                     date: date,
-                    start_time: document.querySelector(
-                        `[data-employee-id="${employeeId}"][data-date="${date}"][data-time-type="start"]`
-                    ).value,
-                    end_time: document.querySelector(
-                        `[data-employee-id="${employeeId}"][data-date="${date}"][data-time-type="end"]`
-                    ).value,
+                    start_time: startValue || null,
+                    end_time: endValue || null,
                 };
 
                 fetch("/admin/calendar/save-schedule", {
@@ -377,10 +439,32 @@ document.addEventListener("DOMContentLoaded", function () {
                     headers: {
                         "Content-Type": "application/json",
                         "X-CSRF-TOKEN": csrfToken,
+                        "X-Requested-With": "XMLHttpRequest",
                     },
                     body: JSON.stringify(data),
                 })
                     .then((response) => {
+                        if (response.status === 302 || response.redirected) {
+                            alert(
+                                "Session expired or Unauthorized. Please log in again."
+                            );
+                            window.location.href = "/login";
+                            throw new Error(
+                                "Unauthorized access (302/Redirect)"
+                            );
+                        }
+
+                        if (response.status === 422) {
+                            return response.json().then((data) => {
+                                console.error(
+                                    "Validation Errors (422):",
+                                    data.errors
+                                );
+                                alert("Validation failed.");
+                                throw new Error("Validation failed (422)");
+                            });
+                        }
+
                         if (!response.ok) {
                             return response.text().then((text) => {
                                 throw new Error(text);
