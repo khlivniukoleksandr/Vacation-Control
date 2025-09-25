@@ -31,7 +31,7 @@ class AuthenticatedSessionController extends Controller
         $user = Auth::user();
 
         return redirect()->route(
-            $user->role === 'admin' ? 'home' : 'user_page.profile'
+            $user->role === 'admin' ? 'home' : 'calendar.index'
         );
     }
 
