@@ -5,7 +5,7 @@
                 <img src="/img/logo.png" height="60" width="116" />
             </a>
         @else
-            <a href="{{ route('user_page.profile') }}" class="py-[15px]">
+            <a href="{{ route('calendar.index') }}" class="py-[15px]">
                 <img src="/img/logo.png" height="60" width="116" />
             </a>
         @endif
@@ -64,6 +64,9 @@
                     @endif
                     <li><a href="{{ route('calendar.index') }}" class="block p-2 rounded-md hover:bg-gray-100">Work
                             schedules</a></li>
+                            @if(Auth::user()->role !== "admin")
+                            <li><a href="{{ route('user_page.profile') }}" class="block p-2 rounded-md hover:bg-gray-100">Info/Vacations</a></li>
+                            @endif
                     <li><a href="{{ route('profile.edit') }}"
                             class="block p-2 rounded-md hover:bg-gray-100">Settings</a></li>
                 </ul>

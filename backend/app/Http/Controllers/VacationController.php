@@ -5,9 +5,11 @@ namespace App\Http\Controllers;
 use App\Http\Requests\VacationUsageRequest;
 use App\Mail\VacationRequestCreated;
 use App\Mail\VacationUpdateStatus;
+use App\Models\AccrualVacation;
 use App\Models\Employee;
 use App\Models\User;
 use App\Models\VacationUsage;
+use App\Models\WorkSchedule;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
@@ -109,6 +111,18 @@ if ($overlapExists) {
         $request->validate([
             'status' => 'required|in:requested,confirmed,declined',
         ]);
+        $newStatus = $request->status;
+
+        if ($newStatus === 'confirmed' && $usage->status !== 'confirmed') {
+        // Видалення записів у WorkSchedule у діапазоні дат відпустки.
+
+        $startDate = $usage->start_date;
+        $endDate = $usage->end_date;
+
+        WorkSchedule::where('employee_id', $usage->employee_id)
+            ->whereBetween('date', [$startDate, $endDate])
+            ->delete();
+    }
 
         $usage->update(['status' => $request->status]);
 
@@ -119,5 +133,26 @@ if ($overlapExists) {
         }
 
         return redirect()->back();
+    }
+
+    public function storeVacationAccrual(Request $request, Employee $employee)
+    {
+
+        $request->validate([
+            'vacation_hours' => 'required|numeric',
+        ]);
+
+        // Створення нового запису про нарахування/списання відпустки
+        AccrualVacation::create([
+            'employee_id' => $employee->id,
+            'vacation_hours' => $request->input('vacation_hours'),
+            'added_at' => now(),
+            'comment' => $request->input('comment', 'Manual adjustment'),
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Vacation accrual record created successfully.',
+        ]);
     }
 }

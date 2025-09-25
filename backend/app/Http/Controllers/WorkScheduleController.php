@@ -116,66 +116,79 @@ class WorkScheduleController extends Controller
     }
 
     public function storeOrUpdate(WorkScheduleRequest $request)
-{
-    
-    $employeeId = $request->input('employee_id');
-    $date = $request->input('date');
-    $startTime = $request->input('start_time');
-    $endTime = $request->input('end_time');
+    {
+        
+        $employeeId = $request->input('employee_id');
+        $date = $request->input('date');
+        $startTime = $request->input('start_time');
+        $endTime = $request->input('end_time');
 
-    if (empty($startTime) || empty($endTime)) {
+        $isVacationConfirmed = $this->isVacationConfirmed($employeeId, $date);
 
-        WorkSchedule::where('employee_id', $employeeId)
+        if ($isVacationConfirmed) {
+
+            $startTime = null;
+            $endTime = null;
+        }
+
+        if (empty($startTime) && empty($endTime)) {
+
+            WorkSchedule::where('employee_id', $employeeId)
+                ->where('date', $date)
+                ->delete();
+
+            return response()->json(['message' => 'Schedule successfully deleted.', 'schedule' => null]);
+        }
+
+
+        $schedule = WorkSchedule::updateOrCreate(
+            [
+                'employee_id' => $employeeId,
+                'date' => $date,
+            ],
+            [
+                'start_time' => $startTime,
+                'end_time' => $endTime,
+            ]
+        );
+
+        if ($schedule->start_time && $schedule->end_time) {
+            try {
+                $start = Carbon::parse($schedule->start_time);
+                $end = Carbon::parse($schedule->end_time);
+                if ($end->lessThan($start)) {
+                    $end->addDay();
+                }
+                $hours = $start->diffInMinutes($end) / 60;
+                $schedule->total_hours = number_format($hours, 2, '.', '');
+            } catch (\Exception $e) {
+                return response()->json(['message' => 'Incorrect time format.'], 422);
+            }
+        } else {
+
+            $schedule->total_hours = null;
+        }
+
+        $schedule->save();
+        
+        $wasPublished = WorkSchedule::where('employee_id', $employeeId)
             ->where('date', $date)
-            ->delete();
+            ->where('is_published', true)
+            ->exists();
 
-        return response()->json(['message' => 'Schedule successfully deleted.', 'schedule' => null]);
-    }
-
-
-    $schedule = WorkSchedule::updateOrCreate(
-        [
-            'employee_id' => $employeeId,
-            'date' => $date,
-        ],
-        [
-            'start_time' => $startTime,
-            'end_time' => $endTime,
-        ]
-    );
-
-    try {
-        $start = Carbon::parse($schedule->start_time);
-        $end = Carbon::parse($schedule->end_time);
-        if ($end->lessThan($start)) {
-            $end->addDay();
+        if ($wasPublished) {
+            $employee = $schedule->employee;
+            if ($employee && $employee->user && $employee->user->email) {
+                Mail::to($employee->user->email)->send(new ScheduleUpdatedMail($schedule, $employee));
+            }
         }
-        $hours = $start->diffInMinutes($end) / 60;
-        $schedule->total_hours = number_format($hours, 2, '.', '');
-    } catch (\Exception $e) {
-        return response()->json(['message' => 'Incorrect time format.'], 422);
+
+        return response()->json([
+            'message' => 'Schedule successfully saved.',
+            'schedule' => $schedule,
+            'total_hours' => $schedule->total_hours,
+        ]);
     }
-
-    $schedule->save();
-    
-    $wasPublished = WorkSchedule::where('employee_id', $employeeId)
-        ->where('date', $date)
-        ->where('is_published', true)
-        ->exists();
-
-    if ($wasPublished) {
-        $employee = $schedule->employee;
-        if ($employee && $employee->user && $employee->user->email) {
-            Mail::to($employee->user->email)->send(new ScheduleUpdatedMail($schedule, $employee));
-        }
-    }
-
-    return response()->json([
-        'message' => 'Schedule successfully saved.',
-        'schedule' => $schedule,
-        'total_hours' => $schedule->total_hours,
-    ]);
-}
 
     public function publish(Request $request)
     {
@@ -208,19 +221,19 @@ class WorkScheduleController extends Controller
             'message' => 'The schedule has been successfully published!',
         ]);
     }
+    
     public function saveMultipleSchedules(Request $request)
 {
     $request->validate([
         'schedules' => 'required|array',
         'schedules.*.employee_id' => 'required|exists:employees,id',
-        'schedules.*.date' => 'required|date',
+        'schedules.*.date' => 'required|date_format:Y-m-d',
         'schedules.*.start_time' => 'nullable|date_format:H:i',
         'schedules.*.end_time' => 'nullable|date_format:H:i',
     ]);
 
     $schedulesData = $request->input('schedules');
     
-
     if (empty($schedulesData)) {
         return response()->json(['success' => true]);
     }
@@ -237,46 +250,41 @@ class WorkScheduleController extends Controller
 
         $newSchedules = [];
         foreach ($schedulesData as $scheduleData) {
+            $employeeId = $scheduleData['employee_id'];
+            $date = $scheduleData['date'];
             $startTime = $scheduleData['start_time'];
             $endTime = $scheduleData['end_time'];
 
+            if ($this->isVacationConfirmed($employeeId, $date)) {
+                continue;
+            }
 
-            if ($startTime && $endTime) {
-                try {
-                    $start = Carbon::parse($startTime);
-                    $end = Carbon::parse($endTime);
-                    if ($end->lessThan($start)) {
-                        $end->addDay();
-                    }
-                    $totalHours = number_format($start->diffInMinutes($end) / 60, 2, '.', '');
+            if (empty($startTime) || empty($endTime)) {
+                continue;
+            }
 
-                    $newSchedules[] = [
-                        'employee_id' => $scheduleData['employee_id'],
-                        'date' => $scheduleData['date'],
-                        'start_time' => $startTime,
-                        'end_time' => $endTime,
-                        'total_hours' => $totalHours,
-                        'is_published' => false,
-                        'created_at' => now(),
-                        'updated_at' => now(),
-                    ];
-                } catch (\Exception $e) {
-                    continue;
+            try {
+                $start = Carbon::parse($startTime);
+                $end = Carbon::parse($endTime);
+                if ($end->lessThan($start)) {
+                    $end->addDay();
                 }
-            } else {
+                $totalHours = number_format($start->diffInMinutes($end) / 60, 2, '.', '');
 
                 $newSchedules[] = [
                     'employee_id' => $scheduleData['employee_id'],
                     'date' => $scheduleData['date'],
-                    'start_time' => null,
-                    'end_time' => null,
-                    'total_hours' => null,
+                    'start_time' => $startTime,
+                    'end_time' => $endTime,
+                    'total_hours' => $totalHours,
                     'is_published' => false,
                     'created_at' => now(),
                     'updated_at' => now(),
                 ];
+            } catch (\Exception $e) {
+                continue;
             }
-        }
+        } 
 
         if (!empty($newSchedules)) {
             WorkSchedule::insert($newSchedules);
@@ -293,4 +301,18 @@ class WorkScheduleController extends Controller
         ], 500);
     }
 }
+    
+    /**
+     * @param int $employeeId
+     * @param string $date
+     * @return bool
+     */
+    private function isVacationConfirmed(int $employeeId, string $date): bool
+    {
+        return VacationUsage::where('employee_id', $employeeId)
+            ->where('status', 'confirmed')
+            ->whereDate('start_date', '<=', $date)
+            ->whereDate('end_date', '>=', $date)
+            ->exists();
+    }
 }
