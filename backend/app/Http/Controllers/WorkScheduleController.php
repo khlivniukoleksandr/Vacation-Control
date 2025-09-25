@@ -4,12 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\WorkScheduleRequest;
 use App\Mail\ScheduleUpdatedMail;
-
 use App\Mail\WorkSchedulePublished;
 use App\Models\Employee;
 use App\Models\User;
 use App\Models\VacationUsage;
 use App\Models\WorkSchedule;
+use App\Models\PublishedWeek; 
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -21,7 +21,6 @@ class WorkScheduleController extends Controller
 
     public function index(Request $request)
     {
-
         $user = User::with('employee')->find(Auth::id());
 
         if (!$user) {
@@ -33,30 +32,68 @@ class WorkScheduleController extends Controller
         $currentDate = $request->input('date') ? Carbon::parse($request->input('date')) : Carbon::now();
         $startOfWeek = $currentDate->startOfWeek(Carbon::MONDAY);
         $endOfWeek = $startOfWeek->clone()->addDays(6);
+        $startOfWeekString = $startOfWeek->toDateString();
 
-        $hasUnpublishedSchedules = WorkSchedule::whereBetween('date', [$startOfWeek, $endOfWeek])
-            ->where('is_published', false)
-            ->exists();
+
+        $publicationRecord = PublishedWeek::where('start_of_week', $startOfWeekString)->first();
+        $isWeekPublished = $publicationRecord && $publicationRecord->published_at !== null;
+
+
+        $hasDraftChanges = false;
+        if ($isAdmin) {
+
+            $lastScheduleUpdate = WorkSchedule::whereBetween('date', [$startOfWeek, $endOfWeek])
+                ->max('updated_at');
+
+            if ($lastScheduleUpdate) {
+                if (!$isWeekPublished) {
+
+                    $hasDraftChanges = true;
+                } elseif ($publicationRecord->published_at->lt($lastScheduleUpdate)) {
+
+                    $hasDraftChanges = true;
+                }
+            }
+        }
+
+        $hasUnpublishedSchedules = $hasDraftChanges;
 
         $dates = [];
         for ($i = 0; $i < 7; $i++) {
             $dates[] = $startOfWeek->clone()->addDays($i);
         }
 
-        if ($isAdmin) {
-            $employees = Employee::all();
-        } else {
-            if ($user->employee) {
-                $employees = collect([$user->employee]);
+        if (!$isAdmin) {
+            if (!$isWeekPublished) {
+
+                $employees = collect(); 
+                $workSchedules = collect();
+                $vacations = collect(); 
             } else {
-                $employees = collect();
+
+                if ($user->employee) {
+                    $employees = collect([$user->employee]);
+                    $workSchedules = WorkSchedule::where('employee_id', $user->employee->id)
+                        ->whereBetween('date', [$startOfWeek, $endOfWeek])
+                        ->get();
+                    $vacations = VacationUsage::where('employee_id', $user->employee->id)->get();
+                } else {
+                    $employees = collect();
+                    $workSchedules = collect();
+                    $vacations = collect();
+                }
             }
+        } else {
+
+            $employees = Employee::all();
+            
+            $workSchedules = WorkSchedule::whereBetween('date', [$startOfWeek, $endOfWeek])->get(); 
+            $vacations = VacationUsage::all(); 
         }
 
-        $workSchedules = WorkSchedule::all();
-        $vacations = VacationUsage::all();
 
         $calendarData = [];
+
         foreach ($employees as $employee) {
             $employeeData = [
                 'id' => $employee->id,
@@ -105,6 +142,7 @@ class WorkScheduleController extends Controller
             }
             $calendarData[] = $employeeData;
         }
+
 
         return view('work_schedule.index', [
             'user' => $user,
@@ -170,18 +208,7 @@ class WorkScheduleController extends Controller
         }
 
         $schedule->save();
-        
-        $wasPublished = WorkSchedule::where('employee_id', $employeeId)
-            ->where('date', $date)
-            ->where('is_published', true)
-            ->exists();
 
-        if ($wasPublished) {
-            $employee = $schedule->employee;
-            if ($employee && $employee->user && $employee->user->email) {
-                Mail::to($employee->user->email)->send(new ScheduleUpdatedMail($schedule, $employee));
-            }
-        }
 
         return response()->json([
             'message' => 'Schedule successfully saved.',
@@ -193,20 +220,28 @@ class WorkScheduleController extends Controller
     public function publish(Request $request)
     {
 
-        $currentDate = $request->has('date') ? Carbon::parse($request->input('date')) : Carbon::now();
-        $startOfWeek = $currentDate->startOfWeek(Carbon::MONDAY);
-        $endOfWeek = $startOfWeek->clone()->addDays(6);
+        $request->validate(['date' => 'required|date']);
 
-        $workSchedules = WorkSchedule::where('is_published', false)
-            ->whereBetween('date', [$startOfWeek, $endOfWeek])
+        $currentDate = Carbon::parse($request->input('date'));
+        $startOfWeek = $currentDate->startOfWeek(Carbon::MONDAY)->toDateString();
+        $endOfWeek = $currentDate->clone()->addDays(6)->toDateString();
+        
+        // Створення/ оговлення запису у таблиці published_weeks
+        $publicationRecord = PublishedWeek::updateOrCreate(
+            ['start_of_week' => $startOfWeek],
+            ['published_at' => now()]
+        );
+
+        
+        $workSchedules = WorkSchedule::whereBetween('date', [$startOfWeek, $endOfWeek])
             ->with('employee.user')
             ->get();
-
+            
         $schedulesByEmployee = $workSchedules->groupBy('employee_id');
 
+        // Відправка листа про публікацію
         foreach ($schedulesByEmployee as $employeeId => $schedules) {
             $employee = $schedules->first()->employee;
-
 
             if ($employee && $employee->user && !empty($employee->user->email)) {
 
@@ -214,93 +249,91 @@ class WorkScheduleController extends Controller
             }
         }
 
-        WorkSchedule::whereIn('id', $workSchedules->pluck('id'))
-            ->update(['is_published' => true]);
-
+        
         return response()->json([
-            'message' => 'The schedule has been successfully published!',
+            'message' => 'The entire week schedule has been successfully published!',
         ]);
+        //
     }
     
     public function saveMultipleSchedules(Request $request)
-{
-    $request->validate([
-        'schedules' => 'required|array',
-        'schedules.*.employee_id' => 'required|exists:employees,id',
-        'schedules.*.date' => 'required|date_format:Y-m-d',
-        'schedules.*.start_time' => 'nullable|date_format:H:i',
-        'schedules.*.end_time' => 'nullable|date_format:H:i',
-    ]);
+    {
+        $request->validate([
+            'schedules' => 'required|array',
+            'schedules.*.employee_id' => 'required|exists:employees,id',
+            'schedules.*.date' => 'required|date_format:Y-m-d',
+            'schedules.*.start_time' => 'nullable|date_format:H:i',
+            'schedules.*.end_time' => 'nullable|date_format:H:i',
+        ]);
 
-    $schedulesData = $request->input('schedules');
-    
-    if (empty($schedulesData)) {
-        return response()->json(['success' => true]);
-    }
-
-    $firstDate = Carbon::parse($schedulesData[0]['date'])->startOfWeek(Carbon::MONDAY);
-    $lastDate = Carbon::parse($schedulesData[0]['date'])->endOfWeek(Carbon::SUNDAY);
-    $employeeIds = collect($schedulesData)->pluck('employee_id')->unique();
-    
-    DB::beginTransaction();
-    try {
-        WorkSchedule::whereIn('employee_id', $employeeIds)
-            ->whereBetween('date', [$firstDate, $lastDate])
-            ->delete();
-
-        $newSchedules = [];
-        foreach ($schedulesData as $scheduleData) {
-            $employeeId = $scheduleData['employee_id'];
-            $date = $scheduleData['date'];
-            $startTime = $scheduleData['start_time'];
-            $endTime = $scheduleData['end_time'];
-
-            if ($this->isVacationConfirmed($employeeId, $date)) {
-                continue;
-            }
-
-            if (empty($startTime) || empty($endTime)) {
-                continue;
-            }
-
-            try {
-                $start = Carbon::parse($startTime);
-                $end = Carbon::parse($endTime);
-                if ($end->lessThan($start)) {
-                    $end->addDay();
-                }
-                $totalHours = number_format($start->diffInMinutes($end) / 60, 2, '.', '');
-
-                $newSchedules[] = [
-                    'employee_id' => $scheduleData['employee_id'],
-                    'date' => $scheduleData['date'],
-                    'start_time' => $startTime,
-                    'end_time' => $endTime,
-                    'total_hours' => $totalHours,
-                    'is_published' => false,
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ];
-            } catch (\Exception $e) {
-                continue;
-            }
-        } 
-
-        if (!empty($newSchedules)) {
-            WorkSchedule::insert($newSchedules);
+        $schedulesData = $request->input('schedules');
+        
+        if (empty($schedulesData)) {
+            return response()->json(['success' => true]);
         }
 
-        DB::commit();
-        return response()->json(['success' => true]);
+        $firstDate = Carbon::parse($schedulesData[0]['date'])->startOfWeek(Carbon::MONDAY);
+        $lastDate = Carbon::parse($schedulesData[0]['date'])->endOfWeek(Carbon::SUNDAY);
+        $employeeIds = collect($schedulesData)->pluck('employee_id')->unique();
+        
+        DB::beginTransaction();
+        try {
+            WorkSchedule::whereIn('employee_id', $employeeIds)
+                ->whereBetween('date', [$firstDate, $lastDate])
+                ->delete();
 
-    } catch (\Exception $e) {
-        DB::rollBack();
-        return response()->json([
-            'success' => false,
-            'error' => 'An error occurred while saving schedules: ' . $e->getMessage()
-        ], 500);
+            $newSchedules = [];
+            foreach ($schedulesData as $scheduleData) {
+                $employeeId = $scheduleData['employee_id'];
+                $date = $scheduleData['date'];
+                $startTime = $scheduleData['start_time'];
+                $endTime = $scheduleData['end_time'];
+
+                if ($this->isVacationConfirmed($employeeId, $date)) {
+                    continue;
+                }
+
+                if (empty($startTime) || empty($endTime)) {
+                    continue;
+                }
+
+                try {
+                    $start = Carbon::parse($startTime);
+                    $end = Carbon::parse($endTime);
+                    if ($end->lessThan($start)) {
+                        $end->addDay();
+                    }
+                    $totalHours = number_format($start->diffInMinutes($end) / 60, 2, '.', '');
+
+                    $newSchedules[] = [
+                        'employee_id' => $scheduleData['employee_id'],
+                        'date' => $scheduleData['date'],
+                        'start_time' => $startTime,
+                        'end_time' => $endTime,
+                        'total_hours' => $totalHours,
+                        'created_at' => now(),
+                        'updated_at' => now(), 
+                    ];
+                } catch (\Exception $e) {
+                    continue;
+                }
+            } 
+
+            if (!empty($newSchedules)) {
+                WorkSchedule::insert($newSchedules);
+            }
+
+            DB::commit();
+            return response()->json(['success' => true]);
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return response()->json([
+                'success' => false,
+                'error' => 'An error occurred while saving schedules: ' . $e->getMessage()
+            ], 500);
+        }
     }
-}
     
     /**
      * @param int $employeeId
