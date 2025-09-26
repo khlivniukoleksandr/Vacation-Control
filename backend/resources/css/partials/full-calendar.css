@@ -93,3 +93,9 @@ input:checked + .slider:before {
 .slider.round:before {
     border-radius: 50%;
 }
+
+@media (min-width: 1136px) {
+    .custom-h-40 {
+        height: 45px;
+    }
+}
