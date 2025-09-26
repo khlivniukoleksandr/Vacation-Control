@@ -35,7 +35,7 @@
                             <p class="column-name column-title">Name</p>
                             <p class="column-date column-title">Hiring date</p>
                             <p class="column-contract column-title">Contract end date</p>
-                            <p class="column-vacation column-title">Vacation days</p>
+                            <p class="column-vacation column-title">Vacation days available</p>
                         </li>
                         @foreach ($employees as $employee)
                             <li
@@ -43,7 +43,7 @@
                                 <a href="{{ route('employees.show', $employee->id) }}" class="column-name truncate">
                                     <p>{{ $employee->full_name }}</p>
                                 </a>
-                                <p class="column-date truncate">{{ $employee->hiring_date->format('Y-m-d') }}</p>
+                                <p class="column-date truncate">{{ $employee->hiring_date->format('d-m-Y') }}</p>
                                 <p
                                     class="column-contract truncate
     @if ($employee->contract_end_date) @if ($employee->contract_end_date->isPast())
@@ -54,7 +54,7 @@
 ">
                                     {{ $employee->isPermanentContract() }}
                                 </p>
-                                <p class="column-vacation truncate">{{ $employee->usedVacationDays() }} /
+                                <p class="column-vacation truncate @if($employee->vacation_days <= 0) text-red-500 @endif ">
                                     {{ floor($employee->vacation_days) }} days</p>
                             </li>
                         @endforeach

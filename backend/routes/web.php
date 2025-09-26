@@ -23,8 +23,7 @@ Route::middleware(['auth', 'is_admin'])->group(function () {
         Route::post('calendar/save-schedule', [WorkScheduleController::class, 'storeOrUpdate'])
             ->name('calendar.save-schedule');
 
-        Route::post('calendar/publish', [WorkScheduleController::class, 'publish'])
-            ->name('calendar.publish');
+        Route::post('calendar/publish', [WorkScheduleController::class, 'togglePublication']);
 
         Route::post('calendar/save-multiple-schedules', [WorkScheduleController::class, 'saveMultipleSchedules']);
 
@@ -43,10 +42,12 @@ Route::middleware(['auth', 'is_admin'])->group(function () {
 Route::get('/cities/search', [CityController::class, 'search'])->name('cities.search');
 Route::post('/cities/store', [CityController::class, 'store'])->name('cities.store');
 Route::middleware('auth')->group(function () {
+    
     // Сторінка для юзера (role != admin)
     Route::resource('/calendar', controller: WorkScheduleController::class);
     Route::get('/user', [UserProfileController::class, 'show'])->name('user_page.profile');
 
+    Route::get('/my-vacation-schedule', [VacationController::class, 'showUserVacation'])->name('user.user-vacations');
 
     Route::post('/user/vacations/usage', [VacationController::class, 'storeUsageUser'])->name('user.vacations.store');
     // 

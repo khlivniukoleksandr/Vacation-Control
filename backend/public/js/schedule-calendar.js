@@ -1,7 +1,9 @@
 document.addEventListener("DOMContentLoaded", function () {
     const copyScheduleBtn = document.getElementById("copyScheduleBtn");
     const pasteScheduleBtn = document.getElementById("pasteScheduleBtn");
-    const publishBtn = document.getElementById("publishBtn");
+
+    const publishToggle = document.getElementById("publishToggle");
+
     const draftLabel = document.getElementById("draftLabel");
 
     const calendarRows = document.querySelectorAll(
@@ -13,7 +15,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const currentDate = new Date(window.scheduleData.currentDate);
 
-    // Оновлення годин
     function updateHoursDisplay(startInput, endInput) {
         if (!startInput || !endInput) return;
 
@@ -80,37 +81,6 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
 
-    function updatePublishButton(hasUnpublished) {
-        if (!publishBtn) return;
-
-        if (hasUnpublished) {
-            publishBtn.classList.remove(
-                "bg-gray-400",
-                "text-gray-200",
-                "cursor-not-allowed"
-            );
-            publishBtn.classList.add("button-publish");
-            publishBtn.disabled = false;
-            publishBtn.textContent = "Publish";
-            if (draftLabel) {
-                draftLabel.style.display = "block";
-            }
-        } else {
-            publishBtn.classList.remove("button-publish");
-            publishBtn.classList.add(
-                "bg-gray-400",
-                "text-gray-200",
-                "cursor-not-allowed"
-            );
-            publishBtn.disabled = true;
-            publishBtn.textContent = "Published";
-            if (draftLabel) {
-                draftLabel.style.display = "none";
-            }
-        }
-    }
-
-    // Копіювання (copy)
     if (copyScheduleBtn) {
         copyScheduleBtn.addEventListener("click", () => {
             const schedulesToCopy = [];
@@ -164,7 +134,6 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    // Вставлення (Paste)
     if (pasteScheduleBtn) {
         pasteScheduleBtn.addEventListener("click", async () => {
             const copiedSchedulesStr =
@@ -289,7 +258,7 @@ document.addEventListener("DOMContentLoaded", function () {
                             alert(
                                 "The schedule has been successfully inserted and saved!"
                             );
-                            updatePublishButton(true);
+
                             updateTotalHoursAll();
                             window.location.reload();
                         } else {
@@ -303,67 +272,70 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    // Publish
-    if (publishBtn) {
-        publishBtn.addEventListener("click", function () {
+    if (publishToggle) {
+        publishToggle.addEventListener("change", function () {
+            const dateToToggle = this.getAttribute("data-date");
+            const isPublished = this.checked;
+
+            const actionName = isPublished ? "publish" : "unpublish";
+
             if (
                 !confirm(
-                    "Are you sure you want to publish the schedule? This action cannot be undone."
+                    `Are you sure you want to publish the schedule for this week?`
                 )
             ) {
+                this.checked = !isPublished;
                 return;
             }
 
-            const currentDateStr = window.scheduleData.currentDate;
             fetch("/admin/calendar/publish", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
                     "X-CSRF-TOKEN": csrfToken,
-                    "X-Requested-With": "XMLHttpRequest",
                 },
-                body: JSON.stringify({ date: currentDateStr }),
+                body: JSON.stringify({
+                    date: dateToToggle,
+                    is_published: isPublished,
+                }),
             })
                 .then((response) => {
-                    if (response.status === 302 || response.redirected) {
-                        alert(
-                            "Session expired or Unauthorized. Please log in again."
-                        );
-                        window.location.href = "/login";
-                        throw new Error("Unauthorized access (302/Redirect)");
-                    }
-
-                    if (response.status === 422) {
-                        return response.json().then((data) => {
-                            console.error(
-                                "Validation Errors (422):",
-                                data.errors
-                            );
-                            alert(
-                                "Validation failed. Check the console for details."
-                            );
-                            throw new Error("Validation failed (422)");
-                        });
-                    }
-
                     if (!response.ok) {
-                        return response.text().then((text) => {
-                            throw new Error(text);
-                        });
+                        const contentType =
+                            response.headers.get("content-type");
+
+                        if (
+                            contentType &&
+                            contentType.indexOf("application/json") !== -1
+                        ) {
+                            return response.json().then((errorData) => {
+                                throw new Error(
+                                    errorData.message ||
+                                        "Error processing the request (JSON)"
+                                );
+                            });
+                        } else {
+                            throw new Error(
+                                `Server Error: ${response.status} ${response.statusText}`
+                            );
+                        }
                     }
                     return response.json();
                 })
                 .then((data) => {
-                    alert("The schedule has been successfully published!");
-                    updatePublishButton(false);
+                    alert(data.message);
+
+                    window.location.reload();
                 })
-                .catch((error) =>
-                    console.error("Error with publishing schedules:", error)
-                );
+                .catch((error) => {
+                    console.error("Error toggling schedule:", error);
+                    alert(`Error with change status: ${error.message}`);
+
+                    this.checked = !isPublished;
+                });
         });
     }
 
-    // Хаголовок, оновлення
     const calendarTitle = document.getElementById("calendarTitle");
     const todayBtn = document.getElementById("todayBtn");
     const prevWeekBtn = document.getElementById("prevWeekBtn");
@@ -420,12 +392,15 @@ document.addEventListener("DOMContentLoaded", function () {
                 const employeeId = this.dataset.employeeId;
                 const date = this.dataset.date;
 
-                const startValue = document.querySelector(
+                const startInput = document.querySelector(
                     `[data-employee-id="${employeeId}"][data-date="${date}"][data-time-type="start"]`
-                ).value;
-                const endValue = document.querySelector(
+                );
+                const endInput = document.querySelector(
                     `[data-employee-id="${employeeId}"][data-date="${date}"][data-time-type="end"]`
-                ).value;
+                );
+
+                const startValue = startInput.value;
+                const endValue = endInput.value;
 
                 const data = {
                     employee_id: employeeId,
@@ -477,12 +452,16 @@ document.addEventListener("DOMContentLoaded", function () {
                         const employeeRow = input.closest(".calendar-row");
 
                         if (data.schedule) {
-                            updateHoursDisplay(
-                                cell.querySelector('[data-time-type="start"]'),
-                                cell.querySelector('[data-time-type="end"]')
-                            );
+                            updateHoursDisplay(startInput, endInput);
                             updateWeeklyTotal(employeeRow);
-                            updatePublishButton(true);
+
+                            if (draftLabel) {
+                                if (!publishToggle.checked) {
+                                    draftLabel.classList.remove("hidden");
+                                } else {
+                                    draftLabel.classList.add("hidden");
+                                }
+                            }
                             updateTotalHoursAll();
                         } else {
                             const totalHoursElement = cell.querySelector(

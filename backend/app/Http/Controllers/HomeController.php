@@ -68,9 +68,18 @@ class HomeController extends Controller
             ->orderBy('start_date', 'asc')
             ->paginate($perPageLeaves, ['*'], 'requests', $currentPageLeaves);
 
+        // Закінчення контракту
+        $today = Carbon::today();
+        $thirtyDaysFromNow = Carbon::today()->addDays(30);
+
+        $expiringContracts = Employee::whereBetween('contract_end_date', [$today, $thirtyDaysFromNow])
+        ->orderBy('contract_end_date', 'asc')
+        ->get();
         return view('home', [
             'upcomingBirthdays' => $upcomingBirthdays,
-            'requestedLeaves' => $requestedLeaves
+            'requestedLeaves' => $requestedLeaves,
+            'expiringContracts' => $expiringContracts,
+
         ]);
     }
 }

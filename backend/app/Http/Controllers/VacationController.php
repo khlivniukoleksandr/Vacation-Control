@@ -114,7 +114,7 @@ if ($overlapExists) {
         $newStatus = $request->status;
 
         if ($newStatus === 'confirmed' && $usage->status !== 'confirmed') {
-        // Видалення записів у WorkSchedule у діапазоні дат відпустки.
+        // Видалення записів у WorkSchedule
 
         $startDate = $usage->start_date;
         $endDate = $usage->end_date;
@@ -153,6 +153,27 @@ if ($overlapExists) {
         return response()->json([
             'success' => true,
             'message' => 'Vacation accrual record created successfully.',
+        ]);
+    }
+
+    public function showUserVacation(Request $request)
+    {
+        $user = Auth::user();
+        $employee = $user->employee;
+
+
+        if (!$employee) {
+            return redirect()->back()->with('error', 'Employee data not found.');
+        }
+
+
+        $vacationUsages = VacationUsage::where('employee_id', $employee->id)
+            ->orderBy('start_date', 'desc')
+            ->paginate(5);
+
+        return view('user_page.user-vacations', [
+            'employee' => $employee,
+            'vacationUsages' => $vacationUsages,
         ]);
     }
 }
