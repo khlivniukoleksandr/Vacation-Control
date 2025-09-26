@@ -73,11 +73,11 @@
                     class="calendar-grid w-full relative bg-white border border-gray-300 rounded-lg shadow-xl overflow-x-auto">
 
                     <div
-                        class="calendar-row bg-blue-300 items-center w-full items-start bg-blue-200 h-[40px]
+                        class="calendar-row bg-[#b5cfff] items-center w-full items-start h-[40px]
                         min-w-max grid grid-cols-[minmax(100px,180px)_repeat(7,minmax(50px,1fr))_minmax(50px,0.3fr)]
                         divide-x divide-gray-300 bg-gray-100 font-semibold text-center text-gray-700
                             @if (Auth::user()->role != 'admin') hidden lg:grid @endif">
-                        <div class="flex font-semibold text-sm lg:text-base">Name</div>
+                        <div class="flex font-semibold text-sm lg:text-base pl-3">Name</div>
                         @foreach ($dates as $date)
                             @php
                                 $isWeekend = $date->format('N') >= 6;
@@ -95,21 +95,21 @@
 
 
                     @foreach ($calendarData as $employeeData)
-                        <div class="calendar-row group w-full border-b border-gray-300 odd:bg-gray-100"
+                        <div class="calendar-row group w-full border-b border-gray-300 odd:bg-gray-100 custom-h-40"
                             data-employee-id="{{ $employeeData['id'] }}">
 
 
                             <div
                                 class="
                                 @if (Auth::user()->role == 'admin') min-w-max grid
-                                grid-cols-[minmax(100px,180px)_repeat(7,minmax(50px,1fr))_minmax(50px,0.3fr)] divide-x divide-gray-300 
+                                grid-cols-[minmax(100px,180px)_repeat(7,minmax(50px,1fr))_minmax(50px,0.3fr)] divide-x divide-gray-300
                                 @else
                                     grid grid-cols-1 lg:min-w-max
                                     lg:grid-cols-[minmax(100px,180px)_repeat(7,minmax(50px,1fr))_minmax(50px,0.3fr)] lg:divide-x lg:divide-gray-300 @endif
                             ">
 
                                 <div
-                                    class="flex items-center font-medium text-gray-900 whitespace-normal break-words text-sm min-h-12 bg-inherit 
+                                    class="flex font-medium text-gray-900 whitespace-normal break-words text-sm lg:text-base min-h-12 bg-inherit pl-3
                                     @if (Auth::user()->role != 'admin') border-b lg:border-b-0 @endif">
                                     {{ $employeeData['full_name'] }}
                                 </div>
@@ -147,7 +147,7 @@
                                             $bgColorClass = 'bg-[rgba(95,221,79,0.11)]';
                                         }
 
-                                        $displayClasses = 'flex justify-center flex-col items-center';
+                                        $displayClasses = 'flex flex-col items-center';
 
                                         if (Auth::user()->role != 'admin' && !$hasVacation) {
                                             $displayClasses =
@@ -159,7 +159,7 @@
                                     @endphp
 
                                     <div
-                                        class=" border-gray-300 transition-colors duration-200 relative text-xs lg:text-base min-h-[40px] min-w-[70px] 
+                                        class=" border-gray-300 transition-colors duration-200 relative text-xs lg:text-base custom-h-40 min-w-[70px] 
                {{ $bgColorClass }} 
                {{ $displayClasses }}">
 
@@ -174,14 +174,14 @@
                                         <div
                                             class="flex items-center gap-1 
             
-                    @if (Auth::user()->role != 'admin') flex-row justify-end gap-4 w-2/3 lg:flex-col lg:justify-center lg:w-auto @endif">
+                    @if (Auth::user()->role != 'admin') flex-row justify-end gap-4 w-2/3 lg:justify-center lg:w-auto @endif">
 
 
                                             @if ($vacationStatus === 'confirmed')
                                                 <div
-                                                    class="w-full length font-medium text-center text-xs lg:text-base lg:text-base p-1 @if (Auth::user()->role != 'admin') text-white @endif">
-                                                    <p class="text-xs lg:text-base">Vacation</p>
-                                                    <p class="text-xs lg:text-base">0h</p>
+                                                    class="w-full flex gap-2 length font-medium text-center text-xs lg:text-base lg:text-base p-1 @if (Auth::user()->role != 'admin') text-white @endif">
+                                                    <p class="text-xs lg:text-sm text-white">Vacation</p>
+                                                    <p class="text-xs lg:text-sm text-white">0h</p>
                                                 </div>
                                             @elseif ($vacationStatus === 'requested')
                                                 <div class="text-[0.7rem] lg:text-base">Request</div>
