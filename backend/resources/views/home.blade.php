@@ -51,7 +51,7 @@
                         {{ $requestedLeaves->links('vendor.pagination.default') }}
                     </div>
                 </div>
-<hr>
+
                 {{-- Дні народження --}}
                 <div class="w-full rounded-lg p-6">
                     <h2 class="text-2xl font-bold mb-4">Upcoming birthdays</h2>
@@ -69,7 +69,7 @@
                                         <td class="px-4 py-4 whitespace-nowrap font-medium md:px-6 text-xs md:text-sm lg:text-base">
                                             <a href="{{ route('employees.show', $birthday->employee->id) }}"
                                                 class="hover:text-blue-800 hover:underline text-xs md:text-sm lg:text-base">
-                                                {{ $birthday->employee->first_name }} {{ $birthday->employee->last_name }}
+                                            {{ $birthday->employee->first_name }} {{ $birthday->employee->last_name }}
                                             </a>
 
                                         </td>
