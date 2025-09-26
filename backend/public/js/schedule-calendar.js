@@ -408,6 +408,13 @@ document.addEventListener("DOMContentLoaded", function () {
                     start_time: startValue || null,
                     end_time: endValue || null,
                 };
+                if (!startValue || !endValue) {
+                    console.warn("Неповні дані", {
+                        startValue,
+                        endValue,
+                    });
+                    return;
+                }
 
                 fetch("/admin/calendar/save-schedule", {
                     method: "POST",
