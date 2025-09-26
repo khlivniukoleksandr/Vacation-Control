@@ -5,10 +5,11 @@
         <div class="sidebar">
             @include('includes.sidebar')
         </div>
+
         <div class="main-content flex-1 p-4">
-            <div class="flex flex-col lg:flex-row gap-8">
-                {{-- Запити на відпустку" --}}
-                <div class="w-full lg:w-1/2 rounded-lg p-6">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                {{-- Запити на відпустку --}}
+                <div class="w-full rounded-lg p-6">
                     <h2 class="text-2xl font-bold mb-4 text-gray-800">Current requests</h2>
                     <div class="overflow-x-auto vacations-table">
                         <table class="min-w-full divide-y divide-gray-200">
@@ -22,7 +23,7 @@
                             <tbody class="bg-white divide-y divide-gray-200">
                                 @forelse($requestedLeaves as $leave)
                                     <tr class="table-item">
-                                        <td class="px-4 py-4 whitespace-nowrap font-medium text-xs md:px-6 text-xs md:text-sm lg:text-base">
+                                        <td class="px-4 py-4 whitespace-nowrap font-medium text-xs md:px-6 md:text-sm lg:text-base">
                                             <a href="{{ route('employees.show', $leave->employee->id) }}"
                                                 class="hover:text-blue-800 hover:underline text-xs md:text-sm lg:text-base">
                                                 {{ $leave->employee->first_name }} {{ $leave->employee->last_name }}
@@ -52,7 +53,7 @@
                 </div>
 
                 {{-- Дні народження --}}
-                <div class="w-full lg:w-1/2 rounded-lg p-6">
+                <div class="w-full rounded-lg p-6">
                     <h2 class="text-2xl font-bold mb-4">Upcoming birthdays</h2>
                     <div class="overflow-x-auto birthdays-table">
                         <table class="min-w-full divide-y">
@@ -70,6 +71,7 @@
                                                 class="hover:text-blue-800 hover:underline text-xs md:text-sm lg:text-base">
                                             {{ $birthday->employee->first_name }} {{ $birthday->employee->last_name }}
                                             </a>
+
                                         </td>
                                         <td class="px-4 py-4 whitespace-nowrap text-left text-xs md:px-6 md:text-sm lg:text-base">
                                             {{ $birthday->next_birthday->format('d.m.Y') }}
@@ -89,11 +91,9 @@
                         {{ $upcomingBirthdays->links('vendor.pagination.default') }}
                     </div>
                 </div>
-            </div>
 
-            {{-- Закінчечння контрактів --}}
-            <div class="flex flex-col">
-                <div class=" w-full lg:w-1/2 rounded-lg p-6">
+                {{-- Закінчення контрактів --}}
+                <div class="w-full rounded-lg p-6 lg:col-start-2">
                     <h2 class="text-2xl font-bold mb-4 text-gray-800">Expiring Contracts</h2>
                     @if ($expiringContracts->isNotEmpty())
                         <div class="overflow-x-auto contracts-table">
@@ -107,9 +107,9 @@
                                 <tbody class="bg-white divide-y divide-gray-200">
                                     @foreach($expiringContracts as $employee)
                                         <tr class="table-item">
-                                            <td class="px-4 py-4 whitespace-nowrap font-medium text-xs md:px-6 text-xs md:text-sm lg:text-base">
-                                                <a href="{{ route('employees.show', $leave->employee->id) }}"
-                                                class="hover:text-blue-800 hover:underline text-xs md:text-sm lg:text-base">
+                                            <td class="px-4 py-4 whitespace-nowrap font-medium text-xs md:px-6 md:text-sm lg:text-base">
+                                                <a href="{{ route('employees.show', $employee->id) }}"
+                                                    class="hover:text-blue-800 hover:underline text-xs md:text-sm lg:text-base">
                                                     {{ $employee->first_name }} {{ $employee->last_name }}
                                                 </a>
                                             </td>

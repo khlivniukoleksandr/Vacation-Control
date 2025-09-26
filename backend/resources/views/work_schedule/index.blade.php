@@ -73,9 +73,9 @@
                     class="calendar-grid w-full relative bg-white border border-gray-300 rounded-lg shadow-xl overflow-x-auto">
 
                     <div
-                        class="calendar-row bg-[#b5cfff] items-center w-full items-start h-[40px]
+                        class="calendar-row  items-center w-full items-start h-[40px]
                         min-w-max grid grid-cols-[minmax(100px,180px)_repeat(7,minmax(50px,1fr))_minmax(50px,0.3fr)]
-                        divide-x divide-gray-300 bg-gray-100 font-semibold text-center text-gray-700
+                        divide-x divide-gray-300 font-semibold text-center text-gray-700 bg-[#b5cfff]
                             @if (Auth::user()->role != 'admin') hidden lg:grid @endif">
                         <div class="flex font-semibold text-sm lg:text-base pl-3">Name</div>
                         @foreach ($dates as $date)
@@ -159,7 +159,7 @@
                                     @endphp
 
                                     <div
-                                        class=" border-gray-300 transition-colors duration-200 relative text-xs lg:text-base custom-h-40 min-w-[70px] 
+                                        class=" border-gray-300 transition-colors duration-200 relative text-xs lg:text-base custom-h-40 justify-center min-w-[70px] 
                {{ $bgColorClass }} 
                {{ $displayClasses }}">
 
