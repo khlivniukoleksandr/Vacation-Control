@@ -13,6 +13,8 @@ return new class extends Migration
     {
         Schema::create('published_weeks', function (Blueprint $table) {
             $table->id();
+            $table->date('start_of_week')->unique();
+            $table->timestamp('published_at')->nullable();
             $table->timestamps();
         });
     }

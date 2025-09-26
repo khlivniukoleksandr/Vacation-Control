@@ -26,12 +26,20 @@
 </div>
 @if (Auth::user()->role !== 'admin')
 <div class="sidebar-item">
+    <a href="{{ route('user.user-vacations') }}" class="sidebar-link">
+        <svg width="35" height="35" class="sidebar-svg">
+            <use href="/img/icons.svg#icon-vacation"></use>
+        </svg>
+    </a>
+    <span class="text-center sidebar-text">Vacations</span>
+</div>
+<div class="sidebar-item">
     <a href="{{ route('user_page.profile') }}" class="sidebar-link">
         <svg width="35" height="35" class="sidebar-svg">
             <use href="/img/icons.svg#icon-profile"></use>
         </svg>
     </a>
-    <span class="text-center sidebar-text">Info/Vacations</span>
+    <span class="text-center sidebar-text">Info/Documents</span>
 </div>
 @endif
 <div class="sidebar-item">
