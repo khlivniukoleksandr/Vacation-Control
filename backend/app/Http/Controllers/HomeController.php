@@ -18,7 +18,7 @@ class HomeController extends Controller
 
         $birthdays = Employee::query()
             ->whereNotNull('date_of_birth')
-            ->select('first_name', 'last_name', 'date_of_birth')
+            ->select('id', 'first_name', 'last_name', 'date_of_birth')
             ->get();
 
         $upcomingBirthdays = $birthdays->flatMap(function ($employee) {
