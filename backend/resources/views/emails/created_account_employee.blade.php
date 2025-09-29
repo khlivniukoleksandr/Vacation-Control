@@ -3,7 +3,7 @@
 
 <h3>Your login details</h3>
 <p><strong>Email: </strong>{{$employee->user->email}}</p>
-<p><strong>Password: </strong>{{$employee->user->password}}</p>
+<p><strong>Password: </strong>{{ $rawPassword }}</p>
 
 <p><strong>Change your password in the settings!</strong></p>
 
