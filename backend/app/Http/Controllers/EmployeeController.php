@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\EmployeeAccountCreated;
 use App\Models\Employee;
 use App\Http\Requests\EmployeeRequest;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 
 class EmployeeController extends Controller
 {
@@ -59,11 +61,12 @@ class EmployeeController extends Controller
     public function store(EmployeeRequest $request)
     {
         $validated = $request->validated();
+        $rawPassword = $validated['password'];
 
-        DB::transaction(function () use ($validated, $request) {
+        DB::transaction(function () use ($validated, $request, $rawPassword) {
             $user = User::create([
                 'email' => $validated['email'],
-                'password' => Hash::make($validated['password']),
+                'password' => Hash::make($rawPassword),
             ]);
 
             $employee = Employee::create(array_merge($validated, [
@@ -71,7 +74,11 @@ class EmployeeController extends Controller
             ]));
 
             $employee->contactInfos()->createMany($request->input('contact_info', []));
+            if ($user && $user->email) {
+                Mail::to($user->email)->send(new EmployeeAccountCreated($user, $rawPassword));
+            }
         });
+
 
         return redirect()->route('employees.index');
     }
@@ -96,12 +103,12 @@ class EmployeeController extends Controller
         $vacationUsages = $employee->vacationUsages()
             ->orderBy('start_date', 'desc')
             ->paginate(5, ['*'], 'vacation_page');
-        
+
 
         $accrualsAndWriteOffs = $employee->accrualVacations()
-            ->whereRaw('ABS(vacation_hours) >= ?', [4]) 
+            ->whereRaw('ABS(vacation_hours) >= ?', [4])
             ->orderBy('added_at', 'desc')
-            ->paginate(5); 
+            ->paginate(5);
 
 
         return view('employees.detail', compact(
@@ -109,8 +116,8 @@ class EmployeeController extends Controller
             'users',
             'generalDocuments',
             'monthlyDocuments',
-            'vacationUsages',          
-            'accrualsAndWriteOffs',    
+            'vacationUsages',
+            'accrualsAndWriteOffs',
         ));
     }
 
