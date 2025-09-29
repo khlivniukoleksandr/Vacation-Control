@@ -75,7 +75,7 @@ class EmployeeController extends Controller
 
             $employee->contactInfos()->createMany($request->input('contact_info', []));
             if ($user && $user->email) {
-                Mail::to($user->email)->send(new EmployeeAccountCreated($user, $rawPassword));
+                Mail::to($user->email)->send(new EmployeeAccountCreated($employee, $rawPassword));
             }
         });
 

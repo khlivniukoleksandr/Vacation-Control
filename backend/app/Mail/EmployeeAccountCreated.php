@@ -2,9 +2,9 @@
 
 namespace App\Mail;
 
+use App\Models\Employee;
 use App\Models\User;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
@@ -13,13 +13,15 @@ use Illuminate\Queue\SerializesModels;
 class EmployeeAccountCreated extends Mailable
 {
     use Queueable, SerializesModels;
-    public $user;
+    public Employee $employee;
+    public string $rawPassword;
     /**
      * Create a new message instance.
      */
-    public function __construct(User $user)
+    public function __construct(Employee $employee, string $rawPassword)
     {
-        $this->user = $user;
+        $this->employee = $employee;
+        $this->rawPassword = $rawPassword;
     }
 
     /**
@@ -40,8 +42,8 @@ class EmployeeAccountCreated extends Mailable
         return new Content(
             view: 'emails.created_account_employee',
              with: [
-            'name' => $this->user->email,
-            'password' => $this->user->password,
+            'name' => $this->employee->user->email,
+            'password' => $this->employee->user->password,
         ],
         );
     }
