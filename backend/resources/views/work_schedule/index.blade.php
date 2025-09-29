@@ -293,8 +293,8 @@
                                                         <ul class="text-sm text-gray-700 space-y-1">
                                                             @foreach ($colleagues as $c)
                                                                 <li
-                                                                    class="flex justify-between border-b last:border-none pb-1 mx-6">
-                                                                    <span class="font-medium">{{ $c['name'] }}</span>
+                                                                    class="flex justify-between border-b last:border-none pb-1 mr-8 ml-2">
+                                                                    <span class="font-medium text-sm lg:text-base">{{ $c['name'] }}</span>
                                                                     <span class="text-gray-500">{{ $c['time'] }}</span>
                                                                 </li>
                                                             @endforeach
