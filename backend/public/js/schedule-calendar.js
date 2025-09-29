@@ -413,7 +413,6 @@ document.addEventListener("DOMContentLoaded", function () {
                         startValue,
                         endValue,
                     });
-                    return;
                 }
 
                 fetch("/admin/calendar/save-schedule", {
@@ -486,4 +485,27 @@ document.addEventListener("DOMContentLoaded", function () {
             });
         });
     }
+});
+document.querySelectorAll(".toggle-colleagues").forEach((btn) => {
+    btn.addEventListener("click", () => {
+        const svg = btn.querySelector("svg");
+        const row = btn.closest(".calendar-row");
+
+        const lists = row.querySelectorAll(".colleagues-list");
+
+        let targetList = null;
+        lists.forEach((list) => {
+            if (
+                btn.compareDocumentPosition(list) &
+                Node.DOCUMENT_POSITION_FOLLOWING
+            ) {
+                if (!targetList) targetList = list;
+            }
+        });
+
+        if (targetList) {
+            targetList.classList.toggle("hidden");
+            svg.classList.toggle("rotate-180");
+        }
+    });
 });

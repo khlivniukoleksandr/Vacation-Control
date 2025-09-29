@@ -41,7 +41,7 @@ class WorkScheduleController extends Controller
 
 
         $hasDraftChanges = false;
-        if ($isAdmin ) {
+        if ($isAdmin) {
 
             $lastScheduleUpdate = WorkSchedule::whereBetween('date', [$startOfWeek, $endOfWeek])
                 ->max('updated_at');
@@ -61,43 +61,8 @@ class WorkScheduleController extends Controller
         }
 
 
-        if (!$isAdmin) {
-            if (!$isWeekPublished) {
-
-
-                if ($user->employee) {
-                    $employees = collect([$user->employee]);
-                } else {
-                    $employees = collect();
-                }
-                $workSchedules = collect();
-                $vacations = VacationUsage::where('employee_id', $user->employee->id)
-                    ->where('status', 'confirmed')
-                    ->where(function ($query) use ($startOfWeek, $endOfWeek) {
-                        $query->where('start_date', '<=', $endOfWeek->toDateString())
-                            ->where('end_date', '>=', $startOfWeek->toDateString());
-                    })->get();
-            } else {
-
-                if ($user->employee) {
-                    $employees = collect([$user->employee]);
-                    $workSchedules = WorkSchedule::where('employee_id', $user->employee->id)
-                        ->whereBetween('date', [$startOfWeek, $endOfWeek])
-                        ->get();
-                    $vacations = VacationUsage::where('employee_id', $user->employee->id)
-                        ->where('status', 'confirmed')
-                        ->where(function ($query) use ($startOfWeek, $endOfWeek) {
-                            $query->where('start_date', '<=', $endOfWeek->toDateString())
-                                ->where('end_date', '>=', $startOfWeek->toDateString());
-                        })->get();
-                } else {
-                    $employees = collect();
-                    $workSchedules = collect();
-                    $vacations = collect();
-                }
-            }
-        } else {
-
+        if ($isAdmin) {
+            // Логіка для адміністратора: показуємо всі графіки, незалежно від публікації
             $employees = Employee::all();
             $workSchedules = WorkSchedule::whereBetween('date', [$startOfWeek, $endOfWeek])->get();
             $vacations = VacationUsage::where('status', 'confirmed')
@@ -105,11 +70,27 @@ class WorkScheduleController extends Controller
                     $query->where('start_date', '<=', $endOfWeek->toDateString())
                         ->where('end_date', '>=', $startOfWeek->toDateString());
                 })->get();
+        } else {
+            // Логіка для звичайного користувача
+            if (!$isWeekPublished) {
+                // Неопублікований тиждень: користувач бачить лише свій графік (якщо він є)
+                $employees = $user->employee ? collect([$user->employee]) : collect();
+                $workSchedules = collect();
+                $vacations = collect();
+            } else {
+                // Опублікований тиждень: користувач бачить графіки всіх
+                $employees = Employee::all();
+                $workSchedules = WorkSchedule::whereBetween('date', [$startOfWeek, $endOfWeek])->get();
+                $vacations = VacationUsage::where('status', 'confirmed')
+                    ->where(function ($query) use ($startOfWeek, $endOfWeek) {
+                        $query->where('start_date', '<=', $endOfWeek->toDateString())
+                            ->where('end_date', '>=', $startOfWeek->toDateString());
+                    })->get();
+            }
         }
 
-
         $calendarData = [];
-
+        
         foreach ($employees as $employee) {
             $employeeData = [
                 'id' => $employee->id,
@@ -277,7 +258,18 @@ class WorkScheduleController extends Controller
 
                     if ($employee && $user && !empty($user->email)) {
 
-                        Mail::to($user->email)->send(new ScheduleUpdatedMail($scheduleToSend));
+                        $startOfWeekDate = Carbon::parse($startOfWeek);
+                        $endOfWeekDate = $startOfWeekDate->clone()->addDays(6);
+
+                        //графік на змінений тиждень
+                        $weeklySchedules = WorkSchedule::where('employee_id', $employee->id)
+                            ->whereBetween('date', [$startOfWeekDate, $endOfWeekDate])
+                            ->orderBy('date')
+                            ->get();
+
+                        Mail::to($user->email)->send(
+                            new ScheduleUpdatedMail($scheduleToSend, $weeklySchedules)
+                        );
                     }
                 }
             }
@@ -368,6 +360,7 @@ class WorkScheduleController extends Controller
             ], 500);
         }
     }
+
 
     /**
      * @param int $employeeId

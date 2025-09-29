@@ -94,8 +94,13 @@ input:checked + .slider:before {
     border-radius: 50%;
 }
 
-@media (min-width: 1136px) {
+@media (min-width: 1157px) {
     .custom-h-40 {
         height: 45px;
     }
+}
+
+.rotate-180 {
+    transform: rotate(180deg);
+    transition: transform 0.3s ease;
 }
