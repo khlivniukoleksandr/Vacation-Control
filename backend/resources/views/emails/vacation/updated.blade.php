@@ -15,3 +15,5 @@
 
 
 <p>If you have any questions, please contact your manager for clarification.</p>
+
+<p>You can check the latest updates here: <a href="https://mijn.borscht.nl" target="_blank">Visit the site</a></p>

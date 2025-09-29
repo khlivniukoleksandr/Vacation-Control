@@ -122,7 +122,7 @@
                             </table>
                         </div>
                     @else
-                        <div class="p-4 rounded-lg bg-green-100 text-green-700">
+                        <div class="p-4 rounded-lg text-green-700">
                             <p class="text-center font-medium">No expiring contracts in the next 30 days.</p>
                         </div>
                     @endif
