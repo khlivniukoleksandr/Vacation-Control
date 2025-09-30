@@ -10,6 +10,7 @@ class Employee extends Model
 {
     protected $fillable = [
         'user_id',
+        'avatar',
         'first_name',
         'last_name',
         'date_of_birth',
