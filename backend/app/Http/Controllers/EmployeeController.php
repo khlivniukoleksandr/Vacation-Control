@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
 
 class EmployeeController extends Controller
 {
@@ -62,6 +63,10 @@ class EmployeeController extends Controller
     {
         $validated = $request->validated();
         $rawPassword = $validated['password'];
+        if ($request->hasFile('avatar')) {
+            $path = $request->file('avatar')->store('avatars', 'public');
+            $validated['avatar'] = $path;
+        }
 
         DB::transaction(function () use ($validated, $request, $rawPassword) {
             $user = User::create([
@@ -138,6 +143,14 @@ class EmployeeController extends Controller
         $employee = Employee::findOrFail($id);
 
         $validated = $request->validated();
+        if ($request->hasFile('avatar')) {
+        if ($employee->avatar) {
+            Storage::disk('public')->delete($employee->avatar);
+        }
+        
+        $path = $request->file('avatar')->store('avatars', 'public');
+        $validated['avatar'] = $path;
+    }
 
 
         $employee->update($validated);
