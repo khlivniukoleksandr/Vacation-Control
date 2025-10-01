@@ -5,6 +5,7 @@
         @include('includes.sidebar')
     </div>
     <div class="main-content">
+        {{-- Підключення форми створення користувача --}}
     @include('employees.form-create', ['employee' => new \App\Models\Employee()])
     </div>
     </div>

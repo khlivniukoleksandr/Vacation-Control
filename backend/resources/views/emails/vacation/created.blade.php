@@ -1,3 +1,5 @@
+{{-- Відправка листа адмінам коли користувач створив запит на відпустку --}}
+
 <p><strong>{{ $vacation->employee->getFullNameAttribute() }} submitted a request for leave.</strong></p>
 <p><strong>Start date:</strong> {{ $vacation->start_date->format('d.m.Y') }}</p>
 <p><strong>End date:</strong> {{ $vacation->end_date->format('d.m.Y') }}</p>

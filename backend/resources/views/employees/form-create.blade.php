@@ -226,6 +226,8 @@
 <script src="/js/datepicker-date.js" defer></script>
 {{-- --- --}}
 
+{{-- Скрипт для автодоповнення та пошуку за місто (Поле City). Якщо місто існує відбувається пошук та викликається випадаюче меню
+Якщо міста не існує то при втраті фокусу запис робиться в БД --}}
 <script>
     document.addEventListener("DOMContentLoaded", () => {
         const input = document.getElementById("city-input");
@@ -299,7 +301,8 @@
             });
         }
 
-
+// 
+// Скрипт для автоматичного розрахування Contract end date на рік від вказаного hiring date
         const hiringDateInput = document.getElementById('hiring_date_input');
         const contractEndDateInput = document.getElementById('contract_end_date_input');
         const permanentCheckbox = document.getElementById('is_permanent_checkbox');

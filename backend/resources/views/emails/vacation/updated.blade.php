@@ -1,3 +1,5 @@
+{{-- Відправка листа користувачу коли статус його відпустки змінено --}}
+
 <h2>The status of your vacation request has been changed</h2>
 
 <p>{{ $vacation->employee->getFullNameAttribute() }}, Your vacation request from

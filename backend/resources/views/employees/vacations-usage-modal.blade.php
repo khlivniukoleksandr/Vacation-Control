@@ -1,3 +1,5 @@
+{{-- Модальне вікно для додавання відпустки --}}
+
 <div x-show="showVacationModal" x-transition x-cloak
     class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
     <div @click.away="showVacationModal = false"

@@ -1,3 +1,5 @@
+{{-- Відправка листа з графіком на певний тиждень кожному користувачу про свій графік коли кнопка Published --}}
+
 <h2>Hello {{ $employee->getFullNameAttribute() }}!</h2>
 
 <p>Your new work schedule has been published.</p>
