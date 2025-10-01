@@ -70,6 +70,7 @@
                 <div class="mr-auto">
                     {{ $employees->links('vendor.pagination.default') }}
                 </div>
+                {{-- Можливість вибирати скільки працівників буде показано на сторінці --}}
                 <div class="flex items-center gap-4">
                     <label for="per_page">Per page:</label>
                     <select id="per_page" onchange="window.location.href = this.value"
@@ -82,6 +83,7 @@
                         @endforeach
                     </select>
                 </div>
+                {{--  --}}
             </div>
         </div>
     </div>

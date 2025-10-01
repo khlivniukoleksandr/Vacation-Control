@@ -202,8 +202,9 @@
                 <input x-show="editing" type="hidden" id="city-id" name="city_id" class="rounded-lg w-full"
                     value="{{ old('city_id', $employee->city_id) }}">
             </div>
+            {{-- Контейнер що відповідає за відображення випадаючого меню міст --}}
             <div id="city-suggestions-container"
-                    class="absolute z-10 w-full mt-1 bg-white border border-gray-200 rounded-lg shadow-lg max-h-48 overflow-y-auto">
+                    class="absolute z-10 w-full lg:ml-[110px] lg:w-[220px] mt-1 bg-white border border-gray-200 rounded-lg shadow-lg max-h-48 overflow-y-auto">
             </div>
         </li>
 

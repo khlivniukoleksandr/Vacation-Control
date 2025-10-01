@@ -253,7 +253,7 @@
                                             @forelse ($vacationUsages as $record)
                                                 <tr>
                                                     <td class="px-4 py-2 whitespace-nowrap flex items-center gap-3">
-                                                        {{ $record->start_date->format('d.m.Y') }} –
+                                                        {{ $record->start_date->format('d.m.Y') }} -
                                                         {{ $record->end_date->format('d.m.Y') }}
                                                         <div x-data="{ show: false }" @mouseenter="show = true"
                                                             @mouseleave="show = false"
