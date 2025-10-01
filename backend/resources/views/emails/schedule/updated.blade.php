@@ -1,3 +1,5 @@
+{{-- Відправка листа тому користувачу коли тиждень isPublished() та значення певного дня змінилось --}}
+
 <h2>Hello {{ $employee->getFullNameAttribute() }}!</h2>
 
 <p>Your work schedule for 
@@ -11,6 +13,7 @@
 
 <hr style="border: 0; border-top: 1px solid #ccc; margin: 20px 0;">
 
+{{-- Відправка повного графіку на той тиждень де було зменено значення --}}
 <h3>Full Work Schedule for the Week:</h3>
 
 <table style="width: 100%; border-collapse: collapse; margin-top: 10px;">

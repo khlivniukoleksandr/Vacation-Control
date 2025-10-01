@@ -1,5 +1,5 @@
 @extends('app')
-
+{{-- Домашня сторінка лише для адміна --}}
 @section('content')
     <div class="flex flex-col lg:flex-row">
         <div class="sidebar">

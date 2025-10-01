@@ -19,7 +19,7 @@
             </div>
             <div class="main-content-detail-info mt-3 custom-container">
 
-                {{-- Підключення основної інформації та форми редагування --}}
+                {{-- Підключення відображення employee інформації та форми редагування цих даних --}}
                 @include('employees.employee-detail-info')
 
                 {{-- Контакти --}}
@@ -48,7 +48,7 @@
                         @foreach ($employee->contactInfos as $info)
                             <li class="contacts-list-item mb-[20px] mt-[15px]">
                                 <strong>{{ ucfirst($info->type) }}:</strong> {{ $info->contact }}
-
+                                {{-- Видалення контакту --}}
                                 <form
                                     action="{{ route('employees.contact_infos.destroy', ['employee' => $employee->id, 'contact_info' => $info->id]) }}"
                                     method="POST">
@@ -126,7 +126,7 @@
                                         View all
                                     </button>
 
-                                    {{-- Підключення модального вікна на додавання документа --}}
+                                    {{-- Підключення модального вікна на додавання місячного документа --}}
                                     @include('documents.modal-monthly-documents')
 
                                 </li>
@@ -222,9 +222,7 @@
                                 </div>
                             </div>
 
-                            {{-- ------------------------------------------------------ --}}
-                            {{-- ТАБЛИЦЯ 1: Історія використаних відпусток (Vacation Usage) --}}
-                            {{-- ------------------------------------------------------ --}}
+                            {{-- Історія використаних відпусток (Vacation Usage) --}}
                             <div class="bg-white rounded-lg shadow-sm border border-gray-200" x-data="{ showVacationModal: false }"
                                 x-init="@if (session('showVacationModal')) showVacationModal = true @endif">
 
@@ -317,7 +315,7 @@
                                 </div>
                             </div>
 
-                            {{-- Таблиця нарахувань/списань відпустки --}}
+                            {{-- Таблиця нарахувань/списань відпустки (відображає тільки ручне редагування) --}}
                             <div class="bg-white rounded-lg shadow-sm border border-gray-200">
                                 <div
                                     class="flex items-center px-4 py-3 border-b bg-gray-50 text-sm font-semibold text-gray-700">

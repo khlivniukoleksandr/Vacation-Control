@@ -1,3 +1,5 @@
+{{-- Сторінка зі списком всіх співробітників --}}
+
 @extends('app')
 @section('content')
     <div class="flex flex-col lg:flex-row">

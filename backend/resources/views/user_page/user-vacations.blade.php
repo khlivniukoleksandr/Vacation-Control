@@ -1,5 +1,6 @@
 @extends('app')
 
+{{-- Сторінка для користувача - відпустки --}}
 @section('content')
     <div class="flex">
         <div class="sidebar">

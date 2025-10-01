@@ -1,3 +1,5 @@
+{{-- Сторінка користувача --}}
+
 @extends ('app')
 @section('content')
     @if ($showModal)
