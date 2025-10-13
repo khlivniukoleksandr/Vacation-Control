@@ -21,21 +21,5 @@ class UserSeeder extends Seeder
                 'role' => 'admin',
             ]);
         }
-        if (!User::where('email', 'a@lemon-solutions.net')->exists()) {
-            User::factory()->create([
-                'name' => 'Alex Yuzefov',
-                'email' => 'a@lemon-solutions.net',
-                'password' => Hash::make('g777eHkX6P'),
-                'role' => 'admin',
-            ]);
-        }
-        if (!User::where('email', 'info@borscht.nl')->exists()) {
-            User::factory()->create([
-                'name' => 'Info borscht',
-                'email' => 'info@borscht.nl',
-                'password' => Hash::make('f55hXkpl800'),
-                'role' => 'admin',
-            ]);
-        }
     }
 }
