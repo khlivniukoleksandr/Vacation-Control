@@ -28,4 +28,8 @@ docker
 /docker
 
 backend/docker/
+
 backend/docker-compose.yml
+
+docker-compose.yml
+
