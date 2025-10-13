@@ -2,11 +2,11 @@
     <div class="header-wrapper flex items-center">
         @if (Auth::user()->role == 'admin')
             <a href="{{ route('home') }}" class="py-[15px]">
-                <img src="/img/logo.png" height="60" width="116" />
+                <img src="/img/logo.png" height="60px" width="116px" />
             </a>
         @else
             <a href="{{ route('calendar.index') }}" class="py-[15px]">
-                <img src="/img/logo.png" height="60" width="116" />
+                <img src="/img/logo.png" height="60px" width="116px" />
             </a>
         @endif
 
