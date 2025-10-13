@@ -11,7 +11,7 @@
 1.Clone repositiry
 
 ```bash
-git clone https://git.lemon-solutions.net/project/borscht-holidayhub.git
+
 ```
 
 2.Switch to backend directory
